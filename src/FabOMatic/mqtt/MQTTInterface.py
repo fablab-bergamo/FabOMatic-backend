@@ -86,9 +86,22 @@ class MQTTInterface:
         Args:
             *args: Variable length argument list.
         """
-        topic: str = args[2].topic
-        message: str = args[2].payload.decode("utf-8")
+        try:
+            self._handleMessage(args[2].topic, args[2].payload)
+        except Exception as e:
+            # paho re-raises callback exceptions, which silently kills its network thread
+            logging.error("Error handling message on topic %s: %s", args[2].topic, e, exc_info=True)
+
+    def _handleMessage(self, topic: str, payload: bytes):
+        """
+        Decodes a received message and passes it to the message callback.
+        """
         self._msg_recv_count += 1
+        try:
+            message: str = payload.decode("utf-8")
+        except UnicodeDecodeError:
+            logging.warning("Non UTF-8 message received on topic : %s", topic)
+            return
 
         if topic.endswith(self._reply_subtopic) or topic.endswith(self._request_subtopic):
             # ignore own answers
@@ -108,7 +121,7 @@ class MQTTInterface:
             query: BaseJson = Parser.parse(message)
             if query is not None and machine.isdigit():
                 self._messageCallback(int(machine), query)
-        except ValueError:
+        except (ValueError, KeyError, TypeError):
             logging.warning("Invalid message received: %s on machine %s", message, machine)
             return
 
