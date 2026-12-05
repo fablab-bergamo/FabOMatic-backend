@@ -86,7 +86,8 @@ The entire web interface has been redesigned with a modern, professional appeara
 ### Machine Dashboard
 - **Summary Statistics**: Quick overview cards showing counts of machines by status
 - **Visual Status Indicators**: Color-coded cards with icons (In Use: green, Free: white, Maintenance: orange, Blocked: red, Offline: gray)
-- **Auto-refresh Indicator**: Visible 30-second refresh timer
+- **Auto-refresh**: The dashboard updates itself every 30 seconds without reloading the page
+- **Public view**: Without login the dashboard shows the status of each machine only; the name of the current user and the board IP address are shown to logged-in users
 - **Animated Active Machines**: Pulse animation on machines currently in use
 
 ### Responsive Design
@@ -196,7 +197,7 @@ Users are identified by their RFID card ID. There is no strong authentication of
 
 This page shows the users and unrecognized RFID tags, and allows several actions:
 
--   Adding new users, editing/disabling them. A disabled user cannot perform any action on the machines, but can still logon to the interface
+-   Adding new users, editing/disabling them. A disabled user cannot perform any action on the machines and cannot log on to the interface (an open session ends at the next page)
 
 -   Deleting users. In this case the user cannot logon to the webbackend.
 
@@ -392,11 +393,11 @@ System info
 
 Application info
 
--   Checks the latest version on pypi repository (requires internet access)
+-   Checks the latest version on pypi repository (shown as unknown when there is no internet access)
 
--   Update application button runs pip --upgrade
+-   Update application button runs pip --upgrade, after a confirmation
 
--   Restart application runs systemctl restart
+-   Restart application runs systemctl restart of FabOMatic.service, after a confirmation
 
 Board list :
 

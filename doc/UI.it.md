@@ -86,7 +86,8 @@ L'intera interfaccia web è stata ridisegnata con un aspetto moderno e professio
 ### Dashboard Macchine
 - **Statistiche Riepilogative**: Schede di panoramica rapida che mostrano conteggi delle macchine per stato
 - **Indicatori di Stato Visivi**: Schede codificate per colore con icone (In Uso: verde, Libera: bianco, Manutenzione: arancione, Bloccata: rosso, Offline: grigio)
-- **Indicatore di Aggiornamento Automatico**: Timer di aggiornamento di 30 secondi visibile
+- **Aggiornamento Automatico**: La dashboard si aggiorna da sola ogni 30 secondi senza ricaricare la pagina
+- **Vista pubblica**: Senza login la dashboard mostra solo lo stato di ogni macchina; il nome dell'utente corrente e l'indirizzo IP della scheda sono visibili solo agli utenti autenticati
 - **Macchine Attive Animate**: Animazione pulsante sulle macchine attualmente in uso
 
 ### Design Responsive
@@ -193,7 +194,7 @@ Gli utenti sono identificati dal loro ID tessera RFID. Non c'è autenticazione f
 
 Questa pagina mostra gli utenti e i tag RFID non riconosciuti, e permette diverse azioni:
 
--   Aggiungere nuovi utenti, modificarli/disabilitarli. Un utente disabilitato non può eseguire alcuna azione sulle macchine, ma può ancora effettuare il login all'interfaccia
+-   Aggiungere nuovi utenti, modificarli/disabilitarli. Un utente disabilitato non può eseguire alcuna azione sulle macchine e non può effettuare il login all'interfaccia (una sessione aperta termina alla pagina successiva)
 
 -   Eliminare utenti. In questo caso l'utente non può effettuare il login al webbackend.
 
@@ -388,11 +389,11 @@ Informazioni di sistema
 
 Informazioni applicazione
 
--   Controlla l'ultima versione sul repository pypi (richiede accesso internet)
+-   Controlla l'ultima versione sul repository pypi (indicata come sconosciuta senza accesso internet)
 
--   Il pulsante Update application esegue pip --upgrade
+-   Il pulsante Update application esegue pip --upgrade, dopo una conferma
 
--   Il pulsante Restart application esegue systemctl restart
+-   Il pulsante Restart application esegue systemctl restart di FabOMatic.service, dopo una conferma
 
 Lista schede:
 
