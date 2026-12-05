@@ -4,9 +4,8 @@
 
 from datetime import datetime
 import os
-from time import time
 
-from flask import Flask, render_template, request, send_from_directory, g, session, has_request_context
+from flask import Flask, render_template, request, g, session, has_request_context
 from flask_login import current_user
 from flask_babel import gettext, format_datetime
 from flask_babel import get_locale as babel_get_locale
