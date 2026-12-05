@@ -108,6 +108,42 @@ pip install FabOMatic --upgrade
 
 * Database upgrades are applied by Alembic at start of the backend and shall not need user interaction.
 
+### Upgrading to 1.1.0 or later: Python 3.12 is required
+
+Releases up to 1.0.7 ran on Python 3.10 or later. From 1.1.0, Python 3.12 or later is needed.
+
+On an older Python, `pip install FabOMatic --upgrade` does **not** fail: pip ignores the releases it cannot install, answers `Requirement already satisfied` and keeps 1.0.7. The System page keeps offering an update that is never installed, also after a service restart.
+
+* Check the Python version of the virtual environment used by the service (`~/.venv` in these examples):
+
+```shell
+~/.venv/bin/python --version
+```
+
+* If it is older than 3.12, install Python 3.12. On Raspberry Pi, use the script of the pre-requisites above. On a distribution without a `python3.12` package (Debian 12 for example), [uv](https://docs.astral.sh/uv/) installs it for the current user only:
+
+```shell
+python3 -m venv ~/.uv-venv
+~/.uv-venv/bin/pip install uv
+~/.uv-venv/bin/uv python install 3.12
+~/.uv-venv/bin/uv python find 3.12     # prints the path of the new interpreter
+```
+
+* A virtual environment cannot change Python version: create it again, keeping the old one until the new release works. Before that, copy the database, and if `settings.toml` or the database file is inside the old virtual environment, move it out (settings are read from `~/.config/FabOMatic/settings.toml`).
+
+```shell
+cp -p ~/database.sqldb ~/database-before-upgrade.sqldb
+systemctl --user stop FabOMatic.service
+mv ~/.venv ~/.venv-old
+"$(~/.uv-venv/bin/uv python find 3.12)" -m venv ~/.venv
+~/.venv/bin/pip install FabOMatic
+systemctl --user start FabOMatic.service
+```
+
+* Check the installed release with `~/.venv/bin/pip show FabOMatic`. To go back, stop the service, delete `~/.venv`, rename `~/.venv-old` to `~/.venv` and restore the database copy.
+
+* Scheduled tasks (purge, weekly summary) that call `~/.venv/bin/python` need no change, since the path is the same.
+
 ## Configuration file
 
 * For configuration, the file src/FabOMatic/conf/settings.toml in package installation directory is used.

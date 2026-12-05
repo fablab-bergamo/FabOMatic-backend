@@ -108,6 +108,42 @@ pip install FabOMatic --upgrade
 
 * Gli aggiornamenti del database vengono applicati da Alembic all'avvio del backend e non dovrebbero richiedere interazione dell'utente.
 
+### Aggiornamento alla 1.1.0 o successiva: è richiesto Python 3.12
+
+Le versioni fino alla 1.0.7 funzionavano con Python 3.10 o successivo. Dalla 1.1.0 serve Python 3.12 o successivo.
+
+Con un Python più vecchio, `pip install FabOMatic --upgrade` **non** dà errore: pip ignora le versioni che non può installare, risponde `Requirement already satisfied` e mantiene la 1.0.7. La pagina Sistema continua a proporre un aggiornamento che non viene mai installato, anche dopo il riavvio del servizio.
+
+* Verificare la versione di Python dell'ambiente virtuale usato dal servizio (`~/.venv` in questi esempi):
+
+```shell
+~/.venv/bin/python --version
+```
+
+* Se è precedente alla 3.12, installare Python 3.12. Su Raspberry Pi, usare lo script dei pre-requisiti qui sopra. Su una distribuzione senza pacchetto `python3.12` (per esempio Debian 12), [uv](https://docs.astral.sh/uv/) lo installa solo per l'utente corrente:
+
+```shell
+python3 -m venv ~/.uv-venv
+~/.uv-venv/bin/pip install uv
+~/.uv-venv/bin/uv python install 3.12
+~/.uv-venv/bin/uv python find 3.12     # mostra il percorso del nuovo interprete
+```
+
+* Un ambiente virtuale non può cambiare versione di Python: va ricreato, conservando quello vecchio finché la nuova versione non funziona. Prima, copiare il database e, se `settings.toml` o il file del database si trovano dentro il vecchio ambiente virtuale, spostarli fuori (le impostazioni vengono lette da `~/.config/FabOMatic/settings.toml`).
+
+```shell
+cp -p ~/database.sqldb ~/database-before-upgrade.sqldb
+systemctl --user stop FabOMatic.service
+mv ~/.venv ~/.venv-old
+"$(~/.uv-venv/bin/uv python find 3.12)" -m venv ~/.venv
+~/.venv/bin/pip install FabOMatic
+systemctl --user start FabOMatic.service
+```
+
+* Verificare la versione installata con `~/.venv/bin/pip show FabOMatic`. Per tornare indietro: fermare il servizio, cancellare `~/.venv`, rinominare `~/.venv-old` in `~/.venv` e ripristinare la copia del database.
+
+* Le operazioni pianificate (purge, riepilogo settimanale) che usano `~/.venv/bin/python` non vanno modificate, perché il percorso è lo stesso.
+
 ## File di configurazione
 
 * Per la configurazione, viene utilizzato il file src/FabOMatic/conf/settings.toml nella directory di installazione del pacchetto.
