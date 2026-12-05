@@ -30,12 +30,8 @@
                     <div class="col-md-3">
                         <select class="form-select" id="roleFilter" onchange="filterTable()">
                             <option value="">{{ _("All Roles") }}</option>
-                            {% for user in users %}
-                                {% if user.role.role_name not in roleFilter|default([]) %}
-                                    {% if roleFilter is not defined %}
-                                        {% set roleFilter = [] %}
-                                    {% endif %}
-                                {% endif %}
+                            {% for role_name in users|map(attribute='role.role_name')|unique|sort %}
+                            <option value="{{ role_name }}">{{ role_name }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -54,7 +50,8 @@
     <!-- Users Table -->
     <div class="card">
         <div class="card-body p-0">
-            <table class="table table-striped mb-0" id="usersTable">
+            <div class="table-responsive">
+<table class="table table-striped mb-0" id="usersTable">
                 <thead>
                     <tr>
                         <th>{{ _("ID") }}</th>
@@ -79,10 +76,10 @@
                             </span>
                         </td>
                         <td class="d-none d-lg-table-cell">
-                            <code class="text-muted">{{ user.card_UUID }}</code>
+                            <code class="text-muted">{{ user.card_UUID or "-" }}</code>
                         </td>
                         <td class="d-none d-lg-table-cell">
-                            {% if user.email != "" %}
+                            {% if user.email %}
                             <a href="mailto:{{ user.email }}">
                                 <i class="fas fa-envelope me-1"></i>{{ user.email }}
                             </a>
@@ -113,7 +110,7 @@
                                    title="{{ _('Delete') }}">
                                     <i class="fas fa-trash"></i>
                                 </a>
-                                {% if user.email != "" %}
+                                {% if user.email %}
                                 <a href="{{ url_for('reset_user', user_id=user.user_id) }}"
                                    class="btn btn-outline-warning"
                                    title="{{ _('Password reset') }}">
@@ -126,6 +123,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+</div>
         </div>
         <div class="card-footer bg-light">
             <div class="d-flex justify-content-between align-items-center">
@@ -170,7 +168,6 @@
             document.getElementById('recordCount').textContent = visibleCount;
         }
     </script>
-</div>
     <!-- Rejected RFID Cards Section -->
     <div class="card mt-4">
         <div class="card-header">
@@ -179,7 +176,8 @@
             </h5>
         </div>
         <div class="card-body p-0">
-            <table class="table table-striped mb-0">
+            <div class="table-responsive">
+<table class="table table-striped mb-0">
                 <thead>
                     <tr>
                         <th>{{ _("Machine") }}</th>
@@ -211,6 +209,7 @@
                     {% endfor %}
                 </tbody>
             </table>
+</div>
         </div>
     </div>
 </div>

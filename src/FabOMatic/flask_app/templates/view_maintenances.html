@@ -17,8 +17,8 @@
         </a>
     </div>
     <form method="GET" action="{{ url_for('maintenances') }}">
-        <div class="form-group">
-            <label for="machineFilter">{{ _("Filter Machines") }}:</label>
+        <div class="mb-3">
+            <label for="machineFilter" class="form-label">{{ _("Filter Machines") }}:</label>
             <select id="machineFilter" name="machine" class="form-control">
                 <option value="">{{ _("--Select Machine--") }}</option>
                 {% for machine in machines %}
@@ -27,8 +27,8 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
-            <label for="descriptionFilter">{{ _("Filter Description") }}:</label>
+        <div class="mb-3">
+            <label for="descriptionFilter" class="form-label">{{ _("Filter Description") }}:</label>
             <input type="text" id="descriptionFilter" name="description" class="form-control"
                 value="{{ request.args.get('description', '') }}">
         </div>

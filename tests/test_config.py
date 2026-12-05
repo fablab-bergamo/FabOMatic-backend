@@ -157,10 +157,10 @@ class TestConfigSaveLoad:
                          "username": "testuser", "password": "testpass", "sender": "noreply@test.com"}
             }
 
-            # Save directly using toml for initial setup
-            import toml
-            with open(test_config_path, 'w') as f:
-                toml.dump(test_settings, f)
+            # Save directly using tomli_w for initial setup
+            import tomli_w
+            with open(test_config_path, 'wb') as f:
+                tomli_w.dump(test_settings, f)
 
             # Temporarily disable test mode to test actual load/save functionality
             original_test_mode = FabConfig.useTestSettings
@@ -206,9 +206,9 @@ class TestConfigSaveLoad:
             }
 
             # Create initial config file
-            import toml
-            with open(test_config_path, 'w') as f:
-                toml.dump(initial_settings, f)
+            import tomli_w
+            with open(test_config_path, 'wb') as f:
+                tomli_w.dump(initial_settings, f)
 
             # Temporarily disable test mode to test actual save functionality
             original_test_mode = FabConfig.useTestSettings
@@ -227,11 +227,11 @@ class TestConfigSaveLoad:
                 assert os.path.exists(backup_path), "Backup file should be created"
 
                 # Verify backup contains original content
-                backup_content = toml.load(backup_path)
+                backup_content = FabConfig.loadTomlFile(backup_path)
                 assert backup_content["database"]["url"] == "sqlite:///initial.db"
 
                 # Verify current file has updated content
-                current_content = toml.load(test_config_path)
+                current_content = FabConfig.loadTomlFile(test_config_path)
                 assert current_content["database"]["url"] == "sqlite:///updated.db"
             finally:
                 # Restore original state

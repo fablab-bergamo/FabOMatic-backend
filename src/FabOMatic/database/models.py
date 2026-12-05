@@ -7,7 +7,7 @@ from itsdangerous import URLSafeTimedSerializer as Serializer
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, UniqueConstraint
 from sqlalchemy import event, Engine, Index
 from sqlalchemy.orm import declarative_base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, object_session
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 
@@ -88,7 +88,14 @@ class User(UserMixin, Base):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password) -> bool:
+        if not self.password_hash:
+            # No password chosen yet (users created from the web UI must go through a password reset first)
+            return False
         return check_password_hash(self.password_hash, password)
+
+    def can_login(self) -> bool:
+        """Deleted or disabled users must not access the backend."""
+        return not self.deleted and not self.disabled
 
     def get_id(self) -> str:
         return str(self.user_id)
@@ -296,6 +303,16 @@ class Machine(Base):
 
     def active_user(self) -> User | None:
         """Get the current user."""
+        session = object_session(self)
+        if session is not None:
+            # Do not load the whole usage history of the machine just to find the open record
+            use = (
+                session.query(Use)
+                .filter(Use.machine_id == self.machine_id, Use.end_timestamp.is_(None))
+                .order_by(Use.use_id.desc())
+                .first()
+            )
+            return use.user if use is not None else None
         for use in reversed(self.uses):
             if use.end_timestamp is None:
                 return use.user

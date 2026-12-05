@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2025-10-26 13:56+0100\n"
+"POT-Creation-Date: 2026-12-05 09:52+0100\n"
 "PO-Revision-Date: 2024-02-24 11:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -17,9 +17,10 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.17.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: flask_app/templates/about.html:5 flask_app/templates/about.html:12
+#: flask_app/templates/base_body.html:72
 msgid "Machines status"
 msgstr ""
 
@@ -27,7 +28,7 @@ msgstr ""
 msgid "Real-time machine status dashboard"
 msgstr ""
 
-#: flask_app/templates/about.html:17 flask_app/templates/base_body.html:30
+#: flask_app/templates/about.html:17 flask_app/templates/base_body.html:31
 #: flask_app/templates/view_machines.html:5
 #: flask_app/templates/view_machines.html:12
 #: flask_app/templates/weekly_summary_email.html:188
@@ -71,9 +72,12 @@ msgstr ""
 #: flask_app/templates/add_authorization.html:6
 #: flask_app/templates/add_intervention.html:24
 #: flask_app/templates/add_use.html:8
-#: flask_app/templates/view_authorizations.html:49
-#: flask_app/templates/view_interventions.html:47
-#: flask_app/templates/view_uses.html:60
+#: flask_app/templates/edit_authorization.html:7
+#: flask_app/templates/edit_intervention.html:24
+#: flask_app/templates/view_authorizations.html:50
+#: flask_app/templates/view_interventions.html:48
+#: flask_app/templates/view_machine_use_history.html:12
+#: flask_app/templates/view_uses.html:23 flask_app/templates/view_uses.html:61
 msgid "User"
 msgstr ""
 
@@ -81,13 +85,14 @@ msgstr ""
 #: flask_app/templates/add_intervention.html:16
 #: flask_app/templates/add_use.html:17
 #: flask_app/templates/edit_authorization.html:15
-#: flask_app/templates/edit_maintenance.html:29
-#: flask_app/templates/view_authorizations.html:50
-#: flask_app/templates/view_interventions.html:46
+#: flask_app/templates/edit_intervention.html:16
+#: flask_app/templates/edit_maintenance.html:30
+#: flask_app/templates/view_authorizations.html:51
+#: flask_app/templates/view_interventions.html:47
 #: flask_app/templates/view_maintenances.html:44
-#: flask_app/templates/view_system.html:161
-#: flask_app/templates/view_users.html:185
-#: flask_app/templates/view_uses.html:35 flask_app/templates/view_uses.html:59
+#: flask_app/templates/view_system.html:174
+#: flask_app/templates/view_users.html:183
+#: flask_app/templates/view_uses.html:35 flask_app/templates/view_uses.html:60
 #: flask_app/templates/weekly_summary_email.html:135
 msgid "Machine"
 msgstr ""
@@ -98,31 +103,43 @@ msgid "Add Intervention"
 msgstr ""
 
 #: flask_app/templates/add_intervention.html:8
-#: flask_app/templates/base_body.html:45
-#: flask_app/templates/view_interventions.html:45
+#: flask_app/templates/base_body.html:46
+#: flask_app/templates/edit_intervention.html:8
+#: flask_app/templates/view_interventions.html:46
 #: flask_app/templates/view_machines.html:61
 msgid "Maintenance"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:5
-#: flask_app/templates/add_machine.html:27
+#: flask_app/templates/add_machine.html:28
 #: flask_app/templates/view_machines.html:16
 msgid "Add Machine"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:8
+#: flask_app/templates/edit_machine.html:9
 msgid "Machine Name"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:12
+#: flask_app/templates/edit_machine.html:13
 msgid "Machine Type"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:20
+#: flask_app/templates/edit_machine.html:21
 msgid "Machine Hours"
 msgstr ""
 
-#: flask_app/templates/add_machine.html:25
+#: flask_app/templates/add_machine.html:22
+#: flask_app/templates/add_maintenance.html:26
+#: flask_app/templates/edit_machine.html:23
+#: flask_app/templates/edit_maintenance.html:22
+msgid "Enter hours as decimal (e.g., 1.5 for 1h 30min)"
+msgstr ""
+
+#: flask_app/templates/add_machine.html:26
+#: flask_app/templates/edit_machine.html:27
 #: flask_app/templates/view_machines.html:34
 #: flask_app/templates/view_machines.html:89
 msgid "Blocked"
@@ -157,7 +174,7 @@ msgstr ""
 
 #: flask_app/templates/add_machinetype.html:26
 #: flask_app/templates/edit_machinetype.html:26
-#: flask_app/templates/view_machinetypes.html:26
+#: flask_app/templates/view_machinetypes.html:27
 msgid "Access control"
 msgstr ""
 
@@ -172,11 +189,12 @@ msgstr ""
 #: flask_app/templates/add_machinetype.html:32
 #: flask_app/templates/add_use.html:33
 #: flask_app/templates/edit_machinetype.html:32
+#: flask_app/templates/forgot_password.html:18
 msgid "Submit"
 msgstr ""
 
 #: flask_app/templates/add_maintenance.html:5
-#: flask_app/templates/add_maintenance.html:31
+#: flask_app/templates/add_maintenance.html:32
 #: flask_app/templates/view_maintenances.html:16
 msgid "Add Maintenance"
 msgstr ""
@@ -198,7 +216,7 @@ msgstr ""
 msgid "Number of use hours to trigger"
 msgstr ""
 
-#: flask_app/templates/add_maintenance.html:28
+#: flask_app/templates/add_maintenance.html:29
 msgid "instructions_url"
 msgstr ""
 
@@ -219,7 +237,7 @@ msgstr ""
 msgid "Can perform maintenance"
 msgstr ""
 
-#: flask_app/templates/add_role.html:21
+#: flask_app/templates/add_role.html:21 flask_app/templates/edit_role.html:31
 msgid "Authorize all"
 msgstr ""
 
@@ -240,80 +258,88 @@ msgstr ""
 msgid "Add User"
 msgstr ""
 
-#: flask_app/templates/add_user.html:8
+#: flask_app/templates/add_user.html:8 flask_app/templates/edit_user.html:9
 #: flask_app/templates/view_machines.html:57
-#: flask_app/templates/view_roles.html:23
-#: flask_app/templates/view_users.html:61
+#: flask_app/templates/view_roles.html:24
+#: flask_app/templates/view_users.html:58
 msgid "Name"
 msgstr ""
 
-#: flask_app/templates/add_user.html:12 flask_app/templates/view_users.html:62
+#: flask_app/templates/add_user.html:12 flask_app/templates/edit_user.html:13
+#: flask_app/templates/view_users.html:59
 msgid "Surname"
 msgstr ""
 
-#: flask_app/templates/add_user.html:16
+#: flask_app/templates/add_user.html:16 flask_app/templates/edit_user.html:17
 msgid "Email (required for backend admins)"
 msgstr ""
 
-#: flask_app/templates/add_user.html:20 flask_app/templates/view_users.html:63
+#: flask_app/templates/add_user.html:20 flask_app/templates/edit_user.html:21
+#: flask_app/templates/view_users.html:60
 msgid "Role"
 msgstr ""
 
-#: flask_app/templates/add_user.html:28 flask_app/templates/view_users.html:64
-#: flask_app/templates/view_users.html:186
+#: flask_app/templates/add_user.html:28 flask_app/templates/edit_user.html:39
+#: flask_app/templates/view_users.html:61
+#: flask_app/templates/view_users.html:184
 #: flask_app/templates/weekly_summary_email.html:187
 msgid "Card UUID"
 msgstr ""
 
-#: flask_app/templates/add_user.html:33
+#: flask_app/templates/add_user.html:33 flask_app/templates/edit_user.html:31
 msgid "User is disabled"
 msgstr ""
 
-#: flask_app/templates/add_user.html:37
+#: flask_app/templates/add_user.html:37 flask_app/templates/edit_user.html:36
 msgid "Receive weekly summary emails"
 msgstr ""
 
-#: flask_app/templates/base_body.html:25 flask_app/templates/view_users.html:5
+#: flask_app/templates/base_body.html:26 flask_app/templates/view_users.html:5
 #: flask_app/templates/view_users.html:12
 msgid "Users"
 msgstr ""
 
-#: flask_app/templates/base_body.html:35
+#: flask_app/templates/base_body.html:36
 msgid "History"
 msgstr ""
 
-#: flask_app/templates/base_body.html:40
+#: flask_app/templates/base_body.html:41
 #: flask_app/templates/view_authorizations.html:5
 #: flask_app/templates/view_authorizations.html:12
 msgid "Authorizations"
 msgstr ""
 
-#: flask_app/templates/base_body.html:50
+#: flask_app/templates/base_body.html:51
 #: flask_app/templates/view_interventions.html:5
 #: flask_app/templates/view_interventions.html:12
 msgid "Interventions"
 msgstr ""
 
-#: flask_app/templates/base_body.html:55 flask_app/templates/view_roles.html:5
+#: flask_app/templates/base_body.html:56 flask_app/templates/view_roles.html:5
 #: flask_app/templates/view_roles.html:12
 msgid "Roles"
 msgstr ""
 
-#: flask_app/templates/base_body.html:60
+#: flask_app/templates/base_body.html:61
 msgid "Machine types"
 msgstr ""
 
-#: flask_app/templates/base_body.html:65 flask_app/templates/view_system.html:5
+#: flask_app/templates/base_body.html:66 flask_app/templates/view_system.html:5
 #, fuzzy
 msgid "System"
 msgstr "System info"
 
-#: flask_app/templates/base_body.html:70
+#: flask_app/templates/base_body.html:78
 msgid "Logout"
 msgstr ""
 
-#: flask_app/templates/base_body.html:76 flask_app/templates/login.html:14
+#: flask_app/templates/base_body.html:84 flask_app/templates/login.html:3
+#: flask_app/templates/login.html:23
 msgid "Login"
+msgstr ""
+
+#: flask_app/templates/base_body.html:104 flask_app/templates/index.html:4
+msgid "Home"
 msgstr ""
 
 #: flask_app/templates/bulkadd_authorizations.html:3
@@ -360,13 +386,13 @@ msgstr ""
 
 #: flask_app/templates/delete_authorization.html:8
 #: flask_app/templates/delete_intervention.html:10
-#: flask_app/templates/delete_machine.html:10
+#: flask_app/templates/delete_machine.html:36
 #: flask_app/templates/delete_machinetype.html:10
 #: flask_app/templates/delete_maintenance.html:10
 #: flask_app/templates/delete_role.html:10
 #: flask_app/templates/delete_use.html:21
 #: flask_app/templates/delete_user.html:10
-#: flask_app/templates/reset_user.html:10
+#: flask_app/templates/reset_user.html:11
 msgid "No, go back"
 msgstr ""
 
@@ -388,10 +414,6 @@ msgstr ""
 
 #: flask_app/templates/delete_machine.html:6
 msgid "Are you sure you want to delete the machine"
-msgstr ""
-
-#: flask_app/templates/delete_machine.html:8
-msgid "Yes, delete machine"
 msgstr ""
 
 #: flask_app/templates/delete_machine.html:9
@@ -438,6 +460,10 @@ msgid_plural "unknown card records"
 msgstr[0] ""
 msgstr[1] ""
 
+#: flask_app/templates/delete_machine.html:34
+msgid "Yes, delete machine"
+msgstr ""
+
 #: flask_app/templates/delete_machinetype.html:5
 msgid "Delete Machine Type"
 msgstr ""
@@ -447,14 +473,14 @@ msgid "Are you sure you want to delete the machine type"
 msgstr ""
 
 #: flask_app/templates/delete_machinetype.html:8
-#: flask_app/templates/view_authorizations.html:62
-#: flask_app/templates/view_interventions.html:68
-#: flask_app/templates/view_machines.html:150
-#: flask_app/templates/view_machinetypes.html:59
+#: flask_app/templates/view_authorizations.html:63
+#: flask_app/templates/view_interventions.html:69
+#: flask_app/templates/view_machines.html:154
+#: flask_app/templates/view_machinetypes.html:60
 #: flask_app/templates/view_maintenances.html:53
-#: flask_app/templates/view_roles.html:67
-#: flask_app/templates/view_users.html:113
-#: flask_app/templates/view_uses.html:101
+#: flask_app/templates/view_roles.html:68
+#: flask_app/templates/view_users.html:110
+#: flask_app/templates/view_uses.html:102
 msgid "Delete"
 msgstr ""
 
@@ -514,17 +540,47 @@ msgstr ""
 msgid "Yes, delete user"
 msgstr ""
 
+#: flask_app/templates/edit_authorization.html:3
+#, fuzzy
+msgid "Edit Authorization"
+msgstr ""
+
+#: flask_app/templates/edit_authorization.html:22
+#, fuzzy
+msgid "Update Authorization"
+msgstr ""
+
+#: flask_app/templates/edit_intervention.html:5
+msgid "Edit Intervention"
+msgstr ""
+
+#: flask_app/templates/edit_intervention.html:32
+msgid "Intervention Time"
+msgstr ""
+
+#: flask_app/templates/edit_intervention.html:35
+msgid "Update Intervention"
+msgstr ""
+
+#: flask_app/templates/edit_machine.html:5
+msgid "Edit Machine"
+msgstr ""
+
+#: flask_app/templates/edit_machine.html:29
+msgid "Update Machine"
+msgstr ""
+
 #: flask_app/templates/edit_machinetype.html:5
 msgid "Edit Machine Type"
 msgstr ""
 
 #: flask_app/templates/edit_machinetype.html:28
-#: flask_app/templates/view_machinetypes.html:49
+#: flask_app/templates/view_machinetypes.html:50
 msgid "Machines need to be authorized for user"
 msgstr ""
 
 #: flask_app/templates/edit_machinetype.html:29
-#: flask_app/templates/view_machinetypes.html:52
+#: flask_app/templates/view_machinetypes.html:53
 msgid "No authorization required for machines"
 msgstr ""
 
@@ -542,11 +598,11 @@ msgstr ""
 msgid "Hours Between"
 msgstr ""
 
-#: flask_app/templates/edit_maintenance.html:24
+#: flask_app/templates/edit_maintenance.html:25
 msgid "URL for instructions"
 msgstr ""
 
-#: flask_app/templates/edit_maintenance.html:37
+#: flask_app/templates/edit_maintenance.html:38
 msgid "Update Maintenance"
 msgstr ""
 
@@ -562,24 +618,68 @@ msgstr ""
 msgid "Update Role"
 msgstr ""
 
-#: flask_app/templates/index.html:4
-msgid "Home"
+#: flask_app/templates/edit_user.html:5
+msgid "Edit User"
+msgstr ""
+
+#: flask_app/templates/edit_user.html:41
+msgid "Please enter either 8 hexadecimal characters or leave it empty."
+msgstr ""
+
+#: flask_app/templates/edit_user.html:43
+msgid "Update User"
+msgstr ""
+
+#: flask_app/templates/forgot_password.html:3
+#: flask_app/templates/forgot_password.html:9
+msgid "Forgot Password"
+msgstr ""
+
+#: flask_app/templates/forgot_password.html:12
+msgid "Email address"
+msgstr ""
+
+#: flask_app/templates/forgot_password.html:16
+msgid "We will email you a link to choose a new password."
+msgstr ""
+
+#: flask_app/templates/forgot_password.html:20
+msgid "Back to login"
 msgstr ""
 
 #: flask_app/templates/index.html:5
 msgid "This is a web application to manage machines in a Fab Lab environment."
 msgstr ""
 
-#: flask_app/templates/login.html:7 flask_app/templates/view_users.html:65
+#: flask_app/templates/login.html:12 flask_app/templates/view_users.html:62
 msgid "Email"
 msgstr ""
 
-#: flask_app/templates/login.html:11 flask_app/templates/view_settings.html:141
+#: flask_app/templates/login.html:18 flask_app/templates/view_settings.html:141
 msgid "Password"
 msgstr ""
 
-#: flask_app/templates/login.html:16
+#: flask_app/templates/login.html:27
 msgid "Forgot your password?"
+msgstr ""
+
+#: flask_app/templates/reset_token.html:3
+#: flask_app/templates/reset_token.html:9
+#: flask_app/templates/reset_token.html:16
+#: flask_app/templates/reset_user.html:5
+msgid "Reset Password"
+msgstr ""
+
+#: flask_app/templates/reset_token.html:12
+msgid "New Password"
+msgstr ""
+
+#: flask_app/templates/reset_user.html:6
+msgid "Are you sure you want to send a password reset e-mail to this user?"
+msgstr ""
+
+#: flask_app/templates/reset_user.html:8
+msgid "Yes, send e-mail"
 msgstr ""
 
 #: flask_app/templates/view_authorizations.html:13
@@ -614,27 +714,29 @@ msgstr ""
 msgid "Apply Filters"
 msgstr ""
 
-#: flask_app/templates/view_authorizations.html:51
-#: flask_app/templates/view_interventions.html:49
-#: flask_app/templates/view_machinetypes.html:27
-#: flask_app/templates/view_roles.html:28
-#: flask_app/templates/view_users.html:188
-#: flask_app/templates/view_uses.html:66
+#: flask_app/templates/view_authorizations.html:52
+#: flask_app/templates/view_interventions.html:50
+#: flask_app/templates/view_machinetypes.html:28
+#: flask_app/templates/view_roles.html:29
+#: flask_app/templates/view_users.html:186
+#: flask_app/templates/view_uses.html:67
 msgid "Action"
 msgstr ""
 
-#: flask_app/templates/view_authorizations.html:61
-#: flask_app/templates/view_interventions.html:66
-#: flask_app/templates/view_machines.html:145
-#: flask_app/templates/view_machinetypes.html:57
+#: flask_app/templates/view_authorizations.html:62
+#: flask_app/templates/view_interventions.html:67
+#: flask_app/templates/view_machines.html:149
+#: flask_app/templates/view_machinetypes.html:58
 #: flask_app/templates/view_maintenances.html:51
-#: flask_app/templates/view_roles.html:66
-#: flask_app/templates/view_users.html:108
+#: flask_app/templates/view_roles.html:67
+#: flask_app/templates/view_users.html:105
 msgid "Edit"
 msgstr ""
 
-#: flask_app/templates/view_authorizations.html:68
-#: flask_app/templates/view_uses.html:110
+#: flask_app/templates/view_authorizations.html:70
+#: flask_app/templates/view_interventions.html:80
+#: flask_app/templates/view_machine_use_history.html:56
+#: flask_app/templates/view_uses.html:112
 msgid "Export table"
 msgstr ""
 
@@ -651,14 +753,63 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: flask_app/templates/view_interventions.html:48
+#: flask_app/templates/view_interventions.html:49
 msgid "Timestamp"
 msgstr ""
 
-#: flask_app/templates/view_interventions.html:76
-#: flask_app/templates/view_machine_use_history.html:28
-#: flask_app/templates/view_uses.html:108
+#: flask_app/templates/view_interventions.html:62
+#: flask_app/templates/view_machine_use_history.html:30
+#: flask_app/templates/view_uses.html:83
+msgid "Replayed after the board was offline"
+msgstr ""
+
+#: flask_app/templates/view_interventions.html:78
+#: flask_app/templates/view_machine_use_history.html:54
+#: flask_app/templates/view_uses.html:110
 msgid "Only first 500 records are displayed. Use filters if needed."
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:5
+#: flask_app/templates/view_uses.html:5 flask_app/templates/view_uses.html:12
+msgid "Usage History"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:6
+msgid "Most recent uses of the machine"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:7
+msgid "Back"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:13
+#: flask_app/templates/view_uses.html:47 flask_app/templates/view_uses.html:62
+msgid "Start Time"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:14
+#: flask_app/templates/view_uses.html:64
+msgid "End Time"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:15
+#: flask_app/templates/view_uses.html:65
+msgid "Duration (minutes)"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:23
+#: flask_app/templates/view_uses.html:76
+msgid "deleted user"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:35
+#: flask_app/templates/view_uses.html:88
+msgid "Still in use"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:42
+#: flask_app/templates/view_uses.html:97
+msgid "In use"
 msgstr ""
 
 #: flask_app/templates/view_machines.html:13
@@ -670,15 +821,15 @@ msgid "Search machines by name or type..."
 msgstr ""
 
 #: flask_app/templates/view_machines.html:32
-#: flask_app/templates/view_users.html:44
+#: flask_app/templates/view_users.html:40
 #, fuzzy
 msgid "All Status"
 msgstr "System status"
 
 #: flask_app/templates/view_machines.html:33
 #: flask_app/templates/view_machines.html:93
-#: flask_app/templates/view_users.html:45
-#: flask_app/templates/view_users.html:100
+#: flask_app/templates/view_users.html:41
+#: flask_app/templates/view_users.html:97
 msgid "Active"
 msgstr ""
 
@@ -696,7 +847,7 @@ msgid "Expired"
 msgstr ""
 
 #: flask_app/templates/view_machines.html:58
-#: flask_app/templates/view_machinetypes.html:23
+#: flask_app/templates/view_machinetypes.html:24
 msgid "Machine type"
 msgstr ""
 
@@ -705,13 +856,13 @@ msgid "Usage"
 msgstr ""
 
 #: flask_app/templates/view_machines.html:60
-#: flask_app/templates/view_users.html:66
+#: flask_app/templates/view_users.html:63
 #, fuzzy
 msgid "Status"
 msgstr "System status"
 
 #: flask_app/templates/view_machines.html:62
-#: flask_app/templates/view_system.html:165
+#: flask_app/templates/view_system.html:178
 msgid "Last seen"
 msgstr ""
 
@@ -720,7 +871,7 @@ msgid "Remote"
 msgstr ""
 
 #: flask_app/templates/view_machines.html:64
-#: flask_app/templates/view_users.html:67
+#: flask_app/templates/view_users.html:64
 msgid "Actions"
 msgstr ""
 
@@ -728,23 +879,27 @@ msgstr ""
 msgid "EXPIRED"
 msgstr ""
 
-#: flask_app/templates/view_machines.html:111 web/webapplication.py:99
-msgid "hours"
+#: flask_app/templates/view_machines.html:125
+msgid "Start this machine remotely?"
 msgstr ""
 
-#: flask_app/templates/view_machines.html:126
+#: flask_app/templates/view_machines.html:127
 msgid "Remote login"
 msgstr ""
 
-#: flask_app/templates/view_machines.html:131
+#: flask_app/templates/view_machines.html:132
+msgid "Stop this machine remotely?"
+msgstr ""
+
+#: flask_app/templates/view_machines.html:134
 msgid "Remote logoff"
 msgstr ""
 
-#: flask_app/templates/view_machines.html:140
+#: flask_app/templates/view_machines.html:144
 msgid "View history"
 msgstr ""
 
-#: flask_app/templates/view_machines.html:165
+#: flask_app/templates/view_machines.html:169
 msgid "machines total"
 msgstr ""
 
@@ -757,16 +912,16 @@ msgstr ""
 msgid "Configure machine categories and settings"
 msgstr ""
 
-#: flask_app/templates/view_machinetypes.html:24
+#: flask_app/templates/view_machinetypes.html:25
 msgid "Auto-logoff"
 msgstr ""
 
-#: flask_app/templates/view_machinetypes.html:25
+#: flask_app/templates/view_machinetypes.html:26
 msgid "Power-off"
 msgstr ""
 
-#: flask_app/templates/view_machinetypes.html:38
-#: flask_app/templates/view_machinetypes.html:44
+#: flask_app/templates/view_machinetypes.html:39
+#: flask_app/templates/view_machinetypes.html:45
 msgid "disabled"
 msgstr ""
 
@@ -799,19 +954,19 @@ msgstr ""
 msgid "Define user roles and permissions"
 msgstr ""
 
-#: flask_app/templates/view_roles.html:24
+#: flask_app/templates/view_roles.html:25
 msgid "Reserved"
 msgstr ""
 
-#: flask_app/templates/view_roles.html:25
+#: flask_app/templates/view_roles.html:26
 msgid "Backend admin?"
 msgstr ""
 
-#: flask_app/templates/view_roles.html:26
+#: flask_app/templates/view_roles.html:27
 msgid "Maintainer?"
 msgstr ""
 
-#: flask_app/templates/view_roles.html:27
+#: flask_app/templates/view_roles.html:28
 msgid "Authorize All?"
 msgstr ""
 
@@ -979,7 +1134,12 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: flask_app/templates/view_settings.html:197
+#: flask_app/templates/view_settings.html:198
+#: flask_app/templates/view_system.html:150
+msgid "Restart the application now?"
+msgstr ""
+
+#: flask_app/templates/view_settings.html:199
 #, fuzzy
 msgid "Restart Application"
 msgstr "Application info"
@@ -1047,57 +1207,69 @@ msgid "Download Logs"
 msgstr ""
 
 #: flask_app/templates/view_system.html:102
+msgid "Reboot the whole system now?"
+msgstr ""
+
+#: flask_app/templates/view_system.html:104
 #, fuzzy
 msgid "Reboot system"
 msgstr "System info"
 
-#: flask_app/templates/view_system.html:115
+#: flask_app/templates/view_system.html:118
 msgid "Application info"
 msgstr "Application info"
 
-#: flask_app/templates/view_system.html:121
+#: flask_app/templates/view_system.html:124
 msgid "Version installed"
 msgstr ""
 
-#: flask_app/templates/view_system.html:125
+#: flask_app/templates/view_system.html:128
 msgid "Version available"
 msgstr ""
 
-#: flask_app/templates/view_system.html:130
+#: flask_app/templates/view_system.html:132
+msgid "unknown (offline)"
+msgstr ""
+
+#: flask_app/templates/view_system.html:137
 msgid "Edit Configuration"
 msgstr ""
 
-#: flask_app/templates/view_system.html:135
+#: flask_app/templates/view_system.html:142
+msgid "Update and restart the application now?"
+msgstr ""
+
+#: flask_app/templates/view_system.html:144
 #, fuzzy
 msgid "Update application (pip)"
 msgstr "Application info"
 
-#: flask_app/templates/view_system.html:140
+#: flask_app/templates/view_system.html:152
 #, fuzzy
 msgid "Restart application"
 msgstr "Application info"
 
-#: flask_app/templates/view_system.html:152
+#: flask_app/templates/view_system.html:165
 msgid "Boards list"
 msgstr "Boards list"
 
-#: flask_app/templates/view_system.html:160
+#: flask_app/templates/view_system.html:173
 msgid "Serial number"
 msgstr ""
 
-#: flask_app/templates/view_system.html:162
+#: flask_app/templates/view_system.html:175
 msgid "IP address"
 msgstr ""
 
-#: flask_app/templates/view_system.html:163
+#: flask_app/templates/view_system.html:176
 msgid "FW Version"
 msgstr ""
 
-#: flask_app/templates/view_system.html:164
+#: flask_app/templates/view_system.html:177
 msgid "Free heap"
 msgstr ""
 
-#: flask_app/templates/view_system.html:203
+#: flask_app/templates/view_system.html:216
 msgid "boards connected"
 msgstr ""
 
@@ -1113,41 +1285,37 @@ msgstr ""
 msgid "All Roles"
 msgstr ""
 
-#: flask_app/templates/view_users.html:46
-#: flask_app/templates/view_users.html:96
+#: flask_app/templates/view_users.html:42
+#: flask_app/templates/view_users.html:93
 msgid "Disabled"
 msgstr ""
 
-#: flask_app/templates/view_users.html:60
+#: flask_app/templates/view_users.html:57
 msgid "ID"
 msgstr ""
 
-#: flask_app/templates/view_users.html:119
+#: flask_app/templates/view_users.html:116
 msgid "Password reset"
 msgstr ""
 
-#: flask_app/templates/view_users.html:134
+#: flask_app/templates/view_users.html:132
 msgid "users total"
 msgstr ""
 
-#: flask_app/templates/view_users.html:137
+#: flask_app/templates/view_users.html:135
 msgid "Export to Excel"
 msgstr ""
 
-#: flask_app/templates/view_users.html:178
+#: flask_app/templates/view_users.html:175
 msgid "Last 20 rejected RFID cards"
 msgstr ""
 
-#: flask_app/templates/view_users.html:187
+#: flask_app/templates/view_users.html:185
 msgid "Time of attempt"
 msgstr ""
 
-#: flask_app/templates/view_users.html:207
+#: flask_app/templates/view_users.html:205
 msgid "Convert to new user"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:5 flask_app/templates/view_uses.html:12
-msgid "Usage History"
 msgstr ""
 
 #: flask_app/templates/view_uses.html:13
@@ -1166,32 +1334,8 @@ msgstr ""
 msgid "All Machines"
 msgstr ""
 
-#: flask_app/templates/view_uses.html:47 flask_app/templates/view_uses.html:61
-msgid "Start Time"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:63
-msgid "End Time"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:64
-msgid "Duration (minutes)"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:65
+#: flask_app/templates/view_uses.html:66
 msgid "Last update"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:75
-msgid "deleted user"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:87
-msgid "Still in use"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:96
-msgid "In use"
 msgstr ""
 
 #: flask_app/templates/weekly_summary_email.html:6
@@ -1271,257 +1415,273 @@ msgstr "for more details"
 msgid "This is an automated email generated by FabOMatic. Please do not reply."
 msgstr "This is an automated email generated by FabOMatic. Please do not reply."
 
-#: web/authentication.py:49
+#: web/authentication.py:74
 msgid "Your user does not have a role with backend administration permission."
 msgstr ""
 
-#: web/authentication.py:53
+#: web/authentication.py:78
 msgid "Wrong username or password."
 msgstr ""
 
-#: web/authentication.py:62
+#: web/authentication.py:87
 msgid "You have been logged out."
 msgstr ""
 
-#: web/authentication.py:115
+#: web/authentication.py:140
 msgid "Email sent with instructions to reset your password."
 msgstr ""
 
-#: web/authentication.py:117
+#: web/authentication.py:142
 msgid "Failed to send email. Please contact an administrator."
 msgstr ""
 
-#: web/authentication.py:121
+#: web/authentication.py:146
 msgid "No user found with this email."
 msgstr ""
 
-#: web/authentication.py:130
+#: web/authentication.py:155 web/authentication.py:161
 msgid "That is an invalid or expired token"
 msgstr ""
 
-#: web/authentication.py:137
+#: web/authentication.py:165
 msgid "Your password has been updated! You are now able to log in"
 msgstr ""
 
-#: web/routes_authorizations.py:74 web/routes_authorizations.py:94
+#: web/routes_authorizations.py:79 web/routes_authorizations.py:100
 msgid "Authorization not found"
 msgstr ""
 
-#: web/routes_authorizations.py:132
+#: web/routes_authorizations.py:140
 msgid "Authorizations added successfully"
 msgstr ""
 
-#: web/routes_interventions.py:112
+#: web/routes_interventions.py:81 web/routes_interventions.py:119
 msgid "Intervention not found"
 msgstr ""
 
-#: web/routes_machines.py:48 web/routes_machines.py:146
+#: web/routes_machines.py:52 web/routes_machines.py:154
 msgid "Hours must be a positive number."
 msgstr ""
 
-#: web/routes_machines.py:51 web/routes_machines.py:149
+#: web/routes_machines.py:55 web/routes_machines.py:157
 msgid "Hours must be a number."
 msgstr ""
 
-#: web/routes_machines.py:74 web/routes_machines.py:102
-#: web/routes_machines.py:130 web/routes_machines.py:157
-#: web/routes_machines.py:166 web/routes_uses.py:22 web/routes_uses.py:174
+#: web/routes_machines.py:79 web/routes_machines.py:108
+#: web/routes_machines.py:137 web/routes_machines.py:165
+#: web/routes_machines.py:175 web/routes_uses.py:24 web/routes_uses.py:188
 msgid "Machine not found"
 msgstr ""
 
-#: web/routes_machines.py:84 web/routes_machines.py:112
+#: web/routes_machines.py:90 web/routes_machines.py:119
 msgid "Your user needs a valid CARD ID to use this function"
 msgstr ""
 
-#: web/routes_machines.py:89 web/routes_machines.py:117
+#: web/routes_machines.py:95 web/routes_machines.py:124
 msgid "Machine is not online:"
 msgstr ""
 
-#: web/routes_machines.py:96
+#: web/routes_machines.py:102
 msgid "Remote start success"
 msgstr ""
 
-#: web/routes_machines.py:98
+#: web/routes_machines.py:104
 msgid "Remote start failure"
 msgstr ""
 
-#: web/routes_machines.py:124
+#: web/routes_machines.py:131
 msgid "Remote stop success"
 msgstr ""
 
-#: web/routes_machines.py:126
+#: web/routes_machines.py:133
 msgid "Remote stop failure"
 msgstr ""
 
-#: web/routes_machinetypes.py:31 web/routes_machinetypes.py:70
+#: web/routes_machinetypes.py:34 web/routes_machinetypes.py:74
 msgid "Invalid values for timeout or grace period or access control."
 msgstr ""
 
-#: web/routes_machinetypes.py:39 web/routes_machinetypes.py:83
+#: web/routes_machinetypes.py:42 web/routes_machinetypes.py:87
 msgid "Invalid values for timeout"
 msgstr ""
 
-#: web/routes_machinetypes.py:43 web/routes_machinetypes.py:87
+#: web/routes_machinetypes.py:46 web/routes_machinetypes.py:91
 msgid "Invalid values for grace period."
 msgstr ""
 
-#: web/routes_machinetypes.py:103
+#: web/routes_machinetypes.py:108
 msgid "Machine Type not found"
 msgstr ""
 
-#: web/routes_machinetypes.py:107
+#: web/routes_machinetypes.py:112
 msgid "Machine type deleted successfully."
 msgstr ""
 
-#: web/routes_maintenance.py:46 web/routes_maintenance.py:86
+#: web/routes_maintenance.py:49 web/routes_maintenance.py:90
 msgid "Hours between must be a positive number."
 msgstr ""
 
-#: web/routes_maintenance.py:50 web/routes_maintenance.py:90
+#: web/routes_maintenance.py:53 web/routes_maintenance.py:94
 msgid "Hours between must be a number."
 msgstr ""
 
-#: web/routes_maintenance.py:113
+#: web/routes_maintenance.py:119
 msgid "Maintenance not found"
 msgstr ""
 
-#: web/routes_maintenance.py:118
+#: web/routes_maintenance.py:124
 msgid "Maintenance deleted successfully."
 msgstr ""
 
-#: web/routes_roles.py:52 web/routes_roles.py:77
+#: web/routes_roles.py:46 web/routes_roles.py:79
+msgid "A role with this name already exists."
+msgstr ""
+
+#: web/routes_roles.py:62 web/routes_roles.py:94
 msgid "Role not found."
 msgstr ""
 
-#: web/routes_roles.py:56 web/routes_roles.py:81
+#: web/routes_roles.py:66 web/routes_roles.py:98
 msgid "Cannot edit reserved role."
 msgstr ""
 
-#: web/routes_roles.py:86
+#: web/routes_roles.py:104 web/routes_roles.py:110
+msgid "Cannot delete a role that is still assigned to users."
+msgstr ""
+
+#: web/routes_roles.py:112
 msgid "Role deleted successfully."
 msgstr ""
 
-#: web/routes_system.py:82
+#: web/routes_system.py:92
 msgid "File must have sqldb extension"
 msgstr ""
 
-#: web/routes_system.py:93
+#: web/routes_system.py:103
 msgid "Database was replaced. Previous copy can be found at "
 msgstr ""
 
-#: web/routes_system.py:216
+#: web/routes_system.py:231
 msgid ""
 "Settings saved successfully. Please restart the application for changes "
 "to take effect."
 msgstr ""
 
-#: web/routes_system.py:218
+#: web/routes_system.py:233
 msgid "Failed to save settings: "
 msgstr ""
 
-#: web/routes_system.py:221
+#: web/routes_system.py:236
 msgid "Error saving settings: "
 msgstr ""
 
-#: web/routes_users.py:39 web/routes_users.py:115 web/routes_users.py:163
-#: web/routes_users.py:172
+#: web/routes_users.py:42 web/routes_users.py:120 web/routes_users.py:169
+#: web/routes_users.py:179
 msgid "User not found"
 msgstr ""
 
-#: web/routes_users.py:43
+#: web/routes_users.py:46
 msgid "An email has been sent with instructions to reset password."
 msgstr ""
 
-#: web/routes_users.py:45
+#: web/routes_users.py:48
 msgid "Failed to send email. Please check SMTP configuration."
 msgstr ""
 
-#: web/routes_users.py:62 web/routes_users.py:130
+#: web/routes_users.py:66 web/routes_users.py:136
 msgid ""
 "Invalid card UUID. Please enter either 8 hexadecimal characters or leave "
 "it empty."
 msgstr ""
 
-#: web/routes_users.py:76 web/routes_users.py:150
+#: web/routes_users.py:80 web/routes_users.py:156
 msgid "Cannot enable weekly summary emails without an email address."
 msgstr ""
 
-#: web/routes_users.py:99
+#: web/routes_users.py:103
 msgid ""
 "You have created a backend admin user without an email address. User will"
 " not be able to log on."
 msgstr ""
 
-#: web/routes_users.py:141
+#: web/routes_users.py:147
 msgid "This card ID is already assigned to another user"
 msgstr ""
 
-#: web/routes_uses.py:50
+#: web/routes_uses.py:53
 msgid "Use deleted successfully."
 msgstr ""
 
-#: web/routes_uses.py:119
+#: web/routes_uses.py:74 web/routes_uses.py:130
 msgid "Invalid start timestamp."
 msgstr ""
 
-#: web/routes_uses.py:129
+#: web/routes_uses.py:140
 msgid "End timestamp cannot be before start timestamp."
 msgstr ""
 
-#: web/routes_uses.py:135
+#: web/routes_uses.py:146
 msgid "Machine not found."
 msgstr ""
 
-#: web/routes_uses.py:141
+#: web/routes_uses.py:152
 msgid "User not found."
 msgstr ""
 
-#: web/routes_uses.py:157
+#: web/routes_uses.py:169
 msgid "Registration added successfully."
 msgstr ""
 
-#: web/webapplication.py:101
+#: web/webapplication.py:105
+msgid "hours"
+msgstr ""
+
+#: web/webapplication.py:107
 msgid "hour"
 msgstr ""
 
-#: web/webapplication.py:104
+#: web/webapplication.py:110
 msgid "minutes"
 msgstr ""
 
-#: web/webapplication.py:106
+#: web/webapplication.py:112
 msgid "minute"
 msgstr ""
 
-#: web/webapplication.py:132
+#: web/webapplication.py:138
 msgid "seconds ago"
 msgstr ""
 
-#: web/webapplication.py:134
+#: web/webapplication.py:140
 msgid "second ago"
 msgstr ""
 
-#: web/webapplication.py:137
+#: web/webapplication.py:143
 msgid "minutes ago"
 msgstr ""
 
-#: web/webapplication.py:139
+#: web/webapplication.py:145
 msgid "minute ago"
 msgstr ""
 
-#: web/webapplication.py:142
+#: web/webapplication.py:148
 msgid "hours ago"
 msgstr ""
 
-#: web/webapplication.py:144
+#: web/webapplication.py:150
 msgid "hour ago"
 msgstr ""
 
-#: web/webapplication.py:147
+#: web/webapplication.py:153
 msgid "days ago"
 msgstr ""
 
-#: web/webapplication.py:149
+#: web/webapplication.py:155
 msgid "day ago"
+msgstr ""
+
+#: web/webapplication.py:171
+msgid "Record not found"
 msgstr ""
 
 #~ msgid "Maintenance?"

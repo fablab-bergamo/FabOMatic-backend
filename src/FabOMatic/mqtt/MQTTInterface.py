@@ -86,9 +86,22 @@ class MQTTInterface:
         Args:
             *args: Variable length argument list.
         """
-        topic: str = args[2].topic
-        message: str = args[2].payload.decode("utf-8")
+        try:
+            self._handleMessage(args[2].topic, args[2].payload)
+        except Exception as e:
+            # paho re-raises callback exceptions, which silently kills its network thread
+            logging.error("Error handling message on topic %s: %s", args[2].topic, e, exc_info=True)
+
+    def _handleMessage(self, topic: str, payload: bytes):
+        """
+        Decodes a received message and passes it to the message callback.
+        """
         self._msg_recv_count += 1
+        try:
+            message: str = payload.decode("utf-8")
+        except UnicodeDecodeError:
+            logging.warning("Non UTF-8 message received on topic : %s", topic)
+            return
 
         if topic.endswith(self._reply_subtopic) or topic.endswith(self._request_subtopic):
             # ignore own answers
@@ -108,7 +121,7 @@ class MQTTInterface:
             query: BaseJson = Parser.parse(message)
             if query is not None and machine.isdigit():
                 self._messageCallback(int(machine), query)
-        except ValueError:
+        except (ValueError, KeyError, TypeError):
             logging.warning("Invalid message received: %s on machine %s", message, machine)
             return
 
@@ -170,27 +183,38 @@ class MQTTInterface:
         logging.error("Not connected to MQTT broker %s", self._broker)
         return False
 
-    def _onDisconnect(self, client, userdata, rc):
+    def _onDisconnect(self, client, userdata, flags, reason_code, properties=None):
         """
-        Callback function for handling MQTT disconnection.
+        Callback function for handling MQTT disconnection (paho callback API version 2).
 
         Args:
             client: The MQTT client.
             userdata: The user data.
-            rc (int): The reason code for disconnection.
+            flags: The disconnect flags.
+            reason_code: The reason code for disconnection.
+            properties: The MQTT v5 properties, if any.
         """
         if self._connected:
-            logging.info("Disconnected to MQTT broker reason code:%d", rc)
+            logging.info("Disconnected to MQTT broker reason code:%s", reason_code)
         self._connected = False
         self._client.loop_stop()
 
-    def _onConnect(self, *args):
+    def _onConnect(self, client, userdata, flags, reason_code, properties=None):
         """
-        Callback function for handling MQTT connection.
+        Callback function for handling MQTT connection (paho callback API version 2).
 
         Args:
-            *args: Variable length argument list.
+            client: The MQTT client.
+            userdata: The user data.
+            flags: The connection flags.
+            reason_code: The result of the connection attempt.
+            properties: The MQTT v5 properties, if any.
         """
+        if reason_code.is_failure:
+            # With API version 2 this callback also reports refused connections
+            logging.error("MQTT broker [%s:%s] refused the connection: %s", self._broker, self._port, reason_code)
+            self._connected = False
+            return
         if not self._connected:
             logging.info("Connected to MQTT broker [%s:%s] as %s", self._broker, self._port, self._client_id)
         self._connected = True
@@ -200,7 +224,7 @@ class MQTTInterface:
         Connects to the MQTT broker.
         """
         self._client = mqtt.Client(
-            callback_api_version=mqtt.CallbackAPIVersion.VERSION1, client_id=self._client_id, clean_session=False
+            callback_api_version=mqtt.CallbackAPIVersion.VERSION2, client_id=self._client_id, clean_session=False
         )
 
         self._client.on_message = self._onMessage

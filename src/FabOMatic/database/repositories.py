@@ -5,7 +5,7 @@ from datetime import datetime
 from time import time
 from typing import List, Optional, Tuple
 
-from sqlalchemy import update
+from sqlalchemy import func, update
 from sqlalchemy.orm import Session
 
 from .models import (
@@ -496,17 +496,16 @@ class MachineRepository(BaseRepository):
         else:
             last_intervention = record.timestamp
 
-        uses = (
-            self.db_session.query(Use)
+        # Summed by the database: this runs for every maintenance on each dashboard refresh
+        relative_time = (
+            self.db_session.query(func.sum(Use.end_timestamp - Use.start_timestamp))
             .filter(
                 Use.end_timestamp.is_not(None), Use.machine_id == machine_id, Use.start_timestamp > last_intervention
             )
-            .all()
-        )
-
-        relative_time = sum([use.end_timestamp - use.start_timestamp for use in uses], 0)
+            .scalar()
+        ) or 0
         logging.debug(
-            f"Machine {machine_id} Maintenance [{maintenance.description} - {maintenance.lcd_message}], last_intervention {last_intervention} relative time = {relative_time} seconds ({len(uses)} uses)"
+            f"Machine {machine_id} Maintenance [{maintenance.description} - {maintenance.lcd_message}], last_intervention {last_intervention} relative time = {relative_time} seconds"
         )
         return relative_time
 
@@ -545,6 +544,7 @@ class MachineRepository(BaseRepository):
 
 class UseRepository(BaseRepository):
     MAX_DURATION = 3600 * 24
+    DUPLICATE_WINDOW_S = 5  # a stopUse repeated within this delay is the same event sent twice
 
     """Repository class for managing Use objects in the database."""
 
@@ -654,34 +654,35 @@ class UseRepository(BaseRepository):
         end = time()
 
         if record is None:
-            # Create missing record on the fly since we have all required information
-            record = Use(
-                machine_id=machine_id,
-                user_id=user.user_id,
-                start_timestamp=(end - duration_s),
-                last_seen=end,
-                end_timestamp=end,
-                replay=is_replay,
-            )
-
-            # Check that there is no duplicate (could happen if a client sends several identical stopUse requests)
+            # Check that there is no duplicate (could happen if a client sends several identical stopUse requests):
+            # same machine, same user, same duration, closed a few seconds ago.
             existing_record = (
                 self.db_session.query(Use)
                 .filter(
-                    Use.machine_id == record.machine_id,
-                    Use.user_id == record.user_id,
-                    Use.start_timestamp == record.start_timestamp,
-                    Use.end_timestamp == record.end_timestamp,
+                    Use.machine_id == machine_id,
+                    Use.user_id == user.user_id,
+                    Use.end_timestamp > end - UseRepository.DUPLICATE_WINDOW_S,
+                    func.abs(Use.end_timestamp - Use.start_timestamp - duration_s) < 1,
                 )
                 .first()
             )
-            if existing_record is None:
-                logging.warning("Missing startUse detected, creating new record on the fly.")
-                self.create(record)
-                machine.machine_hours += (record.end_timestamp - record.start_timestamp) / 3600.0
-                self.db_session.commit()
-            else:
+            if existing_record is not None:
                 logging.warning("Duplicate stopUse detected, ignoring client request")
+                return duration_s
+
+            # Create missing record on the fly since we have all required information.
+            # Machine hours are added once, below, like for a regular stopUse.
+            logging.warning("Missing startUse detected, creating new record on the fly.")
+            self.create(
+                Use(
+                    machine_id=machine_id,
+                    user_id=user.user_id,
+                    start_timestamp=(end - duration_s),
+                    last_seen=end,
+                    end_timestamp=end,
+                    replay=is_replay,
+                )
+            )
         else:
             # Update existing record
             record.end_timestamp = record.start_timestamp + duration_s

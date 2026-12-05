@@ -20,6 +20,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     {% if current_user and current_user.is_authenticated %}
+                    {% if is_backend_admin %}
                     <li class="nav-item">
                         <a class="nav-link {% if request.endpoint == 'view_users' %}active{% endif %}" href="{{ url_for('view_users') }}">
                             <i class="fas fa-users"></i>{{ _("Users") }}
@@ -65,6 +66,13 @@
                             <i class="fas fa-server"></i>{{ _("System") }}
                         </a>
                     </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}" href="{{ url_for('about') }}">
+                            <i class="fas fa-tachometer-alt"></i>{{ _("Machines status") }}
+                        </a>
+                    </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('logout') }}">
                             <i class="fas fa-sign-out-alt"></i>{{ _("Logout") }}
@@ -93,15 +101,18 @@
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     {% block breadcrumbs %}
-                    <li class="breadcrumb-item"><a href="{{ url_for('about') }}"><i class="fas fa-home"></i> Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('about') }}"><i class="fas fa-home"></i> {{ _("Home") }}</a></li>
                     {% endblock %}
                 </ol>
             </nav>
         </div>
     </div>
-    {% for mesg in get_flashed_messages() %}
-    <div class="alert alert-warning" role="alert">{{mesg}}</div>
-    {% endfor %}
+    {% set flash_styles = {"error": "danger", "danger": "danger", "warning": "warning", "success": "success"} %}
+    <div class="container-fluid">
+        {% for category, mesg in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ flash_styles.get(category, 'info') }}" role="alert">{{ mesg }}</div>
+        {% endfor %}
+    </div>
     <div class="container-fluid content ">
         {% block content %}
         {% endblock %}

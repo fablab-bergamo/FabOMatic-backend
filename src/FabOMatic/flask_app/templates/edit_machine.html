@@ -2,15 +2,15 @@
 
 {% block content %}
 <div class="container-fluid mt-0">
-    <h1>Edit Machine</h1>
+    <h1>{{ _("Edit Machine") }}</h1>
     <form method="POST" action="{{ url_for('update_machine') }}">
         <input type="hidden" name="machine_id" value="{{ machine.machine_id }}" />
         <div class="mb-3">
-            <label for="machine_name" class="form-label">Machine Name:</label>
+            <label for="machine_name" class="form-label">{{ _("Machine Name") }}:</label>
             <input type="text" id="machine_name" name="machine_name" value="{{ machine.machine_name }}" class="form-control" required />
         </div>
         <div class="mb-3">
-            <label for="machine_type_id" class="form-label">Machine Type:</label>
+            <label for="machine_type_id" class="form-label">{{ _("Machine Type") }}:</label>
             <select id="machine_type_id" name="machine_type_id" class="form-select">
                 {% for machine_type in machine_types %}
                 <option value="{{ machine_type.type_id }}" {% if machine_type.type_id == machine.machine_type_id %}selected{% endif %}>{{ machine_type.type_name }}</option>
@@ -18,15 +18,15 @@
             </select>
         </div>
         <div class="mb-3">
-            <label for="machine_hours" class="form-label">Cumulated hours:</label>
+            <label for="machine_hours" class="form-label">{{ _("Machine Hours") }}:</label>
             <input type="number" step="0.01" id="machine_hours" name="machine_hours" value="{{ machine.machine_hours |round(2) }}" class="form-control" required />
             <small class="form-text text-muted">{{ _("Enter hours as decimal (e.g., 1.5 for 1h 30min)") }}</small>
         </div>
         <div class="mb-3 form-check">
             <input type="checkbox" id="blocked" name="blocked" {% if machine.blocked %}checked{% endif %} class="form-check-input" />
-            <label for="blocked" class="form-check-label">Blocked for all?</label>
+            <label for="blocked" class="form-check-label">{{ _("Blocked") }}</label>
         </div>
-        <input type="submit" value="Update Machine" class="btn btn-primary" />
+        <input type="submit" value="{{ _("Update Machine") }}" class="btn btn-primary" />
     </form>
 </div>
 {% endblock %}

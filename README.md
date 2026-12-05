@@ -14,7 +14,7 @@
 
 * **User Manual**: [PDF version](doc/UI.pdf) | [Markdown version](doc/UI.md)
 
-* This Python 3.10 application runs a MQTT client and a Flask HTTPS application.
+* This Python 3.12 application runs a MQTT client and a Flask HTTPS application.
 
 * Articles describing the project are available on FabLab Bergamo website : <https://www.fablabbergamo.it/2024/07/14/fabomatic7/>
 
@@ -40,10 +40,10 @@
 
 ## Pre-requisites for Raspberry Pi Zero
 
-* Install prerequisites (python 3.10+, rustc for cryptography, mosquitto, pip). It takes 3-4 hours on Raspberry Pi Zero to complete installation.
+* Install prerequisites (python 3.12+, rustc for cryptography, mosquitto, pip). It takes 3-4 hours on Raspberry Pi Zero to complete installation.
 
 ```shell
-wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.10.9
+wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.12.10
 sudo apt remove python3-apt
 sudo apt install python3-apt
 sudo curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -108,6 +108,42 @@ pip install FabOMatic --upgrade
 
 * Database upgrades are applied by Alembic at start of the backend and shall not need user interaction.
 
+### Upgrading to 1.1.0 or later: Python 3.12 is required
+
+Releases up to 1.0.7 ran on Python 3.10 or later. From 1.1.0, Python 3.12 or later is needed.
+
+On an older Python, `pip install FabOMatic --upgrade` does **not** fail: pip ignores the releases it cannot install, answers `Requirement already satisfied` and keeps 1.0.7. The System page keeps offering an update that is never installed, also after a service restart.
+
+* Check the Python version of the virtual environment used by the service (`~/.venv` in these examples):
+
+```shell
+~/.venv/bin/python --version
+```
+
+* If it is older than 3.12, install Python 3.12. On Raspberry Pi, use the script of the pre-requisites above. On a distribution without a `python3.12` package (Debian 12 for example), [uv](https://docs.astral.sh/uv/) installs it for the current user only:
+
+```shell
+python3 -m venv ~/.uv-venv
+~/.uv-venv/bin/pip install uv
+~/.uv-venv/bin/uv python install 3.12
+~/.uv-venv/bin/uv python find 3.12     # prints the path of the new interpreter
+```
+
+* A virtual environment cannot change Python version: create it again, keeping the old one until the new release works. Before that, copy the database, and if `settings.toml` or the database file is inside the old virtual environment, move it out (settings are read from `~/.config/FabOMatic/settings.toml`).
+
+```shell
+cp -p ~/database.sqldb ~/database-before-upgrade.sqldb
+systemctl --user stop FabOMatic.service
+mv ~/.venv ~/.venv-old
+"$(~/.uv-venv/bin/uv python find 3.12)" -m venv ~/.venv
+~/.venv/bin/pip install FabOMatic
+systemctl --user start FabOMatic.service
+```
+
+* Check the installed release with `~/.venv/bin/pip show FabOMatic`. To go back, stop the service, delete `~/.venv`, rename `~/.venv-old` to `~/.venv` and restore the database copy.
+
+* Scheduled tasks (purge, weekly summary) that call `~/.venv/bin/python` need no change, since the path is the same.
+
 ## Configuration file
 
 * For configuration, the file src/FabOMatic/conf/settings.toml in package installation directory is used.
@@ -150,7 +186,7 @@ language = "en"   # Language for emails: "en" or "it"
 
 * Developped with VSCode, extensions: Python, SQLTools, SQLTools SQLite, Black formatter
 
-* Create a python venv with Python >=3.10 and make sure your terminal has activated the venv
+* Create a python venv with Python >=3.12 and make sure your terminal has activated the venv
 
 * Test settings are into tests\test_settings.toml file, to run tests from root folder (or Terminal)
 
@@ -310,3 +346,6 @@ python -m FabOMatic --weekly-summary
 | 0.7.4 | October 2024 | Added new settings page in Systems, fixed email hanging issue |
 | 1.0.0 | October 2025 | **Major release**: Complete UI modernization with modern design, search/filter functionality, improved navigation, responsive design, and enhanced user experience |
 | 1.0.1 | October 2025 | Added weekly summary email feature with automated activity reports, pending maintenance alerts, and unrecognized cards tracking. Fixed HTML link rendering bug in emails. |
+| 1.0.6 | September 2026 | Security hardening: removed leaked credential, disabled debug mode in production, fixed broken access control by requiring backend_admin role on every admin route. |
+| 1.0.7 | September 2026 | Fixed DetachedInstanceError crashing every admin route, caused by the 1.0.6 access-control check reading a role on a detached user object. |
+| 1.1.0 | December 2026 | **Requires Python 3.12.** Usable on phones (viewport, new login page, responsive tables), confirmation before reboot / update / restart / remote start-stop, complete Italian translation, public dashboard no longer shows user names. Fixes: deleted or disabled users could still log in, machine hours counted twice on replayed messages, MQTT listener stopped by a malformed message, database restore accepted any file, server no longer answering after many page loads (database connections not released), several pages returning errors. Updated Bootstrap 5.3.9, paho-mqtt 2.2.0, SQLAlchemy 2.1.10, Alembic 1.20.1, pyOpenSSL 26.5.1; `toml` replaced by `tomllib` / `tomli-w`. |
