@@ -1,0 +1,348 @@
+""" Test the web application routes through Flask's test client. """
+
+# pylint: disable=missing-function-docstring,missing-class-docstring,missing-module-docstring
+
+import io
+import unittest
+from time import time
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from tests.common import get_empty_test_db  # must come first: switches FabConfig to the test settings
+from FabOMatic.conf import FabConfig
+from FabOMatic.database.models import Intervention, Machine, MachineType, Maintenance, Role, Use, User
+from FabOMatic.logic.MachineLogic import MachineLogic
+from FabOMatic.mqtt.MQTTInterface import MQTTInterface
+from FabOMatic.web import webapplication
+
+app = webapplication.app
+
+ADMIN = ("admin@test.org", "pw")
+STAFF = ("staff@test.org", "pw")  # authorize_all but not backend_admin
+
+LIST_PAGES = [
+    "/users",
+    "/machines",
+    "/view_uses",
+    "/authorizations",
+    "/maintenances",
+    "/interventions",
+    "/roles",
+    "/machinetypes",
+    "/settings",
+]
+FORM_PAGES = [
+    "/users/add",
+    "/users/edit/1",
+    "/users/delete/1",
+    "/machines/add",
+    "/machines/edit/1",
+    "/machines/delete/1",
+    "/machines/history/1",
+    "/add_use",
+    "/delete_use/1",
+    "/authorizations/add",
+    "/authorizations/bulkadd",
+    "/maintenances/add",
+    "/maintenances/edit/1",
+    "/interventions/add",
+    "/roles/add",
+    "/roles/edit/2",
+    "/machinetypes/add",
+    "/machinetypes/edit/1",
+]
+
+
+class WebTestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = get_empty_test_db()
+        MachineLogic.database = cls.db
+        with cls.db.getSession() as session:
+            session.add_all(
+                [
+                    Role(role_id=1, role_name="admins", authorize_all=True, maintenance=True, backend_admin=True),
+                    Role(role_id=2, role_name="staff", authorize_all=True),
+                    Role(role_id=3, role_name="members"),
+                    MachineType(type_id=1, type_name="laser"),
+                    Machine(machine_id=1, machine_name="LASER 1", machine_type_id=1, machine_hours=10),
+                    Maintenance(maintenance_id=1, machine_id=1, hours_between=5, description="clean lens"),
+                ]
+            )
+            session.commit()
+            users = [
+                User(user_id=1, name="Ada", surname="Admin", role_id=1, email=ADMIN[0], card_UUID="aaaaaaaa"),
+                User(user_id=2, name="Stan", surname="Staff", role_id=2, email=STAFF[0]),
+                User(user_id=3, name="Gone", surname="User", role_id=1, email="gone@test.org", deleted=True),
+                User(user_id=4, name="Nopass", surname="Admin", role_id=1, email="nopass@test.org"),
+                User(user_id=5, name="Leaving", surname="Admin", role_id=1, email="leaving@test.org"),
+            ]
+            users[4].set_password("pw")
+            for user in users[:3]:
+                user.set_password("pw")
+            session.add_all(users)
+            now = time()
+            session.add(Use(use_id=1, user_id=1, machine_id=1, start_timestamp=now - 7200, last_seen=now - 3600,
+                            end_timestamp=now - 3600))
+            session.add(Use(use_id=2, user_id=1, machine_id=1, start_timestamp=now - 600, last_seen=now))
+            session.commit()
+        # The test database file is re-created by every test module: drop pooled connections to the old file.
+        webapplication.engine.dispose()
+        app.backend = SimpleNamespace(connected=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        webapplication.engine.dispose()
+
+    def client(self, credentials=None):
+        client = app.test_client()
+        if credentials:
+            response = client.post("/login", data={"email": credentials[0], "password": credentials[1]})
+            self.assertEqual(response.status_code, 302)
+        return client
+
+
+class TestWebAccess(WebTestCase):
+    def test_public_pages(self):
+        client = self.client()
+        for url in ["/", "/about", "/login", "/forgot_password", "/language/it", "/language/en"]:
+            self.assertLess(client.get(url).status_code, 400, url)
+
+    def test_anonymous_is_rejected(self):
+        client = self.client()
+        for url in LIST_PAGES + FORM_PAGES + ["/system", "/download_db", "/users/export"]:
+            self.assertEqual(client.get(url).status_code, 401, url)
+
+    def test_non_admin_is_forbidden(self):
+        client = self.client(STAFF)
+        for url in LIST_PAGES + FORM_PAGES + ["/system", "/download_db", "/users/export"]:
+            self.assertEqual(client.get(url).status_code, 403, url)
+
+    def test_system_actions_need_post_and_admin(self):
+        # Never POST these as an admin: they really reboot / upgrade / restart the host
+        for url in ["/reboot", "/update_app", "/restart_app", "/machines/start/1", "/machines/stop/1"]:
+            self.assertEqual(self.client(ADMIN).get(url).status_code, 405, url)
+            self.assertEqual(self.client().post(url).status_code, 401, url)
+            self.assertEqual(self.client(STAFF).post(url).status_code, 403, url)
+
+    def test_deleted_or_disabled_user_is_locked_out(self):
+        client = self.client()
+        client.post("/login", data={"email": "gone@test.org", "password": "pw"})
+        self.assertEqual(client.get("/users").status_code, 401)
+
+        client = self.client(("leaving@test.org", "pw"))
+        self.assertEqual(client.get("/users").status_code, 200)
+        with self.db.getSession() as session:
+            session.get(User, 5).disabled = True
+            session.commit()
+        self.assertEqual(client.get("/users").status_code, 401, "Open session must end when the user is disabled")
+
+    def test_login_without_password_set(self):
+        # Users created from the web UI have no password hash until they reset it
+        for email in ["nopass@test.org", ""]:
+            response = self.client().post("/login", data={"email": email, "password": "x"})
+            self.assertTrue(response.headers["Location"].endswith("/login"))
+
+    def test_login_page_is_mobile_friendly(self):
+        client = self.client()
+        client.get("/language/it")
+        page = client.post("/login", data={"email": ADMIN[0], "password": "wrong"}, follow_redirects=True).data
+        self.assertIn(b'<html lang="it">', page)
+        self.assertIn(b'name="viewport"', page)
+        self.assertIn(b'type="email"', page)
+        self.assertIn(b"alert-danger", page, "Errors must not look like warnings")
+        self.assertIn(b"Torna al login", client.get("/forgot_password").data)
+
+    def test_dashboard_details_and_menu_depend_on_user(self):
+        anonymous = self.client().get("/about").data
+        self.assertIn(b"LASER 1", anonymous)
+        self.assertNotIn(b"<strong>Ada</strong>", anonymous, "Public dashboard must not name the current user")
+        self.assertIn(b"<strong>Ada</strong>", self.client(ADMIN).get("/about").data)
+
+        staff = self.client(STAFF).get("/about").data
+        self.assertNotIn(b'href="/users"', staff, "Menu must not offer pages that answer 403")
+        self.assertIn(b'href="/users"', self.client(ADMIN).get("/about").data)
+
+    def test_login_logout(self):
+        client = self.client()
+        response = client.post("/login", data={"email": ADMIN[0], "password": "wrong"})
+        self.assertTrue(response.headers["Location"].endswith("/login"))
+        self.assertEqual(client.get("/users").status_code, 401)
+
+        client = self.client(ADMIN)
+        self.assertEqual(client.get("/users").status_code, 200)
+        client.get("/logout")
+        self.assertEqual(client.get("/users").status_code, 401)
+
+    def test_admin_pages_render(self):
+        client = self.client(ADMIN)
+        for url in LIST_PAGES + FORM_PAGES:
+            self.assertEqual(client.get(url).status_code, 200, url)
+
+    def test_system_page_and_export(self):
+        client = self.client(ADMIN)
+        pypi = SimpleNamespace(json=lambda: {"info": {"version": "9.9.9"}})
+        with patch("FabOMatic.web.routes_system.requests.get", return_value=pypi):
+            response = client.get("/system")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"9.9.9", response.data)
+        self.assertEqual(client.get("/users/export").status_code, 200)
+        with patch("FabOMatic.web.routes_system.requests.get", side_effect=OSError("offline")):
+            self.assertEqual(client.get("/system").status_code, 200, "System page must work without internet")
+
+    def test_unknown_id_is_404(self):
+        client = self.client(ADMIN)
+        for url in ["/users/edit/999", "/machines/edit/999", "/interventions/edit/999", "/delete_use/999"]:
+            self.assertEqual(client.get(url).status_code, 404, url)
+
+    def test_database_restore_checks_extension(self):
+        upload = {"db_file": (io.BytesIO(b"not a database"), "notes.txt")}
+        self.client(ADMIN).post("/upload_db", data=upload, content_type="multipart/form-data")
+        with open(FabConfig.getDatabaseUrl().replace("sqlite:///", ""), "rb") as db_file:
+            self.assertEqual(db_file.read(15), b"SQLite format 3")
+
+
+class TestWebCrud(WebTestCase):
+    def test_user_lifecycle(self):
+        client = self.client(ADMIN)
+        form = {"name": "New", "surname": "Member", "email": "", "role_id": "3", "card_UUID": "0badf00d"}
+        client.post("/users/create", data=form)
+        with self.db.getSession() as session:
+            user = session.query(User).filter_by(card_UUID="0badf00d").one()
+            user_id = user.user_id
+            self.assertFalse(user.disabled)
+
+        # Same card on a second user, and malformed cards, are refused
+        client.post("/users/create", data={**form, "name": "Clone"})
+        client.post("/users/create", data={**form, "name": "Bad", "card_UUID": "xyz"})
+        with self.db.getSession() as session:
+            self.assertEqual(session.query(User).filter(User.name.in_(["Clone", "Bad"])).count(), 0)
+
+        client.post("/users/update", data={**form, "user_id": user_id, "name": "Renamed", "disabled": "on"})
+        client.post(f"/users/delete/{user_id}")
+        with self.db.getSession() as session:
+            user = session.get(User, user_id)
+            self.assertEqual(user.name, "Renamed")
+            self.assertTrue(user.disabled)
+            self.assertTrue(user.deleted)
+            self.assertIsNone(user.card_UUID, "Card must be released when the user is deleted")
+
+    def test_manual_use_updates_machine_hours(self):
+        client = self.client(ADMIN)
+        form = {"user_id": "1", "machine_id": "1", "start_timestamp": "2026-01-01T10:00"}
+        client.post("/add_use", data={**form, "end_timestamp": "2026-01-01T09:00"})  # ends before it starts
+        with self.db.getSession() as session:
+            before = session.get(Machine, 1).machine_hours
+            count = session.query(Use).count()
+
+        client.post("/add_use", data={**form, "end_timestamp": "2026-01-01T12:00"})
+        with self.db.getSession() as session:
+            self.assertEqual(session.query(Use).count(), count + 1)
+            self.assertAlmostEqual(session.get(Machine, 1).machine_hours, before + 2)
+            use_id = session.query(Use).order_by(Use.use_id.desc()).first().use_id
+
+        client.post(f"/delete_use/{use_id}", data={"correctTotal": "on"})
+        with self.db.getSession() as session:
+            self.assertEqual(session.query(Use).count(), count)
+            self.assertAlmostEqual(session.get(Machine, 1).machine_hours, before)
+
+    def test_manual_use_without_end_time(self):
+        client = self.client(ADMIN)
+        with self.db.getSession() as session:
+            session.add(Machine(machine_id=5, machine_name="OPEN", machine_type_id=1, machine_hours=0))
+            session.commit()
+        form = {"user_id": "1", "machine_id": "5", "start_timestamp": "2026-01-01T10:00", "end_timestamp": ""}
+        self.assertEqual(client.post("/add_use", data=form).status_code, 302)
+        with self.db.getSession() as session:
+            use = session.query(Use).filter_by(machine_id=5).one()
+            self.assertIsNone(use.end_timestamp)
+            self.assertEqual(session.get(Machine, 5).machine_hours, 0)
+        self.assertEqual(client.get(f"/delete_use/{use.use_id}").status_code, 200)
+
+    def test_history_start_time_filter(self):
+        client = self.client(ADMIN)
+        self.assertGreater(client.get("/view_uses?start_time=2020-01-01T00:00").data.count(b"/delete_use/"), 0)
+        response = client.get("/view_uses?start_time=2999-01-01T00:00")
+        self.assertEqual(response.data.count(b"/delete_use/"), 0)
+        self.assertIn(b'value="2999-01-01T00:00"', response.data, "Filter value must stay in the form")
+        self.assertEqual(client.get("/view_uses?start_time=garbage").status_code, 200)
+
+    def test_interventions_list_shows_most_recent(self):
+        with self.db.getSession() as session:
+            session.add_all(
+                [Intervention(maintenance_id=1, machine_id=1, user_id=1, timestamp=1000.0 + i) for i in range(501)]
+            )
+            session.commit()
+            newest = session.query(Intervention).order_by(Intervention.timestamp.desc()).first().intervention_id
+        response = self.client(ADMIN).get("/interventions")
+        self.assertIn(f"/interventions/delete/{newest}\"".encode(), response.data)
+
+    def test_stop_without_start_counts_hours_once(self):
+        # Typical of messages replayed by a board after it was offline
+        with self.db.getSession() as session:
+            session.add(Machine(machine_id=7, machine_name="REPLAY", machine_type_id=1, machine_hours=0))
+            session.commit()
+            for _ in range(2):  # the second message is a duplicate and must be ignored
+                self.db.getUseRepository(session).endUse(7, session.get(User, 1), 3600, True)
+            self.assertAlmostEqual(session.get(Machine, 7).machine_hours, 1.0)
+            self.assertEqual(session.query(Use).filter_by(machine_id=7).count(), 1)
+
+    def test_malformed_mqtt_message_is_ignored(self):
+        # An exception escaping on_message kills paho's network thread
+        received = []
+        mqtt = MQTTInterface()
+        mqtt.setMessageCallback(lambda machine, query: received.append(query))
+        for payload in [b'{"action":"alive"}', b"5", b"[]", b"\xff", b'{"action":"checkmachine"}']:
+            mqtt._onMessage(None, None, SimpleNamespace(topic="machine/1", payload=payload))
+        self.assertEqual(len(received), 1)
+
+    def test_bulk_authorizations_are_idempotent(self):
+        client = self.client(ADMIN)
+        for _ in range(2):
+            response = client.post("/authorizations/bulkadd", data={"machine_id": "1", "user_ids": ["1", "2"]})
+            self.assertEqual(response.status_code, 302)
+        response = client.get("/authorizations?machine=1")
+        self.assertEqual(response.data.count(b"/authorizations/delete/"), 2)
+
+    def test_reserved_role_is_protected(self):
+        client = self.client(ADMIN)
+        with self.db.getSession() as session:
+            session.add(Role(role_id=9, role_name="reserved", reserved=True))
+            session.commit()
+        client.post("/roles/edit/9", data={"role_name": "hacked"})
+        client.post("/roles/delete/9")
+        with self.db.getSession() as session:
+            self.assertEqual(session.get(Role, 9).role_name, "reserved")
+
+    def test_maintenance_validation(self):
+        client = self.client(ADMIN)
+        form = {"description": "oil", "machine_id": "1", "lcd_message": "OIL", "instructions_url": ""}
+        for hours in ["-1", "abc"]:
+            client.post("/maintenances/add", data={**form, "hours_between": hours})
+        client.post("/maintenances/add", data={**form, "hours_between": "12.5"})
+        with self.db.getSession() as session:
+            self.assertEqual([m.hours_between for m in session.query(Maintenance).filter_by(description="oil")], [12.5])
+
+
+class TestKnownBugs(WebTestCase):
+    """Defects found in the December 2026 review. Remove the decorator when fixing one."""
+
+    @unittest.expectedFailure
+    def test_unknown_language_is_ignored(self):
+        client = self.client()
+        client.get("/language/xx")
+        self.assertEqual(client.get("/login").status_code, 200)
+
+    @unittest.expectedFailure
+    def test_duplicate_or_in_use_names_do_not_crash(self):
+        client = self.client(ADMIN)
+        self.assertLess(client.post("/roles/add", data={"role_name": "staff"}).status_code, 500)
+        self.assertLess(client.post("/roles/delete/2").status_code, 500)
+
+    @unittest.expectedFailure
+    def test_remote_start_with_unknown_card_fails(self):
+        self.assertFalse(MachineLogic(1).remoteStart("deadbeef", None))
+
+
+if __name__ == "__main__":
+    unittest.main()
