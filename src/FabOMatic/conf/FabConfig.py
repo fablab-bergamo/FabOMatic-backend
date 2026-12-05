@@ -2,10 +2,13 @@
 """
 
 import os
-import toml
 from pathlib import Path
+import locale
 import logging
 import shutil
+import tomllib
+
+import tomli_w
 
 MODULE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGE_CONFIG_FILE = os.path.join(MODULE_DIR, "conf", "settings.toml")
@@ -89,6 +92,21 @@ def getWritableConfigPath() -> str:
     return PACKAGE_CONFIG_FILE
 
 
+def loadTomlFile(path: str) -> dict:
+    """Parse a TOML file.
+
+    TOML files are UTF-8, but older versions of this application wrote the settings with the
+    platform default encoding: fall back to it rather than refusing to start.
+    """
+    with open(path, "rb") as f:
+        content = f.read()
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError:
+        text = content.decode(locale.getpreferredencoding(False), errors="replace")
+    return tomllib.loads(text)
+
+
 def checkConfigFile() -> bool:
     """Check if config file exists, create from example if needed.
 
@@ -144,7 +162,7 @@ def loadSettings() -> dict:
         if firstRun:
             logging.info("Using TEST settings file: %s", TEST_SETTINGS_PATH)
             firstRun = False
-        return toml.load(TEST_SETTINGS_PATH)
+        return loadTomlFile(TEST_SETTINGS_PATH)
 
     config_path = getConfigFilePath()
     if not config_path:
@@ -154,7 +172,7 @@ def loadSettings() -> dict:
         logging.info("Using settings file: %s", config_path)
         firstRun = False
 
-    return toml.load(config_path)
+    return loadTomlFile(config_path)
 
 
 def loadSubSettings(section: str) -> dict:
@@ -263,13 +281,13 @@ def saveSettings(settings: dict) -> tuple[bool, str]:
             logging.info("Created backup at: %s", backup_path)
 
         # Write new config
-        with open(config_path, 'w') as f:
-            toml.dump(settings, f)
+        with open(config_path, "wb") as f:
+            tomli_w.dump(settings, f)
 
         logging.info("Settings saved to: %s", config_path)
         return True, ""
 
-    except (OSError, PermissionError, IOError) as e:
+    except (OSError, PermissionError, IOError, TypeError, ValueError) as e:
         error_msg = f"Failed to save settings: {str(e)}"
         logging.error("Failed to save settings to %s: %s", config_path, e)
         return False, error_msg
