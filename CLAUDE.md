@@ -301,6 +301,12 @@ pybabel init -i messages.pot -d translations -l <locale>
 pybabel compile -d translations
 ```
 
+## User Manuals
+
+- Sources: `doc/UI.md` (English) and `doc/UI.it.md` (Italian). Keep both in step with the interface; the Italian manual uses the Italian labels of `translations/it`.
+- Screenshots: `python screenshot_generator.py` against a running instance with demonstration data (see `SCREENSHOT_GENERATOR_README.md`). English images are `doc/media/<name>.png`, Italian ones `doc/media/IT_<name>.png`.
+- PDF and Word versions (`doc/UI.pdf`, `doc/UI.docx`, `doc/UI.it.pdf`, `doc/UI.it.docx`) are generated: run `bash doc/build_manuals.sh` (pandoc + xelatex) after changing a manual or a screenshot, never edit them by hand.
+
 ## MQTT Communication
 
 **Topics:**

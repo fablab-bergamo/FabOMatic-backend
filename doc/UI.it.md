@@ -1,496 +1,425 @@
-# Fabomatic-backend -- versione 1.0.1
+# FabOMatic backend: manuale utente (versione 1.0.7)
 
 **[English](UI.md)** | **Italiano**
 
+Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.0.7 e le modifiche preparate per la prossima versione (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
+
 ## Contenuti
 
-- [Novità della 1.0.1](#novità-della-101)
-- [Novità della 1.0.0](#novità-della-100)
 - [Autenticazione](#autenticazione)
 - [Menu](#menu)
-- [Schermata principale](#schermata-principale)
-- [Ruoli](#ruoli)
+- [Stato macchine (pagina iniziale)](#stato-macchine-pagina-iniziale)
 - [Utenti](#utenti)
 - [Macchine](#macchine)
-- [Autorizzazioni](#autorizzazioni)
+- [Storico](#storico)
+- [Abilitazioni](#abilitazioni)
 - [Manutenzione](#manutenzione)
 - [Interventi](#interventi)
-- [Cronologia utilizzo](#cronologia-utilizzo)
-- [Tipi di macchina](#tipi-di-macchina)
-- [Pagina di sistema](#pagina-di-sistema)
+- [Ruoli](#ruoli)
+- [Tipologie di macchine](#tipologie-di-macchine)
+- [Pagina Sistema](#pagina-sistema)
 - [Editor di configurazione](#editor-di-configurazione)
+- [Email di riepilogo settimanale](#email-di-riepilogo-settimanale)
 - [Esportazione Excel](#esportazione-excel)
+- [Uso da telefono](#uso-da-telefono)
+- [Note di rilascio](#note-di-rilascio)
 - [Dettagli tecnici](#dettagli-tecnici)
-
-## Novità della 1.0.1
-
-La versione 1.0.1 aggiunge email di riepilogo settimanale automatiche e corregge un bug critico nel rendering delle email.
-
-### Nuove Funzionalità
-
-#### Email di Riepilogo Settimanale 📧
-
-FabOMatic ora può inviare riepiloghi settimanali automatici delle attività agli utenti che aderiscono:
-
-- **Statistiche di Utilizzo delle Macchine**: Mostra il tempo trascorso su ogni macchina durante la settimana passata (da domenica a domenica)
-- **Avvisi di Manutenzione in Sospeso**: Elenca le macchine che richiedono manutenzione con ore di ritardo
-- **Report Tessere Non Riconosciute**: Mostra le tessere RFID che hanno tentato l'accesso ma non erano registrate
-- **Template Email Professionali**: Versioni HTML e testo semplice con design moderno e responsive
-- **Internazionalizzazione**: Supporta lingue inglese e italiana
-- **Consenso Utente**: Gli utenti possono abilitare/disabilitare i riepiloghi settimanali nelle impostazioni del profilo
-- **Configurazione di Sistema**: Gli amministratori possono abilitare/disabilitare la funzionalità e impostare la lingua globalmente
-
-**Requisiti di Configurazione:**
-- Configurare il server email in `settings.toml` (impostazioni SMTP)
-- Configurare `base_url` nelle impostazioni web per i link nelle email
-- Abilitare i riepiloghi settimanali nella sezione `[weekly_summary]`
-- Pianificare tramite cron job (es., `python -m FabOMatic --weekly-summary`)
-
-### Correzioni di Bug
-
-- **Corretto il rendering dei link HTML nelle email**: In precedenza, i link HTML nei piè di pagina delle email venivano visualizzati come testo escaped (es., `Visit <a href="...">FabOMatic</a>`) invece di link cliccabili. Questo influenzava tutte le comunicazioni email ed è stato corretto.
-
-### Aggiornamenti dell'Interfaccia Utente
-
-- Aggiunta casella di controllo "Ricevi email di riepilogo settimanale" nei moduli di aggiunta/modifica utente
-- Gli utenti devono avere un indirizzo email configurato per ricevere i riepiloghi settimanali
-
-## Novità della 1.0.0
-
-La versione 1.0.0 rappresenta una pietra miliare importante per FabOMatic con una completa modernizzazione dell'interfaccia utente e diversi miglioramenti significativi.
-
-## Interfaccia Utente Moderna
-
-L'intera interfaccia web è stata ridisegnata con un aspetto moderno e professionale:
-
-### Design Visivo
-- **Nuovo Schema di Colori**: Navbar con gradiente viola moderno che rispecchia il branding FabLab
-- **Framework CSS Personalizzato**: 859 righe di styling professionale con sistema di design coerente
-- **Icone FontAwesome**: Icone in tutta l'interfaccia per un migliore riconoscimento visivo
-- **Animazioni Fluide**: Transizioni e animazioni per un'esperienza utente raffinata
-- **Schede con Gradiente**: Schede di stato macchina con gradienti di colore e animazioni pulsanti per macchine attive
-
-### Miglioramenti della Navigazione
-- **Navbar Migliorata**: Sfondo con gradiente con contrasto e visibilità migliorati
-- **Navigazione con Icone**: Ogni voce di menu ora ha un'icona pertinente per una rapida identificazione
-- **Evidenziazione Pagina Attiva**: La pagina corrente è evidenziata nel menu di navigazione
-- **Navigazione Breadcrumb**: Tutte le pagine ora includono breadcrumb che mostrano la posizione corrente
-- **Indicatore Stato MQTT**: Visibilità migliorata dello stato della connessione nella navbar
-
-### Miglioramento delle Tabelle Dati
-- **Funzionalità di Ricerca**: Ricerca in tempo reale su tutte le tabelle dati (Utenti, Macchine, ecc.)
-- **Filtri Avanzati**: Filtra per ruolo, stato, tipo di macchina e altri criteri
-- **Design Tabella Moderno**: Spaziatura migliorata, effetti hover e gerarchia visiva
-- **Migliore Esperienza Mobile**: Le tabelle si adattano a schermi più piccoli con colonne responsive
-
-### Dashboard Macchine
-- **Statistiche Riepilogative**: Schede di panoramica rapida che mostrano conteggi delle macchine per stato
-- **Indicatori di Stato Visivi**: Schede codificate per colore con icone (In Uso: verde, Libera: bianco, Manutenzione: arancione, Bloccata: rosso, Offline: grigio)
-- **Aggiornamento Automatico**: La dashboard si aggiorna da sola ogni 30 secondi senza ricaricare la pagina
-- **Vista pubblica**: Senza login la dashboard mostra solo lo stato di ogni macchina; il nome dell'utente corrente e l'indirizzo IP della scheda sono visibili solo agli utenti autenticati
-- **Macchine Attive Animate**: Animazione pulsante sulle macchine attualmente in uso
-
-### Design Responsive
-- **Approccio Mobile-First**: Interfaccia ottimizzata per dispositivi touch
-- **Layout Adattivi**: Il contenuto si riorganizza per una visualizzazione ottimale su tutte le dimensioni dello schermo
-- **Ottimizzato per Touch**: Target touch più grandi per utenti mobile
-- **Breakpoint**: Design responsive a 768px e 992px per tablet e desktop
-
-### Miglioramenti dell'Esperienza Utente
-- **Migliore Gerarchia Visiva**: Chiara distinzione tra intestazioni, contenuto e azioni
-- **Leggibilità Migliorata**: Font family Inter per una maggiore leggibilità
-- **Spaziatura Coerente**: Margini e padding uniformi ovunque
-- **Form Migliorati**: Campi di input moderni con stati di focus e validazione
-- **Pulsanti Professionali**: Sfondi con gradiente con effetti hover e transizioni fluide
-
-## Miglioramenti del Sistema Email (dalla 0.7.4)
-
-- **Protezione Timeout**: Aggiunti timeout per prevenire il blocco indefinito delle operazioni email
-- **Invio Email Asincrono**: Operazioni email non bloccanti per migliori prestazioni
-- **Logging Completo**: Logging dettagliato per operazioni di reset password per aiutare la risoluzione dei problemi
-
-## Correzioni di Bug
-
-- **Correzione Conteggio Macchine**: Corretta la logica di riepilogo della dashboard che mostrava conteggi negativi per macchine libere. Il conteggio ora usa logica if-elif prioritaria coerente assicurando che ogni macchina sia contata esattamente una volta.
 
 # Autenticazione
 
-La pagina predefinita è una pagina di login e tutte le altre pagine del sito richiedono un utente autenticato.
+L'applicazione si raggiunge all'indirizzo `https://HOSTNAME:23336/`. La pagina di stato delle macchine è pubblica; tutte le altre pagine richiedono il login.
 
-![Pagina di login](media/login.png)
+![Pagina di login](media/IT_login.png)
 
-Solo gli utenti con indirizzo email e flag ruolo « Can Admin backend » possono effettuare il login.
+Chi può effettuare il login:
 
-## Primo Login
+-   L'utente deve avere un indirizzo email e una password.
+-   Il ruolo dell'utente deve avere il flag « Amministratore back-end »: questi utenti possono aprire tutte le pagine.
+-   Gli utenti il cui ruolo ha solo il flag « Autorizza tutto » possono effettuare il login, ma vedono solo la pagina di stato delle macchine. Le pagine di amministrazione rispondono con l'errore 403.
+-   Gli utenti disabilitati o cancellati non possono effettuare il login. Se sono collegati quando vengono disabilitati, la loro sessione termina alla pagina successiva.
 
-Dopo l'installazione, viene creato automaticamente un account amministratore predefinito utilizzando l'indirizzo email specificato nel file di configurazione (`settings.toml` → `web.default_admin_email`).
+Le due bandiere in alto a destra cambiano la lingua dell'interfaccia (inglese o italiano).
 
-**Credenziali predefinite:**
+## Primo login
 
--   **Email**: `admin@fablab.org` (o l'email configurata in settings.toml)
+Dopo l'installazione viene creato un account amministratore predefinito con l'indirizzo email del file di configurazione (`settings.toml`, chiave `web.default_admin_email`).
+
+-   **Email**: `admin@fablab.org` (o l'email configurata in `settings.toml`)
 -   **Password**: `admin`
 
-**Importante**: Cambiare la password predefinita immediatamente dopo il primo login per motivi di sicurezza.
+**Importante**: cambiare la password predefinita subito dopo il primo login. Per farlo, usare « Password dimenticata? » nella pagina di login, oppure il pulsante con la chiave nella pagina Utenti.
 
-## Reset Password
+## Reset della password
 
-Nel caso un amministratore dimentichi la password, cliccare su "Forgot password?" per ricevere un'email con un link di reset unico valido per 20 minuti.
+Cliccare su « Password dimenticata? » nella pagina di login e inserire il proprio indirizzo email. Si riceve un'email con un link per scegliere una nuova password. Il link è valido per 30 minuti. Sono necessarie impostazioni email funzionanti (vedere [Editor di configurazione](#editor-di-configurazione)).
+
+![Richiesta di reset della password](media/IT_forgot_password.png)
+
+Un amministratore può anche inviare questa email a un altro utente con il pulsante con la chiave nella pagina Utenti.
 
 # Menu
 
-Il menu di navigazione è visualizzato nella parte superiore di tutte le pagine per gli utenti autenticati. Cliccando su FABLAB si raggiunge la schermata principale.
+Il menu è visualizzato in alto in tutte le pagine. Per un amministratore contiene: Utenti, Macchine, Storico, Abilitazioni, Manutenzione, Interventi, Ruoli, Tipologie, Sistema e Logout.
 
-# Schermata principale
+-   Cliccando su **FabOMatic** o su **Home** si apre la pagina di stato delle macchine.
+-   Un avviso « MQTT » appare accanto al nome quando il backend non è connesso al broker MQTT. In questo caso le schede non possono comunicare con il backend.
+-   Su uno schermo stretto il menu è raccolto in un pulsante in alto nella pagina.
 
-La schermata principale presenta una vista in tempo reale delle varie macchine.
+# Stato macchine (pagina iniziale)
 
-![Dashboard stato macchine](media/dashboard.png)
+La pagina iniziale presenta una vista in tempo reale delle macchine. Si aggiorna da sola ogni 30 secondi.
 
-Descrizione degli stati:
+![Stato macchine](media/IT_dashboard.png)
 
--   IN USE = c'è un record di utilizzo aperto (manuale o automatico) su questa macchina
+La prima riga conta le macchine in ogni stato. Ogni macchina ha poi la sua scheda. Una macchina ha un solo stato, scelto in questo ordine:
 
--   BLOCKED = la macchina è stata contrassegnata come « BLOCKED FOR ALL »
+-   **IN USO** = c'è un record di utilizzo aperto (manuale o automatico) su questa macchina
+-   **BLOCCATA** = la macchina è stata contrassegnata come « Bloccata »
+-   **MANUTENZIONE RICHIESTA** = la macchina è libera ma una manutenzione è scaduta secondo il suo piano
+-   **FUORI LINEA** = la scheda non ha contattato il backend da più di 90 secondi
+-   **LIBERA** = la macchina è inattiva e in attesa di utenti
 
--   OFFLINE = l'RFID non ha contattato il backend per più di 3 minuti
+Il nome dell'utente corrente e l'indirizzo IP della scheda sono visibili solo agli utenti autenticati. Senza login, la pagina mostra solo lo stato di ogni macchina:
 
--   MAINTENANCE = la macchina è libera ma richiede un intervento di manutenzione in base al piano
+![Stato macchine senza login](media/IT_dashboard_public.png)
 
--   FREE = la macchina è inattiva e in attesa di utenti
-
-# Ruoli
-
-Questo serve per configurare i livelli di privilegio degli utenti.
-
-## Visualizzazione
-
-![Lista ruoli](media/roles_list.png)
-
-Maintenance = L'utente può eseguire manutenzione toccando la tessera sulla scheda macchina
-
-Authorize all = L'utente può usare qualsiasi macchina in qualsiasi stato. Questo bypassa anche l'autorizzazione. Questo può essere utile in una fase iniziale dove tutti gli utenti del fablab possono usare qualsiasi macchina in qualsiasi stato.
-
-Backend admin = L'utente può effettuare il login all'interfaccia web backend con il suo indirizzo email. Al primo accesso, deve prima ricevere una nuova password da un amministratore con la pagina Utenti.
-
-Reserved = Ruoli che non possono essere eliminati.
-
-Il ruolo Anonymous è usato per utenti anonimizzati per limitare la conservazione dei dati personali nel sistema.
-
-## Aggiungi nuovo ruolo
-
-Aggiungere un nuovo ruolo può essere utile per gestire permessi più granulari.
-
-Vedere la pagina Ruoli per la descrizione dei flag.
-
-## Modifica ruolo esistente
-
-I moduli di aggiunta e modifica utilizzano la stessa interfaccia mostrata nella pagina della lista ruoli.
+Per un amministratore, il nome di una macchina è un link al suo storico di utilizzo.
 
 # Utenti
 
-Gli utenti sono identificati dal loro ID tessera RFID. Non c'è autenticazione forte delle tessere RFID nella scheda Arduino, solo lettura dell'ID del chip. Questa è una limitazione della scheda MFRC522 usata dal PCB Fab-O-Matic.
+Gli utenti sono identificati dall'ID della loro tessera RFID. Non c'è autenticazione forte delle tessere RFID sulla scheda, viene letto solo l'ID del chip. Questa è una limitazione del lettore MFRC522 usato dal PCB Fab-O-Matic.
 
 ## Visualizzazione
 
-Questa pagina mostra gli utenti e i tag RFID non riconosciuti, e permette diverse azioni:
+![Lista utenti](media/IT_users_list.png)
 
--   Aggiungere nuovi utenti, modificarli/disabilitarli. Un utente disabilitato non può eseguire alcuna azione sulle macchine e non può effettuare il login all'interfaccia (una sessione aperta termina alla pagina successiva)
+La lista può essere cercata per nome, cognome, email o ID tessera, e filtrata per ruolo e stato. I pulsanti di ogni riga sono:
 
--   Eliminare utenti. In questo caso l'utente non può effettuare il login al webbackend.
+-   **Modifica** (matita): modifica l'utente.
+-   **Cancella** (cestino): dopo una conferma, l'utente è rimosso dalla lista, non può usare le macchine e non può effettuare il login. Gli utilizzi passati dell'utente sono conservati.
+-   **Reimposta password** (chiave): dopo una conferma, invia all'utente l'email di reset della password. Il pulsante è visibile solo per gli utenti con un indirizzo email.
 
--   Convertire un badge in un nuovo utente: questo serve principalmente a semplificare la creazione iniziale del database quando gli utenti del fablab potrebbero non essere registrati. Una volta creato l'utente, i corrispondenti record di tessere RFID rifiutate verranno eliminati.
+La seconda tabella elenca le ultime 20 tessere RFID rifiutate da una scheda perché sconosciute. « Registra come nuovo utente » apre la pagina di nuovo utente con l'ID della tessera già compilato. Questo semplifica la registrazione iniziale dei soci del FabLab. Una volta creato l'utente, i record di rifiuto di questa tessera vengono rimossi.
 
-![Lista utenti](media/users_list.png)
+## Aggiungere o modificare un utente
 
-## Modifica utente esistente
+Questa pagina si raggiunge con il pulsante « Nuovo utente... », con il pulsante « Registra come nuovo utente » o con il pulsante Modifica.
 
-Questo permette di cambiare ruolo utente, nome, email o UUID tessera.
+![Nuovo utente](media/IT_users_add.png)
 
-Puoi anche configurare le preferenze email:
-- **Indirizzo email**: Richiesto per il reset password e le email di riepilogo settimanale
-- **Ricevi email di riepilogo settimanale**: Seleziona questa casella per abilitare riepiloghi automatici delle attività settimanali (richiede indirizzo email)
-
-![Modifica utente](media/users_add.png)
-
-## Aggiungi nuovo utente
-
-Questa pagina si raggiunge con il pulsante « Add User » o il pulsante « Convert to new user » sulla pagina principale.
-
-![Aggiungi nuovo utente](media/users_add.png)
-
-Nota bene:
-
--   L'UUID della [Card]{.underline} viene visualizzato sul display LCD dell'arduino quando si tocca una tessera sconosciuta.
-
--   Quando si converte una tessera sconosciuta, il campo Card UUID viene compilato automaticamente
+-   **Nome** e **Cognome**
+-   **Ruoli**: vedere [Ruoli](#ruoli)
+-   **Tessera UUID**: 8 caratteri esadecimali, oppure vuoto. L'UUID è visualizzato sul display LCD della scheda quando si avvicina una tessera sconosciuta.
+-   **Email**: richiesta per gli amministratori del backend, per il reset della password e per le email di riepilogo settimanale
+-   **Disabilitato?**: un utente disabilitato non può usare le macchine e non può effettuare il login
+-   **Ricevi email riepilogo settimanale**: vedere [Email di riepilogo settimanale](#email-di-riepilogo-settimanale)
 
 # Macchine
 
-Questa è la lista delle macchine. Ogni macchina ha un ID unico. La scheda Arduino è collegata univocamente a una macchina grazie al campo ID.
+Ogni macchina ha un ID unico. Una scheda Fab-O-Matic è collegata a una macchina tramite questo ID.
 
-## Visualizza macchine
+## Visualizzare le macchine
 
-![Lista macchine](media/machines_list.png)
+![Lista macchine](media/IT_machines_list.png)
 
-Descrizione:
+La lista può essere cercata per nome o tipologia, e filtrata per stato e manutenzione.
 
--   Cumulated usage: ore di accensione da parte degli utenti. Questo non viene azzerato.
+-   **Utilizzo**: ore cumulate di utilizzo da parte degli utenti. Non viene azzerato dalla manutenzione.
+-   **Stato**: Attivo o Bloccata.
+-   **Manutenzione**: il piano di manutenzione della macchina. Per ogni manutenzione la lista mostra le ore di utilizzo dall'ultimo intervento e il periodo. L'etichetta è OK o SCADUTA.
+-   **Ultimo contatto**: quando una scheda ha trasmesso per l'ultima volta lo stato della macchina.
+-   **Remoto**: il pulsante verde avvia la macchina da remoto e il pulsante rosso la ferma, dopo una conferma. Serve per le macchine collegate al cloud come le stampanti BambuLab. La macchina deve essere in linea e il proprio utente deve avere una tessera UUID, perché l'utilizzo è registrato a proprio nome.
+-   **Azioni**: visualizzare lo storico della macchina, modificare la macchina, cancellare la macchina.
 
--   Maintenance plan: lista delle procedure di manutenzione da applicare alla macchina
+## Aggiungere o modificare una macchina
 
--   Last seen: quando una scheda arduino ha trasmesso per l'ultima volta lo stato della macchina.
+![Aggiungi macchina](media/IT_machines_add.png)
 
-Pulsante View History: visualizza gli ultimi utilizzi della macchina
+-   **Nome macchina**: la scheda legge il nome dal backend e lo aggiorna entro un minuto.
+-   **Tipologia**: vedere [Tipologie di macchine](#tipologie-di-macchine)
+-   **Ore di funzionamento**: ore cumulate di utilizzo, come numero decimale (1.5 per 1 ora e 30 minuti)
+-   **Bloccata**: nessuno può usare una macchina bloccata, tranne gli utenti il cui ruolo ha il flag « Autorizza tutto ».
 
-## Modifica macchina
+## Storico di una macchina
 
-Permette di cambiare gli attributi della macchina. Il nome della macchina viene acquisito dalla scheda arduino ogni minuto in caso di modifiche.
+Il pulsante con il grafico apre gli utilizzi più recenti di una macchina (fino a 500 record), con esportazione Excel.
 
-Blocked for all: questo blocca qualsiasi utente dal fare login sulla macchina eccetto gli utenti con privilegio di ruolo « authorize all ».
+![Storico di una macchina](media/IT_machines_history.png)
 
-![Modifica macchina](media/machines_add.png)
-
-## Aggiungi macchina
-
-Uguale alla schermata di Modifica.
-
-![Aggiungi macchina](media/machines_add.png)
-
-# Autorizzazioni
-
-Le autorizzazioni mappano gli utenti alle macchine. Se un utente appartiene a un ruolo con «Authorize all », la lista delle autorizzazioni viene ignorata. Questo può essere utile se il FabLab non vuole implementare autorizzazioni per gli utenti fab.
-
-## Visualizza autorizzazioni
-
-La lista delle autorizzazioni per macchina e utenti può essere filtrata.
-
-![Lista autorizzazioni](media/authorizations_list.png)
-
-Descrizione:
-
--   Add Authorization: per aggiungere un record per un singolo utente su una singola macchina
-
--   Add in bulk: per aggiungere rapidamente autorizzazioni per molti utenti su una singola macchina
-
-## Aggiungi autorizzazione
-
-![Aggiungi autorizzazione](media/authorizations_add.png)
-
-## Modifica autorizzazione
-
-![Modifica autorizzazione](media/authorizations_add.png)
-
-Aggiungi in blocco
-
-Usa questa schermata per aggiungere permessi. Per rimuovere permessi, devi usare il pulsante Delete della schermata principale.
-
-Prima seleziona la macchina, poi gli utenti o il pulsante « Add all users.. ».
-
-
-# Manutenzione
-
-Questo è per la manutenzione regolare che deve essere attivata ogni X ore di utilizzo.
+# Storico
 
 ## Visualizzazione
 
-Lista filtrabile delle azioni di manutenzione.
+Questa pagina mostra gli ultimi utilizzi di tutte le macchine (fino a 500 record). Usare i filtri per utente, macchina e ora di inizio per trovare i record più vecchi.
 
-![Lista manutenzioni](media/maintenances_list.png)
+![Storico](media/IT_uses_list.png)
 
-## Modifica
-
-![Modifica manutenzione](media/maintenances_add.png)
-
-Description: una descrizione di cosa deve essere fatto
-
-LCD Message: cosa deve essere visualizzato sul pannello LCD quando la manutenzione viene attivata
-
-Number of hours to trigger: quante ore di lavoro devono essere trascorse
-
-Instructions: facoltativo, URL alle istruzioni come dal produttore.
-
-Machine: quale macchina necessita di questa azione di manutenzione
-
-## Aggiungi nuova manutenzione
-
-![Aggiungi nuova manutenzione](media/maintenances_add.png)
-
-Description: una descrizione di cosa deve essere fatto
-
-LCD Message: cosa deve essere visualizzato sul pannello LCD quando la manutenzione viene attivata
-
-Number of hours to trigger: quante ore di lavoro devono essere trascorse
-
-Instructions: facoltativo, URL alle istruzioni come dal produttore.
-
-Machine: quale macchina necessita di questa azione di manutenzione
-
-# Interventi
-
-## Visualizzazione
-
-![Lista interventi](media/interventions_list.png)
-
-## Aggiungi manualmente
-
-Gli interventi verranno creati automaticamente toccando la tessera sulla scheda macchina, ma possono essere aggiunti manualmente se la manutenzione è stata fatta offline.
-
-![Aggiungi intervento manualmente](media/interventions_add.png)
-
-## Modifica interventi
-
-![Modifica intervento](media/interventions_add.png)
-
-# Cronologia utilizzo
-
-## Visualizzazione
-
-Questa pagina mostra gli ultimi utilizzi di tutte le macchine (fino a 500 record).
-
-![Vista cronologia utilizzo](media/uses_list.png)
-
-Se una macchina è in uso, la riga è evidenziata nella tabella.
+-   Le righe delle macchine attualmente in uso sono evidenziate e mostrano « Ancora in uso ».
+-   Un'icona con l'orologio accanto all'ora di inizio indica che la scheda ha registrato l'utilizzo mentre era fuori linea e lo ha inviato in seguito.
+-   « Cancella » rimuove un record di utilizzo dopo una conferma.
 
 ## Registrazione manuale
 
-Questo permette di registrare un utilizzo specifico di una macchina da parte di un utente, ad es. per il tracciamento delle ore macchina.
+Registra l'utilizzo di una macchina da parte di un utente, per esempio per tracciare le ore macchina quando la scheda non funzionava.
 
-![Registrazione utilizzo manuale](media/uses_add.png)
+![Registrazione manuale](media/IT_uses_add.png)
 
-# Tipi di macchina
+# Abilitazioni
+
+Le abilitazioni associano gli utenti alle macchine. Sono ignorate in due casi: il ruolo dell'utente ha il flag « Autorizza tutto », oppure la tipologia della macchina non richiede abilitazione (vedere [Tipologie di macchine](#tipologie-di-macchine)).
+
+## Visualizzare le abilitazioni
+
+La lista può essere filtrata per macchina e per utente.
+
+![Lista abilitazioni](media/IT_authorizations_list.png)
+
+-   **Aggiungi abilitazione**: aggiunge un utente su una macchina
+-   **Aggiunta massiva**: aggiunge molti utenti su una macchina
+-   **Modifica** e **Cancella** su ogni riga
+
+## Aggiungere un'abilitazione
+
+![Aggiungi abilitazione](media/IT_authorizations_add.png)
+
+## Aggiunta massiva
+
+Selezionare la macchina, poi spuntare gli utenti oppure cliccare « Abilita tutti gli utenti... ». Vengono aggiunti solo gli utenti spuntati. Gli utenti non spuntati mantengono le loro abilitazioni attuali. Per rimuovere un'abilitazione, usare il pulsante Cancella della lista.
+
+![Aggiunta massiva di abilitazioni](media/IT_authorizations_bulkadd.png)
+
+# Manutenzione
+
+Una manutenzione è un'operazione regolare che scade ogni X ore di utilizzo di una macchina.
 
 ## Visualizzazione
 
-![Lista tipi di macchina](media/machine_types_list.png)
+La lista può essere filtrata per macchina e per descrizione.
 
-Descrizione:
+![Lista manutenzioni](media/IT_maintenances_list.png)
 
--   Auto logoff delay: se un utente rimane attivo più di X minuti sulla macchina, la scheda arduino lo disconnetterà. Quando impostato a 0, non c'è disconnessione automatica.
+## Aggiungere o modificare una manutenzione
 
--   Power-off: quando nessun utente è connesso, la macchina verrà spenta dopo questo periodo di grazia. Se 0, il relè di comando viene chiuso immediatamente alla disconnessione. L'obiettivo di questa funzionalità è ridurre i cicli di accensione sull'attrezzatura target.
+![Aggiungi manutenzione](media/IT_maintenances_add.png)
 
-## Pagina Aggiungi/Modifica
+-   **Descrizione operazione**: cosa deve essere fatto
+-   **Messaggio LCD**: il testo visualizzato sul display LCD della scheda quando la manutenzione è scaduta
+-   **Ore macchina per scatto procedura**: ore di utilizzo tra due interventi, come numero decimale
+-   **URL istruzioni**: link facoltativo alle istruzioni, per esempio del produttore
+-   **Macchina da mantenere**
 
-I moduli di aggiunta e modifica per i tipi di macchina utilizzano un'interfaccia simile alla vista lista.
+# Interventi
 
-# Pagina di sistema
+Un intervento registra che una manutenzione è stata eseguita, da chi e quando.
 
-Questa pagina fornisce una panoramica del server backend host, helper di manutenzione, e elenca le schede che si sono annunciate sul broker MQTT.
+## Visualizzazione
 
-![Pagina informazioni di sistema](media/system_info.png)
+![Lista interventi](media/IT_interventions_list.png)
 
-Database:
+La lista mostra fino a 500 record e può essere filtrata per macchina e per utente.
 
--   Questo permette di scaricare il database SQLite3 per i backup.
+## Registrare manualmente
 
-Informazioni di sistema
+Gli interventi vengono creati automaticamente quando un manutentore avvicina la tessera alla scheda della macchina. Possono essere aggiunti manualmente se la manutenzione è stata fatta mentre la scheda era fuori linea.
 
--   Visualizza la natura del sistema (in questo esempio, un Raspberry Pi Zero)
+![Aggiungi intervento](media/IT_interventions_add.png)
 
-Informazioni applicazione
+# Ruoli
 
--   Controlla l'ultima versione sul repository pypi (indicata come sconosciuta senza accesso internet)
+I ruoli configurano i livelli di privilegio degli utenti.
 
--   Il pulsante Update application esegue pip --upgrade, dopo una conferma
+## Visualizzazione
 
--   Il pulsante Restart application esegue systemctl restart di FabOMatic.service, dopo una conferma
+![Lista ruoli](media/IT_roles_list.png)
 
-Lista schede:
+-   **Autorizza tutto**: l'utente può usare qualsiasi macchina in qualsiasi stato, anche le macchine bloccate. Le abilitazioni sono ignorate. Può essere utile in una fase iniziale in cui tutti gli utenti del FabLab possono usare tutte le macchine.
+-   **Manutentore** (« Manutentore macchine »): l'utente può eseguire una manutenzione avvicinando la tessera alla scheda.
+-   **Amministratore back-end**: l'utente può effettuare il login a questa interfaccia web con un indirizzo email. Per il primo accesso, un amministratore invia l'email della password con il pulsante con la chiave nella pagina Utenti.
+-   **Riservato**: ruoli che non possono essere cancellati.
 
--   ID: ID unico impostato dal sistema, senza significato
+Il ruolo Anonymous è usato per gli utenti anonimizzati, per limitare la conservazione dei dati personali nel sistema.
 
--   Machine ID: la scheda annuncia il MachineID che vuole gestire.
+## Aggiungere o modificare un ruolo
 
--   IP Address: IP della scheda connessa alla macchina. Utile per aggiornamenti OTA
+![Aggiungi ruolo](media/IT_roles_add.png)
 
--   FW version: versione git del firmware annunciata dalla scheda
+# Tipologie di macchine
 
--   Last seen: quando la scheda si è annunciata per l'ultima volta. Gli annunci sono indipendenti dagli altri messaggi delle schede.
+## Visualizzazione
+
+![Lista tipologie di macchine](media/IT_machine_types_list.png)
+
+-   **Log-off automatico dopo**: se un utente rimane collegato a una macchina più a lungo di questo ritardo in minuti, la scheda lo scollega. Con 0 non c'è log-off automatico.
+-   **Spegnimento automatico dopo**: quando l'utente si scollega, la macchina viene spenta dopo questo periodo di attesa in minuti. Con 0 la macchina viene spenta subito. Questo riduce i cicli di accensione dell'attrezzatura.
+-   **Verifica abilitazioni**: gli utenti hanno bisogno di un'abilitazione per le macchine di questa tipologia, oppure nessuna abilitazione è richiesta.
+
+## Aggiungere o modificare una tipologia
+
+![Aggiungi tipologia](media/IT_machine_types_add.png)
+
+# Pagina Sistema
+
+Questa pagina fornisce una panoramica del server host, funzioni di manutenzione e la lista delle schede che si sono annunciate sul broker MQTT.
+
+![Pagina Sistema](media/IT_system_info.png)
+
+Database
+
+-   **Scarica database**: scarica il database SQLite, per i backup.
+-   **Ripristina database**: carica un file di database che sostituisce quello attuale. Il file deve avere l'estensione `.sqldb`. Il database precedente è conservato accanto con l'estensione `.bak`.
+
+Info sistema
+
+-   **Stato MQTT**: Connesso o Disconnesso
+-   **Informazioni server**, **Spazio disco disponibile**, **RAM disponibile**: informazioni sull'host (in questo esempio, un Raspberry Pi)
+-   **Scarica log**: scarica il file di log dell'applicazione
+-   **Riavvia host**: riavvia l'host, dopo una conferma
+
+Info applicativo
+
+-   **Versione installata** e **Versione disponibile**: l'ultima versione è letta dal repository PyPI. Senza accesso a internet è indicata come « sconosciuta (offline) ».
+-   **Modifica configurazione**: apre l'[Editor di configurazione](#editor-di-configurazione)
+-   **Aggiorna applicativo (pip)**: esegue `pip install --upgrade` e riavvia l'applicazione, dopo una conferma
+-   **Riavvio applicativo**: riavvia il servizio systemd `FabOMatic`, dopo una conferma
+
+Elenco boards
+
+-   **Serial number**: il numero di serie della scheda
+-   **Macchina**: l'ID della macchina che la scheda annuncia
+-   **Indirizzo IP**: l'indirizzo IP della scheda, utile per gli aggiornamenti firmware OTA
+-   **Versione firmware**: la versione git del firmware annunciata dalla scheda
+-   **Heap libero**: la memoria libera annunciata dalla scheda
+-   **Ultimo contatto**: quando la scheda si è annunciata per l'ultima volta. Gli annunci sono indipendenti dagli altri messaggi della scheda.
 
 # Editor di configurazione
 
-*Novità nella versione 0.7.3*
+L'editor di configurazione modifica le impostazioni di FabOMatic dall'interfaccia web, senza accesso SSH o modifica manuale dei file. Si apre con il pulsante « Modifica configurazione » della pagina Sistema.
 
-L'editor di configurazione permette agli amministratori di modificare le impostazioni di sistema di FabOMatic direttamente tramite l'interfaccia web, eliminando la necessità di accesso SSH o modifica manuale dei file.
+![Editor di configurazione](media/IT_settings.png)
 
-## Accesso all'Editor di Configurazione
+## Posizioni del file di configurazione
 
-Dalla pagina Sistema, cliccare il pulsante **"Edit Configuration"** nella sezione Application info.
+FabOMatic cerca il file di configurazione in questo ordine:
 
-## Posizioni dei File di Configurazione
+1.  `~/.config/FabOMatic/settings.toml` (raccomandato: specifico dell'utente, conservato dagli aggiornamenti pip)
+2.  `/etc/FabOMatic/settings.toml` (a livello di sistema, richiede accesso root)
+3.  `~/FabOMatic/settings.toml` (posizione utente alternativa)
+4.  La directory del pacchetto (solo per retrocompatibilità)
 
-FabOMatic cerca i file di configurazione nel seguente ordine di priorità:
+Il percorso del file attivo è visualizzato in cima all'editor. Quando non esiste alcun file, ne viene creato uno dall'esempio in `~/.config/FabOMatic/`.
 
-1.  **~/.config/FabOMatic/settings.toml** (Raccomandato - specifico utente, sopravvive agli aggiornamenti pip)
-2.  **/etc/FabOMatic/settings.toml** (A livello di sistema, richiede accesso root)
-3.  **~/FabOMatic/settings.toml** (Posizione utente alternativa)
-4.  **Directory del pacchetto** (Solo per retrocompatibilità)
+## Impostazioni
 
-Il percorso del file di configurazione attivo viene visualizzato in cima all'editor. Al salvataggio, le impostazioni vengono scritte nella prima posizione scrivibile (tipicamente `~/.config/FabOMatic/settings.toml`).
+Impostazioni database
 
-## Sezioni di Configurazione
+-   **URL database**: stringa di connessione del database, per esempio `sqlite:///database.sqldb`
+-   **Nome database**: nome logico del database
 
-### Impostazioni Database
+Impostazioni MQTT
 
--   **Database URL**: Stringa di connessione per il database SQLite
-    -   Esempio: `sqlite:///database.sqldb`
-    -   Può essere un percorso assoluto o relativo
--   **Database Name**: Nome logico per il database
+-   **Broker MQTT**: hostname o indirizzo IP del broker MQTT (per esempio `localhost`)
+-   **Porta MQTT**: porta del broker (predefinita `1883`)
+-   **ID client**: identificatore unico di questo backend sul broker
+-   **Topic macchine**: topic base delle macchine (per esempio `machine`)
+-   **Subtopic risposte**: subtopic per le risposte del backend alle schede (per esempio `/reply`)
+-   **Topic statistiche**: topic dove il backend pubblica le sue statistiche (per esempio `stats`)
+-   **Utente MQTT**: nome utente sul broker, vuoto se non usato
 
-### Impostazioni MQTT
+Impostazioni applicazione web
 
--   **MQTT Broker**: Hostname o indirizzo IP del broker MQTT (es., `localhost`, `192.168.1.100`)
--   **MQTT Port**: Numero di porta per la connessione MQTT (predefinito: `1883`)
--   **Client ID**: Identificatore unico per questa istanza backend FabOMatic
--   **Machine Topic**: Topic base per comunicazioni macchine (es., `machine`)
--   **Reply Subtopic**: Subtopic per risposte backend alle schede (es., `reply`)
--   **Stats Topic**: Topic per pubblicare statistiche di sistema (es., `stats/`)
--   **MQTT User**: Username per autenticazione MQTT (opzionale, lasciare vuoto se non usato)
+-   **Chiave segreta**: chiave usata da Flask per proteggere le sessioni. **Cambiarla con una stringa casuale.**
+-   **Email amministratore predefinito**: email dell'amministratore predefinito, usata per il primo login e alla creazione del database
+-   **URL di base**: indirizzo esterno dell'applicazione, usato per i link nelle email
 
-### Impostazioni Applicazione Web
+Impostazioni email
 
--   **Secret Key**: Chiave di crittografia sessione Flask
-    -   **Importante**: Cambiare questo a una stringa casuale per la produzione
-    -   Usato per proteggere sessioni utente e cookie
--   **Default Admin Email**: Indirizzo email per l'account admin predefinito
-    -   Usato per il login iniziale e il seeding del database
+-   **Server SMTP** e **Porta SMTP** (tipicamente `587` con TLS)
+-   **Usa TLS**
+-   **Nome utente** e **Password**: lasciare la password vuota per mantenere quella attuale
+-   **Email mittente**: indirizzo usato come mittente delle email
 
-### Impostazioni Email
+Impostazioni riepilogo settimanale
 
--   **SMTP Server**: Hostname del server mail (es., `smtp.gmail.com`)
--   **SMTP Port**: Porta del server mail (tipicamente `587` per TLS o `465` per SSL)
--   **Use TLS**: Abilita crittografia TLS per trasmissione email (checkbox)
--   **Username**: Username autenticazione SMTP
--   **Password**: Password autenticazione SMTP
-    -   Lasciare vuoto per mantenere la password corrente invariata
-    -   Le password sono memorizzate nel file di configurazione
+-   **Abilita email di riepilogo settimanale**
+-   **Lingua delle email**: inglese o italiano
 
-## Salvare le Modifiche
+## Salvare le modifiche
 
-1.  Modificare le impostazioni desiderate nel modulo
-2.  Cliccare **"Save Configuration"** per scrivere le modifiche su disco
-3.  Il sistema:
-    -   Validerà tutti i campi richiesti e i tipi di dati
-    -   Creerà un backup automatico della configurazione precedente (con estensione `.bak`)
-    -   Salverà le nuove impostazioni nella posizione accessibile all'utente
-4.  **Riavviare l'applicazione** perché le modifiche abbiano effetto usando il pulsante "Restart Application"
+1.  Modificare le impostazioni nel modulo.
+2.  Cliccare « Salva configurazione ». Le impostazioni vengono verificate, il file precedente è conservato con l'estensione `.bak` e il nuovo file viene scritto.
+3.  Cliccare « Riavvio applicativo ». Le modifiche hanno effetto solo dopo un riavvio.
 
-## Note Importanti
+Note:
 
--   **Validazione**: Tutte le impostazioni vengono validate prima del salvataggio. Voci non valide verranno rifiutate con un messaggio di errore.
--   **Backup Automatici**: Ogni salvataggio crea un backup timestamped della configurazione precedente.
--   **Sicurezza Aggiornamento**: Configurazioni memorizzate in `~/.config/FabOMatic/` persistono attraverso operazioni `pip install --upgrade`.
--   **Sicurezza Password**: Le password email sono memorizzate in testo semplice nel file di configurazione. Assicurarsi che i permessi del file siano impostati correttamente.
--   **Riavvio Applicazione Richiesto**: Le modifiche hanno effetto solo dopo aver riavviato l'applicazione FabOMatic.
+-   Le voci non valide sono rifiutate con un messaggio di errore e nulla viene salvato.
+-   La password email è memorizzata in chiaro nel file di configurazione. Limitare i permessi di questo file.
+
+# Email di riepilogo settimanale
+
+FabOMatic può inviare per email un riepilogo settimanale delle attività. L'email contiene:
+
+-   il tempo trascorso su ogni macchina durante la settimana passata
+-   le macchine con una manutenzione scaduta
+-   le tessere RFID rifiutate perché sconosciute
+
+Per usare questa funzione:
+
+1.  Compilare le impostazioni email e l'URL di base nell'[Editor di configurazione](#editor-di-configurazione), e abilitare il riepilogo settimanale.
+2.  Per ogni destinatario, inserire un indirizzo email e spuntare « Ricevi email riepilogo settimanale » nella pagina dell'utente.
+3.  Pianificare il comando `python -m FabOMatic --weekly-summary` una volta alla settimana, per esempio con cron.
 
 # Esportazione Excel
 
-Sulla maggior parte delle pagine, è disponibile un pulsante di esportazione Excel, che esporta le tabelle SQLite sottostanti.
+La maggior parte delle liste ha un pulsante « Esporta in Excel » o « Esporta tabella » sotto la tabella. Esporta le tabelle del database sottostanti come file Excel.
 
-![Pulsante esportazione Excel](media/users_list.png)
+# Uso da telefono
+
+L'interfaccia si adatta a telefoni e tablet. Il menu è raccolto in un pulsante, le schede delle macchine sono impilate e le tabelle larghe scorrono in orizzontale.
+
+![Stato macchine su un telefono](media/IT_dashboard_mobile.png)
+
+# Note di rilascio
+
+## Prossima versione (in sviluppo, dopo la 1.0.7)
+
+-   **È richiesto Python 3.12 o successivo.**
+-   L'interfaccia è utilizzabile da telefono: nuova pagina di login, tabelle responsive, menu a scomparsa.
+-   Viene chiesta una conferma prima di riavvio, aggiornamento, e avvio o arresto remoto di una macchina.
+-   La traduzione italiana è completa.
+-   La pagina pubblica di stato delle macchine non mostra più i nomi degli utenti e gli indirizzi IP delle schede.
+-   Corretto: gli utenti cancellati o disabilitati potevano ancora effettuare il login.
+-   Corretto: le ore macchina venivano contate due volte quando una scheda inviava di nuovo un utilizzo.
+-   Corretto: un messaggio MQTT malformato poteva fermare la ricezione di tutti i messaggi.
+-   Corretto: il ripristino del database accettava file di qualsiasi tipo.
+-   Corretto: diverse pagine restituivano un errore.
+-   Librerie aggiornate: Bootstrap 5.3.9, paho-mqtt 2.2, SQLAlchemy 2.1.
+
+## 1.0.6 e 1.0.7 (settembre 2026)
+
+-   Sicurezza: ogni pagina di amministrazione richiede ora un ruolo con il flag « Amministratore back-end ». Gli utenti con solo « Autorizza tutto » vedono soltanto la pagina di stato delle macchine.
+-   Sicurezza: modalità debug disattivata, una credenziale esposta rimossa dal repository.
+-   La 1.0.7 ha corretto un errore su ogni pagina di amministrazione introdotto dalla 1.0.6.
+
+## 1.0.1 (ottobre 2025)
+
+-   Email di riepilogo settimanale.
+-   Casella « Ricevi email riepilogo settimanale » nella pagina dell'utente.
+-   Corretto: i link nelle email erano visualizzati come testo.
+
+## 1.0.0 (ottobre 2025)
+
+-   Nuova interfaccia: nuovi colori, icone, breadcrumb, pagina corrente evidenziata.
+-   Ricerca e filtri sulle liste.
+-   Pagina di stato delle macchine con contatori per stato e aggiornamento automatico.
+-   Le email sono inviate in background con un timeout: un problema del server di posta non blocca più l'interfaccia.
+-   Corretto: il contatore delle macchine libere poteva essere negativo.
+
+## 0.7.3 e 0.7.4 (2024)
+
+-   Editor di configurazione nella pagina Sistema.
+-   Corretto: l'applicazione poteva bloccarsi durante l'invio di un'email.
 
 # Dettagli tecnici
 
 -   <https://github.com/fablab-bergamo/rfid-backend>
-
--   Applicazione Flask python + client MQTT
+-   Applicazione Python 3.12 Flask con un client MQTT e un database SQLite

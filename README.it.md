@@ -10,9 +10,9 @@
 
 * Esempio di schermata principale, con stato delle macchine in tempo reale:
 
-![Dashboard Macchine](doc/media/about.png)
+![Dashboard Macchine](doc/media/IT_about.png)
 
-* **Manuale Utente**: [Versione PDF](doc/UI.pdf) | [Versione Markdown](doc/UI.it.md)
+* **Manuale Utente**: [Versione PDF](doc/UI.it.pdf) | [Versione Markdown](doc/UI.it.md)
 
 * Questa applicazione Python 3.12 esegue un client MQTT e un'applicazione Flask HTTPS.
 
