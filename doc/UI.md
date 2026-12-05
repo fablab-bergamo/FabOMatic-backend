@@ -1,8 +1,8 @@
-# FabOMatic backend: user manual (release 1.0.7)
+# FabOMatic backend: user manual (release 1.1.0)
 
 **English** | **[Italiano](UI.it.md)**
 
-This manual describes the web interface of the FabOMatic backend. It covers release 1.0.7 and the changes prepared for the next release (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+This manual describes the web interface of the FabOMatic backend. It covers release 1.1.0 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
 
 ## Contents
 
@@ -380,7 +380,7 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 
 # Release notes
 
-## Next release (in development, after 1.0.7)
+## 1.1.0 (December 2026)
 
 -   **Python 3.12 or later is required.**
 -   The interface is usable on phones: new login page, responsive tables, folding menu.
@@ -391,6 +391,7 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 -   Fixed: machine hours were counted twice when a board sent a use again.
 -   Fixed: a malformed MQTT message could stop the reception of all messages.
 -   Fixed: the database restore accepted files of any type.
+-   Fixed: the server stopped answering after many page loads.
 -   Fixed: several pages returned an error.
 -   Updated libraries: Bootstrap 5.3.9, paho-mqtt 2.2, SQLAlchemy 2.1.
 

@@ -565,9 +565,9 @@ ls tests/databases/
 - Regular database maintenance with `--purge` command
 - Use systemd for production deployment instead of development server
 
-## Current Version: 1.0.7
+## Current Version: 1.1.0
 
-Last updated: December 2026 (UX/mobile fixes, review bug fixes, Python 3.12 and dependency updates — unreleased, on top of 1.0.7)
+Last updated: December 2026 (release 1.1.0: UX/mobile fixes, review bug fixes, Python 3.12 and dependency updates)
 
 ---
 
