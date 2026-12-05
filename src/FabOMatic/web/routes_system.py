@@ -11,6 +11,7 @@ from FabOMatic.conf import FabConfig
 from .authentication import backend_admin_required
 from FabOMatic.database.repositories import BoardsRepository
 from .webapplication import DBSession, app
+import logging
 import os
 import platform
 import shutil
@@ -36,8 +37,12 @@ def system():
 
     # check if there is an updated pypi package
     package = "FabOMatic"  # replace with the package you want to check
-    response = requests.get(f"https://pypi.org/pypi/{package}/json")
-    latest_version = response.json()["info"]["version"]
+    try:
+        response = requests.get(f"https://pypi.org/pypi/{package}/json", timeout=5)
+        latest_version = response.json()["info"]["version"]
+    except Exception as e:  # The backend often runs on a LAN without internet access
+        logging.warning("Could not check the latest version on PyPI: %s", e)
+        latest_version = None
 
     # Get the boards from the database repository
     session = DBSession()
@@ -85,7 +90,7 @@ def upload_db():
     new_db_file = request.files["db_file"]
     if not new_db_file.filename.lower().endswith(".sqldb"):
         flash(gettext("File must have sqldb extension"), "error")
-        redirect(url_for("system"))
+        return redirect(url_for("system"))
 
     # Backup existing file
     actual_db_file = FabConfig.getDatabaseUrl().replace("sqlite:///", "")

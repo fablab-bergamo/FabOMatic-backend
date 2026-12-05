@@ -33,7 +33,7 @@ def view_interventions():
         search_machine = int(search_machine)
         query = query.filter(Intervention.machine_id == search_machine)
 
-    interventions = query.limit(500).all()
+    interventions = query.order_by(Intervention.timestamp.desc()).limit(500).all()
     return render_template(
         "view_interventions.html",
         users=users,
@@ -76,7 +76,9 @@ def add_intervention():
 @backend_admin_required
 def edit_intervention(intervention_id):
     session = DBSession()
-    intervention = session.query(Intervention).get(intervention_id)
+    intervention = session.get(Intervention, intervention_id)
+    if not intervention:
+        return gettext("Intervention not found"), 404
     machines = session.query(Machine).order_by(Machine.machine_id).all()
     users = session.query(User).filter_by(deleted=False).order_by(User.user_id).all()
     maintenances = session.query(Maintenance).order_by(Maintenance.maintenance_id).all()
@@ -111,7 +113,7 @@ def edit_intervention(intervention_id):
 @backend_admin_required
 def delete_intervention(intervention_id):
     session = DBSession()
-    intervention = session.query(Intervention).get(intervention_id)
+    intervention = session.get(Intervention, intervention_id)
 
     if not intervention:
         return gettext("Intervention not found"), 404

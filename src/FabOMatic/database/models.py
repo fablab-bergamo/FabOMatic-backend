@@ -88,7 +88,14 @@ class User(UserMixin, Base):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password) -> bool:
+        if not self.password_hash:
+            # No password chosen yet (users created from the web UI must go through a password reset first)
+            return False
         return check_password_hash(self.password_hash, password)
+
+    def can_login(self) -> bool:
+        """Deleted or disabled users must not access the backend."""
+        return not self.deleted and not self.disabled
 
     def get_id(self) -> str:
         return str(self.user_id)
