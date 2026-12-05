@@ -56,7 +56,7 @@ FabOMatic-backend/
 **Core Technologies:**
 - **Python 3.12+** - Main runtime (older versions are not supported)
 - **Flask 3.0+** - Web framework with HTTPS support
-- **SQLAlchemy 2.0+** - ORM and database abstraction
+- **SQLAlchemy 2.1+** - ORM and database abstraction
 - **SQLite** - Default database (configurable)
 - **Paho-MQTT 2.2** - MQTT client for IoT communication (callback API version 2)
 - **Alembic** - Database migrations
@@ -210,7 +210,7 @@ The project uses GitHub Actions for automated testing and deployment:
 
 ### Build & Test Workflow (.github/workflows/build.yml)
 - **Triggers:** Pull requests, pushes to main branch, manual dispatch
-- **Python Version:** 3.12
+- **Python Versions:** 3.12 and 3.13 (test matrix; the deploy workflow builds on 3.12 only)
 - **Steps:**
   1. Checkout code and setup Python
   2. Cache pip dependencies for faster builds
