@@ -7,11 +7,13 @@ import os
 from time import time
 
 from flask import Flask, render_template, request, send_from_directory, g, session
-from flask_login import login_required
-from flask_babel import gettext
+from flask_login import current_user
+from flask_babel import gettext, format_datetime
+from flask_babel import get_locale as babel_get_locale
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from FabOMatic.database.models import Base
+from sqlalchemy.exc import NoResultFound
+from FabOMatic.database.models import Base, Use
 from FabOMatic.conf import FabConfig
 from FabOMatic.database.repositories import MachineRepository
 from flask_babel import Babel
@@ -79,12 +81,13 @@ app.jinja_env.filters["timestamp_to_datetime"] = timestamp_to_datetime
 
 # Custom filter for datetime formatting
 @app.template_filter("datetimeformat")
-def datetimeformat(value, format="%b %d, %Y %I:%M %p"):
+def datetimeformat(value, format="medium"):
+    """Format a timestamp (server local time) following the conventions of the current language."""
     if value is None:
         return "-"
     if not isinstance(value, datetime):
         value = datetime.fromtimestamp(value)
-    return value.strftime(format)
+    return format_datetime(value, format, rebase=False)
 
 
 @app.template_filter("format_hours")
@@ -151,7 +154,18 @@ def time_since(dt):
 
 @app.context_processor
 def inject_object():
-    return {"backend": app.backend}
+    role = getattr(current_user, "role", None) if current_user and current_user.is_authenticated else None
+    return {
+        "backend": app.backend,
+        "locale": str(babel_get_locale() or "en"),
+        "is_backend_admin": bool(role and role.backend_admin),
+    }
+
+
+@app.errorhandler(NoResultFound)
+def record_not_found(_error):
+    """Routes look records up with .one(): an unknown id is a 404, not a server error."""
+    return gettext("Record not found"), 404
 
 
 # Define routes
@@ -165,6 +179,13 @@ def about():
     with DBSession() as session:
         machine_repo = MachineRepository(session)
         machines = machine_repo.get_all()
+        # One query for all the machines in use, instead of walking each machine's whole history
+        active_users = {
+            use.machine_id: use.user
+            for use in session.query(Use).filter(Use.end_timestamp.is_(None)).order_by(Use.use_id)
+        }
         for mac in machines:
             setattr(mac, "maintenance_needed", machine_repo.getMachineMaintenanceNeeded(mac.machine_id)[0])
-        return render_template("about.html", machines=machines)
+            setattr(mac, "current_user", active_users.get(mac.machine_id))
+        # Names and network details are only shown to logged-in users: this page is public.
+        return render_template("about.html", machines=machines, show_details=current_user.is_authenticated)

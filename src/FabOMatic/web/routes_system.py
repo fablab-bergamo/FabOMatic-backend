@@ -95,11 +95,11 @@ def upload_db():
     # Save the uploaded file over the existing
     new_db_file.save(actual_db_file)
     # Redirect to the home page after uploading
-    flash(gettext("Database was replaced. Previous copy can be found at ") + backup_copy)
+    flash(gettext("Database was replaced. Previous copy can be found at ") + backup_copy, "success")
     return redirect(url_for("system"))
 
 
-@app.route("/update_app")
+@app.route("/update_app", methods=["POST"])
 @login_required
 @backend_admin_required
 def update_app():
@@ -124,7 +124,7 @@ def update_app():
     return Response(output, mimetype="text/plain")
 
 
-@app.route("/reboot")
+@app.route("/reboot", methods=["POST"])
 @login_required
 @backend_admin_required
 def reboot():
@@ -137,14 +137,14 @@ def reboot():
     return Response(reboot_output, mimetype="text/plain")
 
 
-@app.route("/restart_app")
+@app.route("/restart_app", methods=["POST"])
 @login_required
 @backend_admin_required
 def restart_app():
     # Restart the application using Systemd
     if platform.system() != "Windows":
         restart_output = subprocess.run(
-            ["systemctl", "--user", "restart", "fablab"], check=True, text=True, capture_output=True
+            ["systemctl", "--user", "restart", "FabOMatic.service"], check=True, text=True, capture_output=True
         )
         restart_output = f"Restart output:\n{restart_output.stdout}"
     else:

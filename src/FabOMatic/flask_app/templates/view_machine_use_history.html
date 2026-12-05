@@ -2,9 +2,9 @@
 
 {% block content %}
 <div class="container-fluid mt-0">
-    <h1>Use History</h1>
-    <h4>This page shows the most recent uses of the machine {{ machine.machine_name }}.</h4>
-    <a href="{{ url_for('view_machines') }}" class="btn btn-secondary mb-3">Back</a>
+    <h1>{{ _("Usage History") }}</h1>
+    <h4>{{ _("Most recent uses of the machine") }} {{ machine.machine_name }}</h4>
+    <a href="{{ url_for('view_machines') }}" class="btn btn-secondary mb-3">{{ _("Back") }}</a>
     <ul class="list-group">
         {% for use in uses %}
         {% if use.end_timestamp is none %}
@@ -12,12 +12,12 @@
         {% else %}
             <li class="list-group-item list-group-item-light d-flex justify-content-between align-items-center" style="background-color: lightorange;">
         {% endif %}
-            <strong>Start</strong>{{ use.start_timestamp|datetimeformat('%b %d, %Y %I:%M %p') }}<br>
+            <strong>{{ _("Start Time") }}</strong>&nbsp;{{ use.start_timestamp|datetimeformat }}<br>
             {% if use.end_timestamp is none %}
-            <strong>End</strong>Still in use<br>
+            <strong>{{ _("End Time") }}</strong>&nbsp;{{ _("Still in use") }}<br>
             {% else %}
-            <strong>End</strong>{{ use.end_timestamp|datetimeformat('%b %d, %Y %I:%M %p') }}<br>
-            <strong>Duration</strong>{{ ((use.end_timestamp - use.start_timestamp) / 60) | round(0, 'ceil') }} minutes<br>
+            <strong>{{ _("End Time") }}</strong>&nbsp;{{ use.end_timestamp|datetimeformat }}<br>
+            <strong>{{ _("Duration (minutes)") }}</strong>&nbsp;{{ ((use.end_timestamp - use.start_timestamp) / 60) | round(0, 'ceil') | int }}<br>
             {% endif %}
             <span class="badge bg-primary rounded-pill">{{ use.user.name }} {{ use.user.surname }}</span>
         </li>
@@ -27,5 +27,5 @@
 {% if uses|length >= 500 %}
 <span class="small">{{ _("Only first 500 records are displayed. Use filters if needed.") }}</span>
 {% endif %}
-<a href="{{ url_for('machine_use_export', machine_id=machine.machine_id) }}" class="link-info"><i class="fas fa-file-excel"></i>Export table</a>
+<a href="{{ url_for('machine_use_export', machine_id=machine.machine_id) }}" class="link-info"><i class="fas fa-file-excel"></i>{{ _("Export table") }}</a>
 {% endblock %}

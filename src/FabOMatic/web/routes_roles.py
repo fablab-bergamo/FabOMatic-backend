@@ -89,7 +89,7 @@ def delete_role(role_id):
 
     if request.method == "POST":
         role_repo.delete(role)
-        flash(gettext("Role deleted successfully."))
+        flash(gettext("Role deleted successfully."), "success")
         return redirect(url_for("roles"))
 
     return render_template("delete_role.html", role=role)

@@ -1,23 +1,20 @@
 {% extends "base.html" %}
 
+{% block title %}{{ _("Reset Password") }}{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h3>Reset Password</h3>
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body">
+            <h1 class="h3 text-center mb-4">{{ _("Reset Password") }}</h1>
+            <form method="POST">
+                <div class="mb-4">
+                    <label for="password" class="form-label">{{ _("New Password") }}</label>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password"
+                           autocomplete="new-password" required autofocus>
                 </div>
-                <div class="card-body">
-                    <form method="POST">
-                        <div class="form-group">
-                            <label for="password">New Password</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Reset Password</button>
-                    </form>
-                </div>
-            </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">{{ _("Reset Password") }}</button>
+            </form>
         </div>
     </div>
 </div>

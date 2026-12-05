@@ -6,16 +6,16 @@
 </div>
 <div class="container-fluid mt-0">
     <form method="POST" action="{{ url_for('bulkadd_authorizations') }}">
-        <div class="form-group">
-            <label for="machine">{{ _("Select Machine") }}:</label>
+        <div class="mb-3">
+            <label for="machine" class="form-label">{{ _("Select Machine") }}:</label>
             <select class="form-control" id="machine" name="machine_id">
                 {% for machine in machines %}
                 <option value="{{ machine.machine_id }}">{{ machine.machine_name }}</option>
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
-            <label for="users">{{ _("Select Users") }}:</label>
+        <div class="mb-3">
+            <label for="users" class="form-label">{{ _("Select Users") }}:</label>
             <div class="checkbox">
                 <label><input type="checkbox" id="checkAll">{{ _("Add All users...") }}</label>
             </div>
