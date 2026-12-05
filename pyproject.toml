@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling", "SQLAlchemy", "toml", "paho-mqtt", "colorlog", "flask", "requests", "pyopenssl", "flask-login", "flask-mail", "alembic", "psutil", "flask-excel", "pyexcel-xlsx", "Flask-Babel"]
+requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
@@ -12,23 +12,25 @@ authors = [
 ]
 description = "Backend for Fab-O-Matic RFID boards"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "SQLAlchemy>=2.0.25",
-    "toml==0.10.2",
-    "paho-mqtt==2.1.0",
+    "SQLAlchemy>=2.0.59,<2.1",
+    "tomli-w>=1.0",
+    "paho-mqtt==2.2.0",
     "colorlog",
     "flask>=3.0.0",
     "flask-login",
-    "pyopenssl",
+    "pyopenssl>=26.5.1",
     "flask-mail",
     "itsdangerous",
-    "alembic",
+    "alembic>=1.20.1",
     "psutil",
     "flask-excel",
     "pyexcel-xlsx",
