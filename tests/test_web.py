@@ -2,6 +2,7 @@
 
 # pylint: disable=missing-function-docstring,missing-class-docstring,missing-module-docstring
 
+import gc
 import io
 import unittest
 from time import time
@@ -382,6 +383,20 @@ class TestWebCrud(WebTestCase):
         client.post("/maintenances/add", data={**form, "hours_between": "12.5"})
         with self.db.getSession() as session:
             self.assertEqual([m.hours_between for m in session.query(Maintenance).filter_by(description="oil")], [12.5])
+
+
+class TestDatabaseConnections(WebTestCase):
+    def test_requests_return_their_connections(self):
+        """A route that does not close its session must not keep a connection out of the pool."""
+        client = self.client(ADMIN)
+        gc.disable()  # the garbage collector must not be what gives the connections back
+        try:
+            for _ in range(3):
+                for url in LIST_PAGES + FORM_PAGES + ["/", "/about"]:
+                    self.assertLess(client.get(url).status_code, 400, url)
+                    self.assertEqual(webapplication.engine.pool.checkedout(), 0, url)
+        finally:
+            gc.enable()
 
 
 class TestKnownBugs(WebTestCase):

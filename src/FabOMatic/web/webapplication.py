@@ -6,7 +6,7 @@ from datetime import datetime
 import os
 from time import time
 
-from flask import Flask, render_template, request, send_from_directory, g, session
+from flask import Flask, render_template, request, send_from_directory, g, session, has_request_context
 from flask_login import current_user
 from flask_babel import gettext, format_datetime
 from flask_babel import get_locale as babel_get_locale
@@ -30,7 +30,29 @@ app.config["SECRET_KEY"] = FabConfig.getSetting("web", "secret_key")
 
 engine = create_engine(FabConfig.getDatabaseUrl(), echo=False)
 Base.metadata.bind = engine
-DBSession = sessionmaker(bind=engine)
+_session_factory = sessionmaker(bind=engine)
+
+
+def DBSession():
+    """Open a database session.
+
+    During a request the session is closed when the request ends, so a route that does not close it
+    does not keep a connection out of the pool. Outside a request the caller closes it.
+    """
+    db_session = _session_factory()
+    if has_request_context():
+        if "db_sessions" not in g:
+            g.db_sessions = []
+        g.db_sessions.append(db_session)
+    return db_session
+
+
+@app.teardown_request
+def close_db_sessions(_exception=None):
+    """Give back the connections of the sessions opened during the request, also after an error."""
+    for db_session in g.pop("db_sessions", []):
+        db_session.close()
+
 
 # Init various extensions
 
