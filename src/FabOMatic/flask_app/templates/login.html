@@ -1,45 +1,54 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="container">
-    {% if authentik_enabled and not password_fallback_allowed %}
-        <!-- SSO only mode -->
-        <div class="mt-5 text-center">
-            <h3>{{ _("Login") }}</h3>
-            <p class="text-muted">{{ _("Please use single sign-on to access this application") }}</p>
-            <a href="{{ url_for('auth_login') }}" class="btn btn-primary btn-lg mt-3">
-                <i class="bi bi-shield-lock"></i> {{ _("Login with SSO") }}
-            </a>
-        </div>
-    {% else %}
-        <!-- Password login (with optional SSO) -->
-        <form method="POST" class="mt-5">
-            <div class="form-group">
-                <label for="email">{{ _("Email") }}:</label>
-                <input type="text" class="form-control" id="email" name="email" required>
-            </div>
-            <div class="form-group">
-                <label for="password">{{ _("Password") }}:</label>
-                <input type="password" class="form-control" id="password" name="password" required>
-            </div>
-            <button type="submit" class="btn btn-primary">{{ _("Login") }}</button>
-        </form>
-        <a href="{{ url_for('forgot_password') }}">{{ _("Forgot your password?") }}</a>
+{% block title %}{{ _("Login") }}{% endblock %}
 
-        {% if authentik_enabled %}
-        <!-- SSO option available -->
-        <div class="mt-4 text-center">
-            <div class="position-relative my-4">
-                <hr>
-                <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted">
-                    {{ _('or') }}
-                </span>
-            </div>
-            <a href="{{ url_for('auth_login') }}" class="btn btn-outline-primary btn-lg">
-                <i class="bi bi-shield-lock"></i> {{ _('Login with SSO') }}
-            </a>
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body">
+            <h1 class="h3 text-center mb-4"><i class="fas fa-industry me-2"></i>FabOMatic</h1>
+            {% if authentik_enabled and not password_fallback_allowed %}
+                <div class="text-center">
+                    <p class="text-muted">{{ _("Please use single sign-on to access this application") }}</p>
+                    <a href="{{ url_for('auth_login') }}" class="btn btn-primary btn-lg mt-3">
+                        <i class="bi bi-shield-lock"></i> {{ _("Login with SSO") }}
+                    </a>
+                </div>
+            {% else %}
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">{{ _("Email") }}</label>
+                        <input type="email" class="form-control form-control-lg" id="email" name="email"
+                               autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off"
+                               spellcheck="false" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label">{{ _("Password") }}</label>
+                        <input type="password" class="form-control form-control-lg" id="password" name="password"
+                               autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-sign-in-alt"></i>{{ _("Login") }}
+                    </button>
+                </form>
+                <p class="text-center mt-3 mb-0">
+                    <a href="{{ url_for('forgot_password') }}">{{ _("Forgot your password?") }}</a>
+                </p>
+                {% if authentik_enabled %}
+                <div class="mt-4 text-center">
+                    <div class="position-relative my-4">
+                        <hr>
+                        <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted">
+                            {{ _('or') }}
+                        </span>
+                    </div>
+                    <a href="{{ url_for('auth_login') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-shield-lock"></i> {{ _('Login with SSO') }}
+                    </a>
+                </div>
+                {% endif %}
+            {% endif %}
         </div>
-        {% endif %}
-    {% endif %}
+    </div>
 </div>
 {% endblock %}

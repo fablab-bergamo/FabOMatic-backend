@@ -1,7 +1,9 @@
 import logging
+from functools import wraps
 from threading import Thread
-from flask_login import LoginManager, login_user, logout_user, login_required
-from flask import render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, current_user, login_user, logout_user, login_required
+from flask import abort, render_template, request, redirect, url_for, flash
+from sqlalchemy.orm import joinedload
 from .webapplication import DBSession, app
 from FabOMatic.database.models import User
 from FabOMatic.conf import FabConfig
@@ -11,6 +13,22 @@ from .authentik_oauth import authentik, is_authentik_enabled, is_password_fallba
 
 login_manager = LoginManager()
 login_manager.init_app(app)
+
+
+def backend_admin_required(f):
+    """Require the logged-in user's role to have backend_admin set.
+
+    Must be applied together with (and after) @login_required, since it assumes
+    current_user is already authenticated and only checks the role.
+    """
+
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not (current_user.is_authenticated and current_user.role and current_user.role.backend_admin):
+            abort(403)
+        return f(*args, **kwargs)
+
+    return decorated_function
 
 
 app.config["MAIL_SERVER"] = FabConfig.getSetting("email", "server")
@@ -31,7 +49,13 @@ SALT = b"fablab-bg"
 @login_manager.user_loader
 def load_user(user_id):
     with DBSession() as session:
-        return session.query(User).get(int(user_id))
+        # Eager-load role: the User is detached once this session closes, and
+        # backend_admin_required (authentication.py) reads current_user.role on
+        # every request, which would otherwise trigger a lazy load and raise
+        # DetachedInstanceError.
+        user = session.get(User, int(user_id), options=[joinedload(User.role)])
+        # Returning None logs out sessions of users deleted or disabled after they logged in
+        return user if user is not None and user.can_login() else None
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -43,8 +67,9 @@ def login():
             return redirect(url_for("login"))
 
         with DBSession() as session:
-            user = session.query(User).filter_by(email=request.form["email"]).first()
-            if user and user.check_password(request.form["password"]):
+            email = request.form.get("email", "").strip()
+            user = session.query(User).filter_by(email=email, deleted=False).first() if email else None
+            if user and user.can_login() and user.check_password(request.form.get("password", "")):
                 # Now check the user role
                 if user.role.backend_admin or user.role.authorize_all:
                     login_user(user)
@@ -55,7 +80,7 @@ def login():
                     flash(gettext("Your user does not have a role with backend administration permission."), "danger")
                     return redirect(url_for("login"))
             else:
-                logging.warning("Failed login attempt for user %s", request.form["email"])
+                logging.warning("Failed login attempt for user %s", email)
                 flash(gettext("Wrong username or password."), "danger")
                 return redirect(url_for("login"))
     return render_template(
@@ -116,8 +141,8 @@ def forgot_password():
         logging.info("Password reset requested for email: %s", email_input)
 
         with DBSession() as session:
-            user = session.query(User).filter_by(email=email_input).first()
-            if user:
+            user = session.query(User).filter_by(email=email_input, deleted=False).first() if email_input else None
+            if user and user.can_login():
                 logging.info("User found (ID: %d) for password reset: %s", user.user_id, email_input)
                 if send_reset_email(user):
                     flash(gettext("Email sent with instructions to reset your password."), "info")
@@ -139,7 +164,10 @@ def reset_token(token):
         return redirect(url_for("forgot_password"))
     if request.method == "POST":
         with DBSession() as session:
-            user = session.query(User).get(user_id)
+            user = session.get(User, user_id)
+            if user is None or not user.can_login():
+                flash(gettext("That is an invalid or expired token"), "warning")
+                return redirect(url_for("forgot_password"))
             user.set_password(request.form["password"])
             session.commit()
             flash(gettext("Your password has been updated! You are now able to log in"), "success")

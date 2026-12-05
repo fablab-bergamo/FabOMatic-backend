@@ -5,12 +5,14 @@
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from flask_babel import gettext
+from .authentication import backend_admin_required
 from FabOMatic.database.models import MachineType
 from .webapplication import DBSession, app
 
 
 @app.route("/machinetypes")
 @login_required
+@backend_admin_required
 def machinetypes():
     session = DBSession()
     machine_types = session.query(MachineType).all()
@@ -19,6 +21,7 @@ def machinetypes():
 
 @app.route("/machinetypes/add", methods=["GET", "POST"])
 @login_required
+@backend_admin_required
 def add_machinetype():
     if request.method == "POST":
         session = DBSession()
@@ -28,7 +31,7 @@ def add_machinetype():
         access_management = request.form["access_control"]
 
         if not timeout_min.isnumeric() or not grace_period_min.isnumeric() or not access_management.isnumeric():
-            flash(gettext("Invalid values for timeout or grace period or access control."))
+            flash(gettext("Invalid values for timeout or grace period or access control."), "error")
             return redirect(url_for("add_machinetype"))
         else:
             timeout_min = int(timeout_min)
@@ -36,11 +39,11 @@ def add_machinetype():
             access_management = int(access_management)
 
         if timeout_min < 0 or timeout_min > 65535:
-            flash(gettext("Invalid values for timeout"))
+            flash(gettext("Invalid values for timeout"), "error")
             return redirect(url_for("add_machinetype"))
 
         if grace_period_min < 0 or grace_period_min > 65535:
-            flash(gettext("Invalid values for grace period."))
+            flash(gettext("Invalid values for grace period."), "error")
             return redirect(url_for("add_machinetype"))
 
         machine_type = MachineType(
@@ -58,6 +61,7 @@ def add_machinetype():
 
 @app.route("/machinetypes/edit/<int:type_id>", methods=["GET", "POST"])
 @login_required
+@backend_admin_required
 def edit_machinetype(type_id):
     session = DBSession()
     machine_type = session.query(MachineType).filter_by(type_id=type_id).one()
@@ -67,7 +71,7 @@ def edit_machinetype(type_id):
         access_management = request.form["access_control"]
 
         if not timeout_min.isnumeric() or not grace_period_min.isnumeric() or not access_management.isnumeric():
-            flash(gettext("Invalid values for timeout or grace period or access control."))
+            flash(gettext("Invalid values for timeout or grace period or access control."), "error")
             return redirect(url_for("edit_machinetype", type_id=type_id))
         else:
             timeout_min = int(timeout_min)
@@ -80,11 +84,11 @@ def edit_machinetype(type_id):
         machine_type.type_name = request.form["type_name"]
 
         if machine_type.type_timeout_min < 0 or machine_type.type_timeout_min > 65535:
-            flash(gettext("Invalid values for timeout"))
+            flash(gettext("Invalid values for timeout"), "error")
             return redirect(url_for("edit_machinetype", type_id=type_id))
 
         if machine_type.type_timeout_min < 0 or machine_type.grace_period_min > 65535:
-            flash(gettext("Invalid values for grace period."))
+            flash(gettext("Invalid values for grace period."), "error")
             return redirect(url_for("edit_machinetype", type_id=type_id))
 
         session.add(machine_type)
@@ -96,6 +100,7 @@ def edit_machinetype(type_id):
 
 @app.route("/machinetypes/delete/<int:type_id>", methods=["GET", "POST"])
 @login_required
+@backend_admin_required
 def delete_machinetype(type_id):
     session = DBSession()
     machine_type = session.query(MachineType).filter_by(type_id=type_id).one()
@@ -104,6 +109,6 @@ def delete_machinetype(type_id):
     if request.method == "POST":
         session.delete(machine_type)
         session.commit()
-        flash(gettext("Machine type deleted successfully."))
+        flash(gettext("Machine type deleted successfully."), "success")
         return redirect(url_for("machinetypes"))
     return render_template("delete_machinetype.html", machine_type=machine_type)

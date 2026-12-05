@@ -19,8 +19,8 @@
   <form method="GET" action="{{ url_for('view_uses') }}" class="mb-4">
     <div class="row">
       <div class="col-md-4">
-        <div class="form-group">
-          <label for="user_id">User:</label>
+        <div class="mb-3">
+          <label for="user_id" class="form-label">{{ _("User") }}:</label>
           <select id="user_id" name="user_id" class="form-control">
             <option value="">{{ _("All Users") }}</option>
             {% for user in all_users %}
@@ -31,8 +31,8 @@
         </div>
       </div>
       <div class="col-md-4">
-        <div class="form-group">
-          <label for="machine_id">{{ _("Machine") }}:</label>
+        <div class="mb-3">
+          <label for="machine_id" class="form-label">{{ _("Machine") }}:</label>
           <select id="machine_id" name="machine_id" class="form-control">
             <option value="">{{ _("All Machines") }}</option>
             {% for machine in all_machines %}
@@ -43,17 +43,18 @@
         </div>
       </div>
       <div class="col-md-4">
-        <div class="form-group">
-          <label for="start_time">{{ _("Start Time") }}:</label>
+        <div class="mb-3">
+          <label for="start_time" class="form-label">{{ _("Start Time") }}:</label>
           <input type="datetime-local" id="start_time" name="start_time" class="form-control"
-            value="{{ selected_start_time }}">
+            value="{{ selected_start_time or '' }}">
         </div>
       </div>
     </div>
     <input type="submit" value="{{ _("Filter") }}" class="btn btn-info">
   </form>
 
-  <table class="table table-striped">
+  <div class="table-responsive">
+<table class="table table-striped">
     <thead>
       <tr>
         <th>{{ _("Machine") }}</th>
@@ -77,16 +78,16 @@
           {{ use.user.name }} {{ use.user.surname }}
           {% endif %}
         </td>
-        <td>{{ use.start_timestamp|datetimeformat('%b %d, %Y %I:%M %p') }}
+        <td>{{ use.start_timestamp|datetimeformat }}
           {% if use.replay %}
-          <i class="bi bi-arrow-counterclockwise"></i>
+          <i class="fas fa-rotate-left text-muted" title="{{ _('Replayed after the board was offline') }}"></i>
           {% endif %}
         </td>
         <td>
           {% if use.end_timestamp is none %}
           {{ _("Still in use") }}
           {% else %}
-          {{ use.end_timestamp|datetimeformat('%b %d, %Y %I:%M %p') }}
+          {{ use.end_timestamp|datetimeformat }}
           {% endif %}
         </td>
         <td class="d-none d-lg-table-cell">
@@ -104,6 +105,7 @@
       {% endfor %}
     </tbody>
   </table>
+</div>
   {% if uses|length >= 500 %}
   <span class="small">{{ _("Only first 500 records are displayed. Use filters if needed.") }}</span>
   {% endif %}

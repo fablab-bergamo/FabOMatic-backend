@@ -1,4 +1,4 @@
-{% extends 'base_refresh.html' %}
+{% extends 'base.html' %}
 
 {% block breadcrumbs %}
     {{ super() }}
@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block content %}
-    <div class="container-fluid">
+    <div class="container-fluid" id="dashboard">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h1><i class="fas fa-tachometer-alt me-2"></i>{{ _("Machines status") }}</h1>
@@ -24,7 +24,7 @@
             {# Count machines using the same if-elif logic as display cards #}
             {% set counts = namespace(in_use=0, blocked=0, maintenance=0, offline=0, free=0) %}
             {% for mac in machines %}
-                {% if mac.active_user() != None %}
+                {% if mac.current_user %}
                     {% set counts.in_use = counts.in_use + 1 %}
                 {% elif mac.blocked %}
                     {% set counts.blocked = counts.blocked + 1 %}
@@ -103,7 +103,7 @@
         <div class="row g-3">
             {% for mac in machines %}
                 <div class="col-lg-3 col-md-4 col-sm-6">
-                    {% if mac.active_user() != None %}
+                    {% if mac.current_user %}
                         <div class="card machine-card bg-success text-white">
                             {% set text = gettext("IN USE") %}
                             {% set icon = "fas fa-user-check" %}
@@ -126,9 +126,13 @@
                     {% endif %}
                             <div class="card-header">
                                 <h5 class="mb-0">
+                                    {% if is_backend_admin %}
                                     <a href="{{ url_for('view_machine_use_history', machine_id=mac.machine_id) }}">
                                         {{ mac.machine_name }}
                                     </a>
+                                    {% else %}
+                                    {{ mac.machine_name }}
+                                    {% endif %}
                                 </h5>
                             </div>
                             <div class="card-body">
@@ -136,18 +140,19 @@
                                     <i class="{{ icon }}"></i>
                                 </div>
                                 <h5 class="card-title mb-2">{{ text }}</h5>
-                                {% if mac.active_user() != None %}
+                                {% if mac.current_user and show_details %}
                                     <p class="mb-0">
                                         <i class="fas fa-user me-2"></i>
-                                        <strong>{{ mac.active_user().name }}</strong>
+                                        <strong>{{ mac.current_user.name }}</strong>
                                     </p>
                                 {% endif %}
                             </div>
-                            {% if mac.active_board() != None %}
+                            {% set board = mac.active_board() if show_details else None %}
+                            {% if board %}
                                 <div class="card-footer bg-transparent border-0">
                                     <small class="d-flex align-items-center justify-content-center">
                                         <i class="fas fa-network-wired me-2"></i>
-                                        {{ mac.active_board().ip_address }}
+                                        {{ board.ip_address }}
                                     </small>
                                 </div>
                             {% endif %}
@@ -156,4 +161,22 @@
             {% endfor %}
         </div>
     </div>
+    <script>
+        // Refresh the dashboard in place every 30 s: no full page reload, no lost scroll position.
+        (function () {
+            const REFRESH_MS = 30000;
+            async function refresh() {
+                if (document.hidden) { return; }
+                try {
+                    const response = await fetch(window.location.href, { credentials: "same-origin" });
+                    if (!response.ok) { return; }
+                    const page = new DOMParser().parseFromString(await response.text(), "text/html");
+                    const fresh = page.getElementById("dashboard");
+                    if (fresh) { document.getElementById("dashboard").innerHTML = fresh.innerHTML; }
+                } catch (e) { /* server restarting or network down: try again at the next tick */ }
+            }
+            setInterval(refresh, REFRESH_MS);
+            document.addEventListener("visibilitychange", refresh);
+        })();
+    </script>
 {% endblock %}

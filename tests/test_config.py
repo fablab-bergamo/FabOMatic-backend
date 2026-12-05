@@ -15,11 +15,21 @@ class TestConfigPaths:
         """Test that config search paths are returned in correct order."""
         paths = FabConfig.getConfigSearchPaths()
 
-        assert len(paths) == 4, "Should return 4 search paths"
-        assert paths[0].endswith("/.config/FabOMatic/settings.toml"), "First should be user config"
-        assert paths[1] == "/etc/FabOMatic/settings.toml", "Second should be system config"
-        assert paths[2].endswith("/FabOMatic/settings.toml"), "Third should be home directory"
-        assert "conf/settings.toml" in paths[3], "Fourth should be package directory"
+        user_config_suffix = os.path.join(".config", "FabOMatic", "settings.toml")
+        home_config_suffix = os.path.join("FabOMatic", "settings.toml")
+        package_config_suffix = os.path.join("conf", "settings.toml")
+
+        if os.name == "nt":
+            assert len(paths) == 3, "Should return 3 search paths on Windows (no /etc)"
+            assert paths[0].endswith(user_config_suffix), "First should be user config"
+            assert paths[1].endswith(home_config_suffix), "Second should be home directory"
+            assert paths[2].endswith(package_config_suffix), "Third should be package directory"
+        else:
+            assert len(paths) == 4, "Should return 4 search paths"
+            assert paths[0].endswith(user_config_suffix), "First should be user config"
+            assert paths[1] == "/etc/FabOMatic/settings.toml", "Second should be system config"
+            assert paths[2].endswith(home_config_suffix), "Third should be home directory"
+            assert package_config_suffix in paths[3], "Fourth should be package directory"
 
     def test_get_writable_config_path(self):
         """Test that writable config path is determined correctly."""
@@ -27,7 +37,9 @@ class TestConfigPaths:
 
         assert writable_path is not None, "Should return a writable path"
         # Should prefer user config directory
-        assert ".config/FabOMatic" in writable_path or "conf/settings.toml" in writable_path
+        user_config_suffix = os.path.join(".config", "FabOMatic")
+        package_config_suffix = os.path.join("conf", "settings.toml")
+        assert user_config_suffix in writable_path or package_config_suffix in writable_path
 
 
 class TestConfigValidation:
@@ -145,10 +157,10 @@ class TestConfigSaveLoad:
                          "username": "testuser", "password": "testpass", "sender": "noreply@test.com"}
             }
 
-            # Save directly using toml for initial setup
-            import toml
-            with open(test_config_path, 'w') as f:
-                toml.dump(test_settings, f)
+            # Save directly using tomli_w for initial setup
+            import tomli_w
+            with open(test_config_path, 'wb') as f:
+                tomli_w.dump(test_settings, f)
 
             # Temporarily disable test mode to test actual load/save functionality
             original_test_mode = FabConfig.useTestSettings
@@ -194,9 +206,9 @@ class TestConfigSaveLoad:
             }
 
             # Create initial config file
-            import toml
-            with open(test_config_path, 'w') as f:
-                toml.dump(initial_settings, f)
+            import tomli_w
+            with open(test_config_path, 'wb') as f:
+                tomli_w.dump(initial_settings, f)
 
             # Temporarily disable test mode to test actual save functionality
             original_test_mode = FabConfig.useTestSettings
@@ -215,11 +227,11 @@ class TestConfigSaveLoad:
                 assert os.path.exists(backup_path), "Backup file should be created"
 
                 # Verify backup contains original content
-                backup_content = toml.load(backup_path)
+                backup_content = FabConfig.loadTomlFile(backup_path)
                 assert backup_content["database"]["url"] == "sqlite:///initial.db"
 
                 # Verify current file has updated content
-                current_content = toml.load(test_config_path)
+                current_content = FabConfig.loadTomlFile(test_config_path)
                 assert current_content["database"]["url"] == "sqlite:///updated.db"
             finally:
                 # Restore original state

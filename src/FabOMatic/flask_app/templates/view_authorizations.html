@@ -22,8 +22,8 @@
         </div>
     </div>
     <form method="GET" action="{{ url_for('view_authorizations') }}">
-        <div class="form-group">
-            <label for="userFilter">{{ _("Filter Users:") }}</label>
+        <div class="mb-3">
+            <label for="userFilter" class="form-label">{{ _("Filter Users:") }}</label>
             <select id="userFilter" name="user" class="form-control">
                 <option value="">{{ _("--Select User--")}}</option>
                 {% for user in users %}
@@ -31,8 +31,8 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
-            <label for="machineFilter">{{ _("Filter Machines:") }}</label>
+        <div class="mb-3">
+            <label for="machineFilter" class="form-label">{{ _("Filter Machines:") }}</label>
             <select id="machineFilter" name="machine" class="form-control">
                 <option value="">{{ _("--Select Machine--") }}</option>
                 {% for machine in machines %}
@@ -42,7 +42,8 @@
         </div>
         <button type="submit" class="btn btn-info">{{ _("Apply Filters") }}</button>
     </form>
-    <table class="table table-striped">
+    <div class="table-responsive">
+<table class="table table-striped">
         <thead>
             <tr>
                 <th>ID</th>
@@ -65,6 +66,7 @@
             {% endfor %}
         </tbody>
     </table>
+</div>
     <a href="{{ url_for('authorizations_export') }}" class="link-info"><i class="fas fa-file-excel me-2"></i>{{ _("Export table") }}</a>
 </div>
 {% endblock %}

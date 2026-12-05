@@ -30,13 +30,14 @@ FabOMatic-backend/
 │   │   └── templates/       # Jinja2 HTML templates
 │   ├── logic/               # Business logic
 │   │   ├── MachineLogic.py
-│   │   └── MsgMapper.py     # MQTT message handling
+│   │   ├── MsgMapper.py     # MQTT message handling
+│   │   └── WeeklySummary.py # Weekly usage summary emails (since v1.0.1)
 │   ├── mqtt/                # MQTT communication
 │   │   ├── MQTTInterface.py
 │   │   └── mqtt_types.py
 │   ├── web/                 # Flask routes and authentication
 │   │   ├── authentication.py
-│   │   ├── routes_*.py      # Route definitions by feature
+│   │   ├── routes_*.py      # Route definitions by feature (incl. routes_system.py: subprocess-based update/reboot)
 │   │   └── webapplication.py
 │   ├── alembic/             # Database migrations
 │   └── translations/        # i18n support (IT, EN)
@@ -53,11 +54,11 @@ FabOMatic-backend/
 ## Technology Stack
 
 **Core Technologies:**
-- **Python 3.10+** - Main runtime
+- **Python 3.12+** - Main runtime (older versions are not supported)
 - **Flask 3.0+** - Web framework with HTTPS support
-- **SQLAlchemy 2.0+** - ORM and database abstraction
+- **SQLAlchemy 2.1+** - ORM and database abstraction
 - **SQLite** - Default database (configurable)
-- **Paho-MQTT 2.1** - MQTT client for IoT communication
+- **Paho-MQTT 2.2** - MQTT client for IoT communication (callback API version 2)
 - **Alembic** - Database migrations
 - **Flask-Babel** - Internationalization (IT/EN)
 
@@ -68,6 +69,8 @@ FabOMatic-backend/
 - Flask-Excel - Data export functionality
 - Waitress - WSGI server
 - PSUtil - System monitoring
+- tomllib (standard library) / tomli-w - Reading / writing `settings.toml`
+- Bootstrap 5.3.9 and Font Awesome 6.5.1 - vendored in `flask_app/static/` (no CDN)
 
 ## Development Setup
 
@@ -77,7 +80,7 @@ FabOMatic-backend/
 sudo apt install python3-apt rustc mosquitto dbus-user-session
 
 # For Raspberry Pi Zero (additional)
-wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.10.9
+wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.12.10
 ```
 
 ### Virtual Environment Setup
@@ -152,7 +155,10 @@ flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statist
    - Database connection (SQLite default)
    - MQTT broker settings
    - Web server secret key
-   - SMTP settings (optional)
+   - `[email]` SMTP settings (server/port/TLS/username/password/sender) — used for password reset and weekly summary emails
+   - `[weekly_summary]` — `enabled` flag and `language` (en/it) for the weekly usage summary email feature
+
+**⚠️ `src/FabOMatic/conf/settings.toml` is tracked in git and is NOT a template — it holds real per-deployment secrets (SMTP password, Flask `secret_key`).** Never commit real credentials into it; treat any value currently in that file as compromised (see Known Security Issues below).
 
 ### Running the Application
 
@@ -190,13 +196,21 @@ pytest -v --cov
 # Test configuration in tests/test_settings.toml
 ```
 
+Tests need a Mosquitto broker on `localhost:1883` and compiled translations (`pybabel compile -d translations`).
+
+- `tests/test_web.py` — web routes through Flask's test client (access control, page rendering, CRUD flows).
+  Its `TestKnownBugs` class holds open defects as `expectedFailure`: remove the decorator when fixing one.
+  **Never POST `/reboot`, `/update_app` or `/restart_app` as an admin in a test: they act on the host.**
+- `tests/test_libraries.py` — smoke tests of the third-party libraries; run them after any dependency upgrade.
+- Other modules cover the database, business logic, MQTT, configuration and migrations.
+
 ## CI/CD Pipeline
 
 The project uses GitHub Actions for automated testing and deployment:
 
 ### Build & Test Workflow (.github/workflows/build.yml)
 - **Triggers:** Pull requests, pushes to main branch, manual dispatch
-- **Python Version:** 3.10
+- **Python Versions:** 3.12 and 3.13 (test matrix; the deploy workflow builds on 3.12 only)
 - **Steps:**
   1. Checkout code and setup Python
   2. Cache pip dependencies for faster builds
@@ -287,6 +301,12 @@ pybabel init -i messages.pot -d translations -l <locale>
 pybabel compile -d translations
 ```
 
+## User Manuals
+
+- Sources: `doc/UI.md` (English) and `doc/UI.it.md` (Italian). Keep both in step with the interface; the Italian manual uses the Italian labels of `translations/it`.
+- Screenshots: `python screenshot_generator.py` against a running instance with demonstration data (see `SCREENSHOT_GENERATOR_README.md`). English images are `doc/media/<name>.png`, Italian ones `doc/media/IT_<name>.png`.
+- PDF and Word versions (`doc/UI.pdf`, `doc/UI.docx`, `doc/UI.it.pdf`, `doc/UI.it.docx`) are generated: run `bash doc/build_manuals.sh` (pandoc + xelatex) after changing a manual or a screenshot, never edit them by hand.
+
 ## MQTT Communication
 
 **Topics:**
@@ -364,6 +384,26 @@ Feature-specific Flask routes:
 - System administration
 
 ## Deployment Notes
+
+## Known Security Issues (found in audit, 2026-09-06)
+
+See `doc/SECURITY_AUDIT_2026-09-06.md` for full detail. Do not reintroduce these patterns in new code, and flag them again if seen elsewhere:
+
+Fixed on branch `security-hardening/critical-fixes`:
+- ~~Flask runs with `debug=True` in production~~ — now `debug=False` (`src/FabOMatic/__main__.py:67`).
+- ~~Broken access control~~ — added a `backend_admin_required` decorator (`web/authentication.py`) and applied it alongside `@login_required` to every route across `routes_authorizations.py`, `routes_interventions.py`, `routes_machines.py`, `routes_machinetypes.py`, `routes_maintenance.py`, `routes_roles.py`, `routes_system.py`, `routes_users.py`, `routes_uses.py` — including three routes (`interventions_export`, `delete_maintenance`, `delete_role`) that had **no auth check at all**. Accounts with only `authorize_all` can still log in but now get `403` on admin routes.
+- `src/FabOMatic/conf/settings.toml` untracked from git and added to `.gitignore` — **but the historical secret is still in git history and the live credential is still unrotated** (repo-owner action, not fixable from a branch).
+
+Fixed in December 2026 (branch `fix/ux-mobile-and-review-bugs`):
+- Deleted or disabled users are refused at login and by `load_user` (`User.can_login()`); keep that check in any new authentication path.
+- Database restore (`/upload_db`) now really rejects files without the `.sqldb` extension (the check was not returning).
+- A malformed MQTT message can no longer stop the MQTT network thread (`MQTTInterface._onMessage` catches everything).
+
+Still open (see `doc/SECURITY_AUDIT_2026-09-06.md` for full detail — do not reintroduce these patterns in new code):
+- **Rotate the leaked Gmail app password** and scrub commit `4f1da62` from history (BFG/`git filter-repo`).
+- **No CSRF tokens anywhere** (no Flask-WTF). Since December 2026 the state-changing system routes (`/reboot`, `/update_app`, `/restart_app`) and remote machine start/stop are `POST`-only, so an `<img>` tag no longer triggers them, but a cross-site form post still can. New state-changing routes must be `POST`.
+- **MQTT has no real auth**: `MQTTInterface.py` calls `username_pw_set("backend", None)` — no password — and `settings.example.toml`'s `[MQTT] user = ""` implies anonymous broker access is the norm, not just a test fixture.
+- No security headers (no CSP/X-Frame-Options/Talisman), no `SESSION_COOKIE_SECURE`/`SAMESITE` hardening, no rate limiting on `/login`/`/forgot_password`, user enumeration on `/forgot_password`.
 
 ## Git Workflow
 
@@ -525,9 +565,9 @@ ls tests/databases/
 - Regular database maintenance with `--purge` command
 - Use systemd for production deployment instead of development server
 
-## Current Version: 1.0.3
+## Current Version: 1.1.0
 
-Last updated: January 2025 (Bugfix release)
+Last updated: December 2026 (release 1.1.0: UX/mobile fixes, review bug fixes, Python 3.12 and dependency updates)
 
 ---
 

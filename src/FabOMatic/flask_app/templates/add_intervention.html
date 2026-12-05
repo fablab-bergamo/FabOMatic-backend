@@ -4,24 +4,24 @@
 <div class="container-fluid mt-0">
     <h1>{{ _("Add Intervention") }}</h1>
     <form method="POST" action="{{ url_for('add_intervention') }}">
-        <div class="form-group">
-            <label for="maintenance_id">{{ _("Maintenance") }}:</label>
+        <div class="mb-3">
+            <label for="maintenance_id" class="form-label">{{ _("Maintenance") }}:</label>
             <select id="maintenance_id" name="maintenance_id" class="form-control">
                 {% for maintenance in maintenances %}
                 <option value="{{ maintenance.maintenance_id }}">{{ maintenance.description }}</option>
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
-            <label for="machine_id">{{ _("Machine") }}:</label>
+        <div class="mb-3">
+            <label for="machine_id" class="form-label">{{ _("Machine") }}:</label>
             <select id="machine_id" name="machine_id" class="form-control">
                 {% for machine in machines %}
                 <option value="{{ machine.machine_id }}">{{ machine.machine_name }}</option>
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
-            <label for="user_id">{{ _("User") }}:</label>
+        <div class="mb-3">
+            <label for="user_id" class="form-label">{{ _("User") }}:</label>
             <select id="user_id" name="user_id" class="form-control">
                 {% for user in users %}
                 <option value="{{ user.user_id }}">{{ user.name }} {{ user.surname }}</option>

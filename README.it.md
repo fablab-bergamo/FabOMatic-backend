@@ -10,11 +10,11 @@
 
 * Esempio di schermata principale, con stato delle macchine in tempo reale:
 
-![Dashboard Macchine](doc/media/about.png)
+![Dashboard Macchine](doc/media/IT_about.png)
 
-* **Manuale Utente**: [Versione PDF](doc/UI.pdf) | [Versione Markdown](doc/UI.it.md)
+* **Manuale Utente**: [Versione PDF](doc/UI.it.pdf) | [Versione Markdown](doc/UI.it.md)
 
-* Questa applicazione Python 3.10 esegue un client MQTT e un'applicazione Flask HTTPS.
+* Questa applicazione Python 3.12 esegue un client MQTT e un'applicazione Flask HTTPS.
 
 * Articoli che descrivono il progetto sono disponibili sul sito del FabLab Bergamo: <https://www.fablabbergamo.it/2024/07/14/fabomatic7/>
 
@@ -40,10 +40,10 @@
 
 ## Pre-requisiti per Raspberry Pi Zero
 
-* Installare i prerequisiti (python 3.10+, rustc per la crittografia, mosquitto, pip). Il completamento dell'installazione richiede 3-4 ore su Raspberry Pi Zero.
+* Installare i prerequisiti (python 3.12+, rustc per la crittografia, mosquitto, pip). Il completamento dell'installazione richiede 3-4 ore su Raspberry Pi Zero.
 
 ```shell
-wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.10.9
+wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.12.10
 sudo apt remove python3-apt
 sudo apt install python3-apt
 sudo curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -108,6 +108,42 @@ pip install FabOMatic --upgrade
 
 * Gli aggiornamenti del database vengono applicati da Alembic all'avvio del backend e non dovrebbero richiedere interazione dell'utente.
 
+### Aggiornamento alla 1.1.0 o successiva: è richiesto Python 3.12
+
+Le versioni fino alla 1.0.7 funzionavano con Python 3.10 o successivo. Dalla 1.1.0 serve Python 3.12 o successivo.
+
+Con un Python più vecchio, `pip install FabOMatic --upgrade` **non** dà errore: pip ignora le versioni che non può installare, risponde `Requirement already satisfied` e mantiene la 1.0.7. La pagina Sistema continua a proporre un aggiornamento che non viene mai installato, anche dopo il riavvio del servizio.
+
+* Verificare la versione di Python dell'ambiente virtuale usato dal servizio (`~/.venv` in questi esempi):
+
+```shell
+~/.venv/bin/python --version
+```
+
+* Se è precedente alla 3.12, installare Python 3.12. Su Raspberry Pi, usare lo script dei pre-requisiti qui sopra. Su una distribuzione senza pacchetto `python3.12` (per esempio Debian 12), [uv](https://docs.astral.sh/uv/) lo installa solo per l'utente corrente:
+
+```shell
+python3 -m venv ~/.uv-venv
+~/.uv-venv/bin/pip install uv
+~/.uv-venv/bin/uv python install 3.12
+~/.uv-venv/bin/uv python find 3.12     # mostra il percorso del nuovo interprete
+```
+
+* Un ambiente virtuale non può cambiare versione di Python: va ricreato, conservando quello vecchio finché la nuova versione non funziona. Prima, copiare il database e, se `settings.toml` o il file del database si trovano dentro il vecchio ambiente virtuale, spostarli fuori (le impostazioni vengono lette da `~/.config/FabOMatic/settings.toml`).
+
+```shell
+cp -p ~/database.sqldb ~/database-before-upgrade.sqldb
+systemctl --user stop FabOMatic.service
+mv ~/.venv ~/.venv-old
+"$(~/.uv-venv/bin/uv python find 3.12)" -m venv ~/.venv
+~/.venv/bin/pip install FabOMatic
+systemctl --user start FabOMatic.service
+```
+
+* Verificare la versione installata con `~/.venv/bin/pip show FabOMatic`. Per tornare indietro: fermare il servizio, cancellare `~/.venv`, rinominare `~/.venv-old` in `~/.venv` e ripristinare la copia del database.
+
+* Le operazioni pianificate (purge, riepilogo settimanale) che usano `~/.venv/bin/python` non vanno modificate, perché il percorso è lo stesso.
+
 ## File di configurazione
 
 * Per la configurazione, viene utilizzato il file src/FabOMatic/conf/settings.toml nella directory di installazione del pacchetto.
@@ -150,7 +186,7 @@ language = "it"   # Lingua per le email: "en" o "it"
 
 * Sviluppato con VSCode, estensioni: Python, SQLTools, SQLTools SQLite, Black formatter
 
-* Creare un venv python con Python >=3.10 e assicurarsi che il terminale abbia attivato il venv
+* Creare un venv python con Python >=3.12 e assicurarsi che il terminale abbia attivato il venv
 
 * Le impostazioni di test sono nel file tests\test_settings.toml, per eseguire i test dalla cartella root (o Terminal)
 
@@ -310,3 +346,6 @@ python -m FabOMatic --weekly-summary
 | 0.7.4 | Ottobre 2024 | Aggiunta nuova pagina impostazioni in Sistemi, risolto problema di blocco email |
 | 1.0.0 | Ottobre 2025 | **Rilascio maggiore**: Modernizzazione completa dell'interfaccia utente con design moderno, funzionalità di ricerca/filtro, navigazione migliorata, design responsive ed esperienza utente migliorata |
 | 1.0.1 | Ottobre 2025 | Aggiunta funzionalità email di riepilogo settimanale con report automatici delle attività, avvisi di manutenzione in sospeso e tracciamento tessere non riconosciute. Risolto bug di rendering dei link HTML nelle email. |
+| 1.0.6 | Settembre 2026 | Rafforzamento della sicurezza: rimossa credenziale trapelata, disabilitata la modalità debug in produzione, corretto il controllo degli accessi richiedendo il ruolo backend_admin su ogni pagina di amministrazione. |
+| 1.0.7 | Settembre 2026 | Risolto un DetachedInstanceError che bloccava ogni pagina di amministrazione, causato dal controllo degli accessi della 1.0.6 che leggeva un ruolo su un oggetto utente scollegato dalla sessione. |
+| 1.1.0 | Dicembre 2026 | **Richiede Python 3.12.** Utilizzabile da telefono (viewport, nuova pagina di login, tabelle responsive), conferma prima di riavvio / aggiornamento / riavvio applicativo / avvio-arresto remoto, traduzione italiana completa, la dashboard pubblica non mostra più i nomi degli utenti. Correzioni: gli utenti eliminati o disabilitati potevano ancora accedere, ore macchina contate due volte con i messaggi in differita, ascolto MQTT interrotto da un messaggio malformato, il ripristino del database accettava qualsiasi file, il server non rispondeva più dopo molte pagine caricate (connessioni al database non rilasciate), diverse pagine restituivano errori. Aggiornati Bootstrap 5.3.9, paho-mqtt 2.2.0, SQLAlchemy 2.1.10, Alembic 1.20.1, pyOpenSSL 26.5.1; `toml` sostituito da `tomllib` / `tomli-w`. |

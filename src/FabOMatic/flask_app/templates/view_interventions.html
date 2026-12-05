@@ -38,10 +38,11 @@
 
     <!-- Your table here -->
 
-    <table class="table table-striped">
+    <div class="table-responsive">
+<table class="table table-striped">
         <thead>
             <tr>
-                <th class="d-none d-lg-table-cell">Intervention ID</th>
+                <th class="d-none d-lg-table-cell">ID</th>
                 <th>{{ _("Maintenance") }}</th>
                 <th>{{ _("Machine") }}</th>
                 <th>{{ _("User") }}</th>
@@ -56,9 +57,9 @@
                 <td>{{ intervention.maintenance.description }}</td>
                 <td>{{ intervention.machine.machine_name }}</td>
                 <td>{{ intervention.user.name }} {{ intervention.user.surname }}</td>
-                <td class="d-none d-lg-table-cell">{{ intervention.timestamp | datetimeformat('%b %d, %Y %I:%M %p') }}
+                <td class="d-none d-lg-table-cell">{{ intervention.timestamp | datetimeformat }}
                     {% if intervention.replay %}
-                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <i class="fas fa-rotate-left text-muted" title="{{ _('Replayed after the board was offline') }}"></i>
                     {% endif %}
                 </td>
                 <td>
@@ -72,8 +73,9 @@
         </tbody>
     </table>
 </div>
+</div>
 {% if interventions|length >= 500 %}
 <span class="small">{{ _("Only first 500 records are displayed. Use filters if needed.") }}</span>
 {% endif %}
-<a href="{{ url_for('interventions_export') }}" class="link-info"><i class="fas fa-file-excel"></i>Export table</a>
+<a href="{{ url_for('interventions_export') }}" class="link-info"><i class="fas fa-file-excel"></i>{{ _("Export table") }}</a>
 {% endblock %}

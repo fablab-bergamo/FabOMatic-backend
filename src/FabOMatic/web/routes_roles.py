@@ -5,13 +5,16 @@
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from flask_babel import gettext
-from FabOMatic.database.models import Role
+from .authentication import backend_admin_required
+from sqlalchemy.exc import IntegrityError
+from FabOMatic.database.models import Role, User
 from FabOMatic.database.repositories import RoleRepository
 from .webapplication import DBSession, app
 
 
 @app.route("/roles")
 @login_required
+@backend_admin_required
 def roles():
     session = DBSession()
     roles_list = session.query(Role).all()
@@ -20,6 +23,7 @@ def roles():
 
 @app.route("/roles/add", methods=["GET", "POST"])
 @login_required
+@backend_admin_required
 def add_role():
     if request.method == "POST":
         session = DBSession()
@@ -35,7 +39,12 @@ def add_role():
             backend_admin=backend_admin,
         )
         session.add(role)
-        session.commit()
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            flash(gettext("A role with this name already exists."), "error")
+            return render_template("add_role.html")
         return redirect(url_for("roles"))
     else:
         return render_template("add_role.html")
@@ -43,6 +52,7 @@ def add_role():
 
 @app.route("/roles/edit/<int:role_id>", methods=["GET", "POST"])
 @login_required
+@backend_admin_required
 def edit_role(role_id):
     session = DBSession()
     role = session.query(Role).filter_by(role_id=role_id).one()
@@ -62,13 +72,20 @@ def edit_role(role_id):
         role.maintenance = request.form.get("maintenance", "off") == "on"
         role.backend_admin = request.form.get("backend_admin", "off") == "on"
         session.add(role)
-        session.commit()
+        try:
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            flash(gettext("A role with this name already exists."), "error")
+            return redirect(url_for("edit_role", role_id=role_id))
         return redirect(url_for("roles"))
 
     return render_template("edit_role.html", role_id=role.role_id, role=role)
 
 
 @app.route("/roles/delete/<int:role_id>", methods=["GET", "POST"])
+@login_required
+@backend_admin_required
 def delete_role(role_id):
     session = DBSession()
     role_repo = RoleRepository(session)
@@ -82,8 +99,17 @@ def delete_role(role_id):
         return redirect(url_for("roles"))
 
     if request.method == "POST":
-        role_repo.delete(role)
-        flash(gettext("Role deleted successfully."))
+        # Users keep their role when deleted or disabled, so they count too
+        if session.query(User).filter_by(role_id=role_id).count() > 0:
+            flash(gettext("Cannot delete a role that is still assigned to users."), "error")
+            return redirect(url_for("roles"))
+        try:
+            role_repo.delete(role)
+        except IntegrityError:
+            session.rollback()
+            flash(gettext("Cannot delete a role that is still assigned to users."), "error")
+            return redirect(url_for("roles"))
+        flash(gettext("Role deleted successfully."), "success")
         return redirect(url_for("roles"))
 
     return render_template("delete_role.html", role=role)
