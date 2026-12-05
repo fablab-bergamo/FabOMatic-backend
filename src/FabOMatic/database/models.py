@@ -7,7 +7,7 @@ from itsdangerous import URLSafeTimedSerializer as Serializer
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, UniqueConstraint
 from sqlalchemy import event, Engine, Index
 from sqlalchemy.orm import declarative_base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, object_session
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
 
@@ -296,6 +296,16 @@ class Machine(Base):
 
     def active_user(self) -> User | None:
         """Get the current user."""
+        session = object_session(self)
+        if session is not None:
+            # Do not load the whole usage history of the machine just to find the open record
+            use = (
+                session.query(Use)
+                .filter(Use.machine_id == self.machine_id, Use.end_timestamp.is_(None))
+                .order_by(Use.use_id.desc())
+                .first()
+            )
+            return use.user if use is not None else None
         for use in reversed(self.uses):
             if use.end_timestamp is None:
                 return use.user

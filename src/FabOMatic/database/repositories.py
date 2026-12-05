@@ -5,7 +5,7 @@ from datetime import datetime
 from time import time
 from typing import List, Optional, Tuple
 
-from sqlalchemy import update
+from sqlalchemy import func, update
 from sqlalchemy.orm import Session
 
 from .models import (
@@ -496,17 +496,16 @@ class MachineRepository(BaseRepository):
         else:
             last_intervention = record.timestamp
 
-        uses = (
-            self.db_session.query(Use)
+        # Summed by the database: this runs for every maintenance on each dashboard refresh
+        relative_time = (
+            self.db_session.query(func.sum(Use.end_timestamp - Use.start_timestamp))
             .filter(
                 Use.end_timestamp.is_not(None), Use.machine_id == machine_id, Use.start_timestamp > last_intervention
             )
-            .all()
-        )
-
-        relative_time = sum([use.end_timestamp - use.start_timestamp for use in uses], 0)
+            .scalar()
+        ) or 0
         logging.debug(
-            f"Machine {machine_id} Maintenance [{maintenance.description} - {maintenance.lcd_message}], last_intervention {last_intervention} relative time = {relative_time} seconds ({len(uses)} uses)"
+            f"Machine {machine_id} Maintenance [{maintenance.description} - {maintenance.lcd_message}], last_intervention {last_intervention} relative time = {relative_time} seconds"
         )
         return relative_time
 
