@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
-    <h1>Edit Authorization</h1>
+    <h1>{{ _("Edit Authorization") }}</h1>
     <form method="POST" action="{{ url_for('update_authorization') }}">
         <input type="hidden" name="authorization_id" value="{{ authorization.authorization_id }}" />
         <div class="mb-3">
-            <label for="user_id" class="form-label">User</label>
+            <label for="user_id" class="form-label">{{ _("User") }}</label>
             <select class="form-control" id="user_id" name="user_id">
                 {% for user in users %}
                 <option value="{{ user.user_id }}" {% if user.user_id == authorization.user_id %}selected{% endif %}>{{ user.name }} {{ user.surname }}</option>
@@ -19,6 +19,6 @@
                 {% endfor %}
             </select>
         </div>
-        <button type="submit" class="btn btn-primary">Update Authorization</button>
+        <button type="submit" class="btn btn-primary">{{ _("Update Authorization") }}</button>
     </form>
 {% endblock %}

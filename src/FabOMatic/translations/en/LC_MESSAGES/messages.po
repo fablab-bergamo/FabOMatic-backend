@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 08:46+0100\n"
+"POT-Creation-Date: 2026-12-05 09:52+0100\n"
 "PO-Revision-Date: 2024-02-24 11:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -17,7 +17,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: flask_app/templates/about.html:5 flask_app/templates/about.html:12
 #: flask_app/templates/base_body.html:72
@@ -72,9 +72,11 @@ msgstr ""
 #: flask_app/templates/add_authorization.html:6
 #: flask_app/templates/add_intervention.html:24
 #: flask_app/templates/add_use.html:8
+#: flask_app/templates/edit_authorization.html:7
 #: flask_app/templates/edit_intervention.html:24
 #: flask_app/templates/view_authorizations.html:50
 #: flask_app/templates/view_interventions.html:48
+#: flask_app/templates/view_machine_use_history.html:12
 #: flask_app/templates/view_uses.html:23 flask_app/templates/view_uses.html:61
 msgid "User"
 msgstr ""
@@ -115,14 +117,17 @@ msgid "Add Machine"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:8
+#: flask_app/templates/edit_machine.html:9
 msgid "Machine Name"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:12
+#: flask_app/templates/edit_machine.html:13
 msgid "Machine Type"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:20
+#: flask_app/templates/edit_machine.html:21
 msgid "Machine Hours"
 msgstr ""
 
@@ -134,6 +139,7 @@ msgid "Enter hours as decimal (e.g., 1.5 for 1h 30min)"
 msgstr ""
 
 #: flask_app/templates/add_machine.html:26
+#: flask_app/templates/edit_machine.html:27
 #: flask_app/templates/view_machines.html:34
 #: flask_app/templates/view_machines.html:89
 msgid "Blocked"
@@ -231,7 +237,7 @@ msgstr ""
 msgid "Can perform maintenance"
 msgstr ""
 
-#: flask_app/templates/add_role.html:21
+#: flask_app/templates/add_role.html:21 flask_app/templates/edit_role.html:31
 msgid "Authorize all"
 msgstr ""
 
@@ -534,6 +540,16 @@ msgstr ""
 msgid "Yes, delete user"
 msgstr ""
 
+#: flask_app/templates/edit_authorization.html:3
+#, fuzzy
+msgid "Edit Authorization"
+msgstr ""
+
+#: flask_app/templates/edit_authorization.html:22
+#, fuzzy
+msgid "Update Authorization"
+msgstr ""
+
 #: flask_app/templates/edit_intervention.html:5
 msgid "Edit Intervention"
 msgstr ""
@@ -544,6 +560,14 @@ msgstr ""
 
 #: flask_app/templates/edit_intervention.html:35
 msgid "Update Intervention"
+msgstr ""
+
+#: flask_app/templates/edit_machine.html:5
+msgid "Edit Machine"
+msgstr ""
+
+#: flask_app/templates/edit_machine.html:29
+msgid "Update Machine"
 msgstr ""
 
 #: flask_app/templates/edit_machinetype.html:5
@@ -711,7 +735,7 @@ msgstr ""
 
 #: flask_app/templates/view_authorizations.html:70
 #: flask_app/templates/view_interventions.html:80
-#: flask_app/templates/view_machine_use_history.html:30
+#: flask_app/templates/view_machine_use_history.html:56
 #: flask_app/templates/view_uses.html:112
 msgid "Export table"
 msgstr ""
@@ -734,12 +758,13 @@ msgid "Timestamp"
 msgstr ""
 
 #: flask_app/templates/view_interventions.html:62
+#: flask_app/templates/view_machine_use_history.html:30
 #: flask_app/templates/view_uses.html:83
 msgid "Replayed after the board was offline"
 msgstr ""
 
 #: flask_app/templates/view_interventions.html:78
-#: flask_app/templates/view_machine_use_history.html:28
+#: flask_app/templates/view_machine_use_history.html:54
 #: flask_app/templates/view_uses.html:110
 msgid "Only first 500 records are displayed. Use filters if needed."
 msgstr ""
@@ -757,25 +782,34 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: flask_app/templates/view_machine_use_history.html:15
+#: flask_app/templates/view_machine_use_history.html:13
 #: flask_app/templates/view_uses.html:47 flask_app/templates/view_uses.html:62
 msgid "Start Time"
 msgstr ""
 
-#: flask_app/templates/view_machine_use_history.html:17
-#: flask_app/templates/view_machine_use_history.html:19
+#: flask_app/templates/view_machine_use_history.html:14
 #: flask_app/templates/view_uses.html:64
 msgid "End Time"
 msgstr ""
 
-#: flask_app/templates/view_machine_use_history.html:17
+#: flask_app/templates/view_machine_use_history.html:15
+#: flask_app/templates/view_uses.html:65
+msgid "Duration (minutes)"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:23
+#: flask_app/templates/view_uses.html:76
+msgid "deleted user"
+msgstr ""
+
+#: flask_app/templates/view_machine_use_history.html:35
 #: flask_app/templates/view_uses.html:88
 msgid "Still in use"
 msgstr ""
 
-#: flask_app/templates/view_machine_use_history.html:20
-#: flask_app/templates/view_uses.html:65
-msgid "Duration (minutes)"
+#: flask_app/templates/view_machine_use_history.html:42
+#: flask_app/templates/view_uses.html:97
+msgid "In use"
 msgstr ""
 
 #: flask_app/templates/view_machines.html:13
@@ -1304,14 +1338,6 @@ msgstr ""
 msgid "Last update"
 msgstr ""
 
-#: flask_app/templates/view_uses.html:76
-msgid "deleted user"
-msgstr ""
-
-#: flask_app/templates/view_uses.html:97
-msgid "In use"
-msgstr ""
-
 #: flask_app/templates/weekly_summary_email.html:6
 #: flask_app/templates/weekly_summary_email.html:114
 msgid "FabOMatic - Weekly Summary"
@@ -1507,24 +1533,24 @@ msgstr ""
 msgid "Maintenance deleted successfully."
 msgstr ""
 
-#: web/routes_roles.py:56 web/routes_roles.py:83
-msgid "Role not found."
-msgstr ""
-
-#: web/routes_roles.py:60 web/routes_roles.py:87
-msgid "Cannot edit reserved role."
-msgstr ""
-
-#: web/routes_roles.py:92
-msgid "Role deleted successfully."
-msgstr ""
-
-#: web/routes_roles.py
+#: web/routes_roles.py:46 web/routes_roles.py:79
 msgid "A role with this name already exists."
 msgstr ""
 
-#: web/routes_roles.py
+#: web/routes_roles.py:62 web/routes_roles.py:94
+msgid "Role not found."
+msgstr ""
+
+#: web/routes_roles.py:66 web/routes_roles.py:98
+msgid "Cannot edit reserved role."
+msgstr ""
+
+#: web/routes_roles.py:104 web/routes_roles.py:110
 msgid "Cannot delete a role that is still assigned to users."
+msgstr ""
+
+#: web/routes_roles.py:112
+msgid "Role deleted successfully."
 msgstr ""
 
 #: web/routes_system.py:92
@@ -1606,55 +1632,55 @@ msgstr ""
 msgid "Registration added successfully."
 msgstr ""
 
-#: web/webapplication.py:102
+#: web/webapplication.py:105
 msgid "hours"
 msgstr ""
 
-#: web/webapplication.py:104
+#: web/webapplication.py:107
 msgid "hour"
 msgstr ""
 
-#: web/webapplication.py:107
+#: web/webapplication.py:110
 msgid "minutes"
 msgstr ""
 
-#: web/webapplication.py:109
+#: web/webapplication.py:112
 msgid "minute"
 msgstr ""
 
-#: web/webapplication.py:135
+#: web/webapplication.py:138
 msgid "seconds ago"
 msgstr ""
 
-#: web/webapplication.py:137
+#: web/webapplication.py:140
 msgid "second ago"
 msgstr ""
 
-#: web/webapplication.py:140
+#: web/webapplication.py:143
 msgid "minutes ago"
 msgstr ""
 
-#: web/webapplication.py:142
+#: web/webapplication.py:145
 msgid "minute ago"
 msgstr ""
 
-#: web/webapplication.py:145
+#: web/webapplication.py:148
 msgid "hours ago"
 msgstr ""
 
-#: web/webapplication.py:147
+#: web/webapplication.py:150
 msgid "hour ago"
 msgstr ""
 
-#: web/webapplication.py:150
+#: web/webapplication.py:153
 msgid "days ago"
 msgstr ""
 
-#: web/webapplication.py:152
+#: web/webapplication.py:155
 msgid "day ago"
 msgstr ""
 
-#: web/webapplication.py:168
+#: web/webapplication.py:171
 msgid "Record not found"
 msgstr ""
 

@@ -5,24 +5,50 @@
     <h1>{{ _("Usage History") }}</h1>
     <h4>{{ _("Most recent uses of the machine") }} {{ machine.machine_name }}</h4>
     <a href="{{ url_for('view_machines') }}" class="btn btn-secondary mb-3">{{ _("Back") }}</a>
-    <ul class="list-group">
-        {% for use in uses %}
-        {% if use.end_timestamp is none %}
-            <li class="list-group-item list-group-item-light d-flex justify-content-between align-items-center" style="background-color: lightorange; margin: 2px;">
-        {% else %}
-            <li class="list-group-item list-group-item-light d-flex justify-content-between align-items-center" style="background-color: lightorange;">
-        {% endif %}
-            <strong>{{ _("Start Time") }}</strong>&nbsp;{{ use.start_timestamp|datetimeformat }}<br>
-            {% if use.end_timestamp is none %}
-            <strong>{{ _("End Time") }}</strong>&nbsp;{{ _("Still in use") }}<br>
-            {% else %}
-            <strong>{{ _("End Time") }}</strong>&nbsp;{{ use.end_timestamp|datetimeformat }}<br>
-            <strong>{{ _("Duration (minutes)") }}</strong>&nbsp;{{ ((use.end_timestamp - use.start_timestamp) / 60) | round(0, 'ceil') | int }}<br>
-            {% endif %}
-            <span class="badge bg-primary rounded-pill">{{ use.user.name }} {{ use.user.surname }}</span>
-        </li>
-        {% endfor %}
-    </ul>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>{{ _("User") }}</th>
+                    <th>{{ _("Start Time") }}</th>
+                    <th>{{ _("End Time") }}</th>
+                    <th>{{ _("Duration (minutes)") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for use in uses %}
+                <tr class="{% if use.end_timestamp is none %}table-warning{% endif %}">
+                    <td>
+                        {% if use.user.deleted %}
+                        {{ _("deleted user") }}
+                        {% else %}
+                        {{ use.user.name }} {{ use.user.surname }}
+                        {% endif %}
+                    </td>
+                    <td>{{ use.start_timestamp|datetimeformat }}
+                        {% if use.replay %}
+                        <i class="fas fa-rotate-left text-muted" title="{{ _('Replayed after the board was offline') }}"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if use.end_timestamp is none %}
+                        {{ _("Still in use") }}
+                        {% else %}
+                        {{ use.end_timestamp|datetimeformat }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if use.end_timestamp is none %}
+                        {{ _("In use") }}
+                        {% else %}
+                        {{ ((use.end_timestamp - use.start_timestamp) / 60) | round(0, 'ceil') | int }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% if uses|length >= 500 %}
 <span class="small">{{ _("Only first 500 records are displayed. Use filters if needed.") }}</span>

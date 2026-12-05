@@ -153,6 +153,20 @@ class TestWebAccess(WebTestCase):
         self.assertIn(b"alert-danger", page, "Errors must not look like warnings")
         self.assertIn(b"Torna al login", client.get("/forgot_password").data)
 
+    def test_edit_pages_are_translated(self):
+        client = self.client(ADMIN)
+        client.get("/language/it")
+        machine = client.get("/machines/edit/1").data.decode()
+        for text in ["Modifica macchina", "Nome macchina", "Ore di funzionamento", "Aggiorna macchina"]:
+            self.assertIn(text, machine)
+        self.assertNotIn("Cumulated hours", machine)
+        self.assertIn("Autorizza tutto", client.get("/roles/edit/2").data.decode())
+
+    def test_machine_history_is_a_table(self):
+        page = self.client(ADMIN).get("/machines/history/1").data
+        self.assertIn(b"<table", page)
+        self.assertEqual(page.count(b"<th>"), 4, "Column titles belong in the header, not in every row")
+
     def test_dashboard_details_and_menu_depend_on_user(self):
         anonymous = self.client().get("/about").data
         self.assertIn(b"LASER 1", anonymous)
