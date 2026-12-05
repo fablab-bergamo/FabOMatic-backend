@@ -56,6 +56,8 @@ Worse, several destructive actions are implemented as `GET` routes in `routes_sy
 - `GET /update_app` (line 94) → `pip install FabOMatic --upgrade` + service restart
 - `GET /restart_app` (line 134) → service restart
 
+**Status (2026-12-05, branch `fix/ux-mobile-and-review-bugs`):** Partially fixed — `/reboot`, `/update_app`, `/restart_app` and the remote machine start/stop routes now only accept `POST`, so they can no longer be triggered by an image tag or a link. There is still **no CSRF token**: a cross-site form post remains possible until Flask-WTF (or equivalent) and `SESSION_COOKIE_SAMESITE` are added.
+
 A `GET` route with side effects can be triggered by a single `<img src="https://host:23336/reboot">` embedded in any web page an authenticated admin happens to view — no JavaScript, no form, no click required. This also implies the service account has (at minimum) passwordless `sudo reboot` rights, so this CSRF gap is effectively root-level.
 **Action:** convert all state-changing operations to `POST` with a CSRF token; add Flask-WTF (or manual double-submit token) globally; set `SESSION_COOKIE_SAMESITE="Lax"` and `SESSION_COOKIE_SECURE=True`; scope the sudoers entry to exactly `reboot`, nothing broader.
 

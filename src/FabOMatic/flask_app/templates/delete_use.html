@@ -5,7 +5,7 @@
     <h1>{{ _("Delete history") }}</h1>
     <p>{{ _("Are you sure you want to delete the use") }} '{{ use.user.name }} {{ _("on machine") }} {{ use.machine.description }}'?</p>
     <form method="POST" action="{{ url_for('delete_use', use_id=use.use_id) }}">
-        {% if use.end_timestamp > 0  %}
+        {% if use.end_timestamp is not none %}
         <div class="form-check">
             <input class="form-check-input" type="checkbox" id="correctTotal" name="correctTotal" checked>
             <label class="form-check-label" for="correctTotal">

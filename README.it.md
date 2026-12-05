@@ -10,11 +10,11 @@
 
 * Esempio di schermata principale, con stato delle macchine in tempo reale:
 
-![Dashboard Macchine](doc/media/about.png)
+![Dashboard Macchine](doc/media/IT_about.png)
 
-* **Manuale Utente**: [Versione PDF](doc/UI.pdf) | [Versione Markdown](doc/UI.it.md)
+* **Manuale Utente**: [Versione PDF](doc/UI.it.pdf) | [Versione Markdown](doc/UI.it.md)
 
-* Questa applicazione Python 3.10 esegue un client MQTT e un'applicazione Flask HTTPS.
+* Questa applicazione Python 3.12 esegue un client MQTT e un'applicazione Flask HTTPS.
 
 * Articoli che descrivono il progetto sono disponibili sul sito del FabLab Bergamo: <https://www.fablabbergamo.it/2024/07/14/fabomatic7/>
 
@@ -40,10 +40,10 @@
 
 ## Pre-requisiti per Raspberry Pi Zero
 
-* Installare i prerequisiti (python 3.10+, rustc per la crittografia, mosquitto, pip). Il completamento dell'installazione richiede 3-4 ore su Raspberry Pi Zero.
+* Installare i prerequisiti (python 3.12+, rustc per la crittografia, mosquitto, pip). Il completamento dell'installazione richiede 3-4 ore su Raspberry Pi Zero.
 
 ```shell
-wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.10.9
+wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.12.10
 sudo apt remove python3-apt
 sudo apt install python3-apt
 sudo curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -150,7 +150,7 @@ language = "it"   # Lingua per le email: "en" o "it"
 
 * Sviluppato con VSCode, estensioni: Python, SQLTools, SQLTools SQLite, Black formatter
 
-* Creare un venv python con Python >=3.10 e assicurarsi che il terminale abbia attivato il venv
+* Creare un venv python con Python >=3.12 e assicurarsi che il terminale abbia attivato il venv
 
 * Le impostazioni di test sono nel file tests\test_settings.toml, per eseguire i test dalla cartella root (o Terminal)
 
@@ -312,3 +312,4 @@ python -m FabOMatic --weekly-summary
 | 1.0.1 | Ottobre 2025 | Aggiunta funzionalità email di riepilogo settimanale con report automatici delle attività, avvisi di manutenzione in sospeso e tracciamento tessere non riconosciute. Risolto bug di rendering dei link HTML nelle email. |
 | 1.0.6 | Settembre 2026 | Rafforzamento della sicurezza: rimossa credenziale trapelata, disabilitata la modalità debug in produzione, corretto il controllo degli accessi richiedendo il ruolo backend_admin su ogni pagina di amministrazione. |
 | 1.0.7 | Settembre 2026 | Risolto un DetachedInstanceError che bloccava ogni pagina di amministrazione, causato dal controllo degli accessi della 1.0.6 che leggeva un ruolo su un oggetto utente scollegato dalla sessione. |
+| Non rilasciata | Dicembre 2026 | **Richiede Python 3.12.** Utilizzabile da telefono (viewport, nuova pagina di login, tabelle responsive), conferma prima di riavvio / aggiornamento / riavvio applicativo / avvio-arresto remoto, traduzione italiana completa, la dashboard pubblica non mostra più i nomi degli utenti. Correzioni: gli utenti eliminati o disabilitati potevano ancora accedere, ore macchina contate due volte con i messaggi in differita, ascolto MQTT interrotto da un messaggio malformato, il ripristino del database accettava qualsiasi file, diverse pagine restituivano errori. Aggiornati Bootstrap 5.3.9, paho-mqtt 2.2.0, SQLAlchemy 2.0.59, Alembic 1.20.1, pyOpenSSL 26.5.1; `toml` sostituito da `tomllib` / `tomli-w`. |

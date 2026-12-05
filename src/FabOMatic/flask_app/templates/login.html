@@ -1,18 +1,32 @@
 {% extends 'base.html' %}
 
+{% block title %}{{ _("Login") }}{% endblock %}
+
 {% block content %}
-<div class="container">
-    <form method="POST" class="mt-5">
-        <div class="form-group">
-            <label for="email">{{ _("Email") }}:</label>
-            <input type="text" class="form-control" id="email" name="email" required>
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body">
+            <h1 class="h3 text-center mb-4"><i class="fas fa-industry me-2"></i>FabOMatic</h1>
+            <form method="POST">
+                <div class="mb-3">
+                    <label for="email" class="form-label">{{ _("Email") }}</label>
+                    <input type="email" class="form-control form-control-lg" id="email" name="email"
+                           autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off"
+                           spellcheck="false" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">{{ _("Password") }}</label>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="fas fa-sign-in-alt"></i>{{ _("Login") }}
+                </button>
+            </form>
+            <p class="text-center mt-3 mb-0">
+                <a href="{{ url_for('forgot_password') }}">{{ _("Forgot your password?") }}</a>
+            </p>
         </div>
-        <div class="form-group">
-            <label for="password">{{ _("Password") }}:</label>
-            <input type="password" class="form-control" id="password" name="password" required>
-        </div>
-        <button type="submit" class="btn btn-primary">{{ _("Login") }}</button>
-    </form>
-    <a href="{{ url_for('forgot_password') }}">{{ _("Forgot your password?") }}</a>
+    </div>
 </div>
 {% endblock %}

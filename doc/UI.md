@@ -1,364 +1,247 @@
-# Fabomatic-backend -- release 1.0.1
+# FabOMatic backend: user manual (release 1.0.7)
 
 **English** | **[Italiano](UI.it.md)**
 
+This manual describes the web interface of the FabOMatic backend. It covers release 1.0.7 and the changes prepared for the next release (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+
 ## Contents
 
-- [What's New in 1.0.1](#whats-new-in-101)
-- [What's New in 1.0.0](#whats-new-in-100)
 - [Authentication](#authentication)
 - [Menu](#menu)
-- [Homescreen](#homescreen)
-- [Roles](#roles)
+- [Machines status (home page)](#machines-status-home-page)
 - [Users](#users)
 - [Machines](#machines)
+- [Usage history](#usage-history)
 - [Authorizations](#authorizations)
 - [Maintenance](#maintenance)
 - [Interventions](#interventions)
-- [Usage history](#usage-history)
+- [Roles](#roles)
 - [Machine types](#machine-types)
 - [System page](#system-page)
-- [Configuration Editor](#configuration-editor)
+- [Configuration editor](#configuration-editor)
+- [Weekly summary emails](#weekly-summary-emails)
 - [Excel export](#excel-export)
+- [Use on phones](#use-on-phones)
+- [Release notes](#release-notes)
 - [Technical details](#technical-details)
-
-## What's New in 1.0.1
-
-Version 1.0.1 adds automated weekly summary emails and fixes a critical email rendering bug.
-
-### New Features
-
-#### Weekly Summary Emails 📧
-
-FabOMatic can now send automated weekly activity summaries to users who opt in:
-
-- **Machine Usage Statistics**: Shows time spent on each machine during the past week (Sunday to Sunday)
-- **Pending Maintenance Alerts**: Lists machines requiring maintenance with hours overdue
-- **Unrecognized Cards Report**: Shows RFID cards that attempted access but weren't registered
-- **Professional Email Templates**: HTML and plain text versions with modern, responsive design
-- **Internationalization**: Supports English and Italian languages
-- **User Opt-in**: Users can enable/disable weekly summaries in their profile settings
-- **System Configuration**: Administrators can enable/disable feature and set language globally
-
-**Configuration Requirements:**
-- Set up email server in `settings.toml` (SMTP settings)
-- Configure `base_url` in web settings for email links
-- Enable weekly summaries in `[weekly_summary]` section
-- Schedule via cron job (e.g., `python -m FabOMatic --weekly-summary`)
-
-### Bug Fixes
-
-- **Fixed HTML link rendering in emails**: Previously, HTML links in email footers were displayed as escaped text (e.g., `Visit <a href="...">FabOMatic</a>`) instead of clickable links. This affected all email communications and has been corrected.
-
-### User Interface Updates
-
-- Added "Receive weekly summary emails" checkbox in user add/edit forms
-- Users must have an email address configured to receive weekly summaries
-
-## What's New in 1.0.0
-
-Version 1.0.0 represents a major milestone for FabOMatic with a complete user interface modernization and several important improvements.
-
-## Modern User Interface
-
-The entire web interface has been redesigned with a modern, professional appearance:
-
-### Visual Design
-- **New Color Scheme**: Modern purple gradient navbar matching FabLab branding
-- **Custom CSS Framework**: 859 lines of professional styling with consistent design system
-- **FontAwesome Icons**: Icons throughout the interface for better visual recognition
-- **Smooth Animations**: Transitions and animations for a polished user experience
-- **Gradient Cards**: Machine status cards with color gradients and pulse animations for active machines
-
-### Navigation Improvements
-- **Enhanced Navbar**: Gradient background with improved contrast and visibility
-- **Icon Navigation**: Each menu item now has a relevant icon for quick identification
-- **Active Page Highlighting**: Current page is highlighted in the navigation menu
-- **Breadcrumb Navigation**: All pages now include breadcrumbs showing the current location
-- **MQTT Status Indicator**: Improved visibility of connection status in the navbar
-
-### Data Tables Enhancement
-- **Search Functionality**: Real-time search across all data tables (Users, Machines, etc.)
-- **Advanced Filtering**: Filter by role, status, machine type, and other criteria
-- **Modern Table Design**: Improved spacing, hover effects, and visual hierarchy
-- **Better Mobile Experience**: Tables adapt to smaller screens with responsive columns
-
-### Machine Dashboard
-- **Summary Statistics**: Quick overview cards showing counts of machines by status
-- **Visual Status Indicators**: Color-coded cards with icons (In Use: green, Free: white, Maintenance: orange, Blocked: red, Offline: gray)
-- **Auto-refresh Indicator**: Visible 30-second refresh timer
-- **Animated Active Machines**: Pulse animation on machines currently in use
-
-### Responsive Design
-- **Mobile-First Approach**: Interface optimized for touch devices
-- **Adaptive Layouts**: Content reorganizes for optimal viewing on all screen sizes
-- **Touch-Optimized**: Larger touch targets for mobile users
-- **Breakpoints**: Responsive design at 768px and 992px for tablets and desktops
-
-### User Experience Improvements
-- **Better Visual Hierarchy**: Clear distinction between headers, content, and actions
-- **Improved Readability**: Inter font family for enhanced legibility
-- **Consistent Spacing**: Uniform margins and padding throughout
-- **Enhanced Forms**: Modern input fields with focus states and validation
-- **Professional Buttons**: Gradient backgrounds with hover effects and smooth transitions
-
-## Email System Improvements (from 0.7.4)
-
-- **Timeout Protection**: Added timeouts to prevent email operations from hanging indefinitely
-- **Async Email Sending**: Non-blocking email operations for better performance
-- **Comprehensive Logging**: Detailed logging for password reset operations to aid troubleshooting
-
-## Bug Fixes
-
-- **Machine Count Fix**: Corrected dashboard summary logic that was showing negative counts for free machines. The counting now uses consistent if-elif priority logic ensuring each machine is counted exactly once.
 
 # Authentication
 
-The default page is a login page and all other site pages requires a logged-on user.
+The application is reached at `https://HOSTNAME:23336/`. The machines status page is public; every other page requires a login.
 
 ![Login page](media/login.png)
 
-Only users with email address and rôle « Can Admin backend » flag can log on.
+Who can log in:
 
-## First Login
+-   The user must have an email address and a password.
+-   The role of the user must have the « Can admin backend » flag: these users can open all pages.
+-   Users whose role only has the « Authorize all » flag can log in, but they only see the machines status page. The administration pages answer with error 403.
+-   Disabled or deleted users cannot log in. If they are logged in when they are disabled, their session ends at the next page.
 
-After installation, a default administrator account is automatically created using the email address specified in the configuration file (`settings.toml` → `web.default_admin_email`).
+The two flags at the top right switch the interface language (English or Italian).
 
-**Default credentials:**
+## First login
 
--   **Email**: `admin@fablab.org` (or the email configured in settings.toml)
+After installation, a default administrator account is created with the email address of the configuration file (`settings.toml`, key `web.default_admin_email`).
+
+-   **Email**: `admin@fablab.org` (or the email configured in `settings.toml`)
 -   **Password**: `admin`
 
-**Important**: Change the default password immediately after first login for security reasons.
+**Important**: change the default password immediately after the first login. To do so, use « Forgot your password? » on the login page, or the key button on the Users page.
 
-## Password Reset
+## Password reset
 
-In case an admin forgets the password, click "Forgot password?" to receive an email with a unique reset link valid for 20 minutes.
+Click « Forgot your password? » on the login page and enter your email address. You receive an email with a link to choose a new password. The link is valid for 30 minutes. This requires working email settings (see [Configuration editor](#configuration-editor)).
+
+![Password reset request](media/forgot_password.png)
+
+An administrator can also send this email to another user with the key button on the Users page.
 
 # Menu
 
-This is the view for logged users :
+The menu is displayed at the top of all pages. For an administrator it contains: Users, Machines, History, Authorizations, Maintenance, Interventions, Roles, Machine types, System and Logout.
 
+-   Clicking on **FabOMatic** or on **Home** opens the machines status page.
+-   A warning « MQTT » appears next to the name when the backend is not connected to the MQTT broker. In this case the boards cannot communicate with the backend.
+-   On a narrow screen the menu is folded into a button at the top of the page.
 
-By clicking on FABLAB you reach the homescreen.
+# Machines status (home page)
 
-# Homescreen
+The home page presents a real-time view of the machines. It updates itself every 30 seconds.
 
-The homescreen presents a real-time view of the various machines.
+![Machines status](media/dashboard.png)
 
-![Machine status dashboard](media/dashboard.png)
+The first row counts the machines in each status. Each machine then has its own card. A machine has only one status, chosen in this order:
 
-Status description :
+-   **IN USE** = there is an open use record (manual or automatic) on this machine
+-   **BLOCKED** = the machine has been flagged « Blocked »
+-   **MAINTENANCE** = the machine is free but a maintenance is due according to its plan
+-   **OFFLINE** = the board has not contacted the backend for more than 90 seconds
+-   **FREE** = the machine is idle and waiting for users
 
--   IN USE = there is an opened use record (manual or automatic) on this machine
+The name of the current user and the IP address of the board are shown to logged-in users only. Without login, the page shows the status of each machine and nothing else:
 
--   BLOCKED = the machine has been flagged « BLOCKED FOR ALL »
+![Machines status without login](media/dashboard_public.png)
 
--   OFFLINE = the RFID has not contacted the backend for more than 3 minutes
-
--   MAINTENANCE = the machine is free but requires maintenance intervention based on the plan
-
--   FREE = the machine is idle and waiting for users
-
-# Roles
-
-This is to configure user priviledge levels.
-
-## View
-
-![Roles list](media/roles_list.png)
-
-Maintenance = The user can perform maintenance by tapping the card on machine board
-
-Authorize all = User can use any machine in any state. This also bypasses the authorization. This can be useful in an initial phase where all fablab users can use any machine in any state.
-
-Backend admin = User can logon to the backend web interface with its email address. On first access, he needs to receive first a new password by an admin with the Users page.
-
-Reserved = Roles that cannot be deleted.
-
-The Anonymous role is used for anynomized users to limit personal data retention in the system.
-
-## Add new role
-
-Adding a new role can be helpful to handle more fine-grained permissions.
-
-See Roles page for flag description.
-
-## Edit existing role
-
-The add and edit forms use the same interface as shown in the roles list page.
+For an administrator, the name of a machine is a link to its usage history.
 
 # Users
 
-Users are identified by their RFID card ID. There is no strong authentication of RFID cards in the Arduino board, only chip ID read. This is a limitation of the MFRC522 board used by the Fab-O-Matic PCB.
+Users are identified by the ID of their RFID card. There is no strong authentication of RFID cards on the board, only the chip ID is read. This is a limitation of the MFRC522 reader used by the Fab-O-Matic PCB.
 
 ## View
 
-This page shows the users and unrecognized RFID tags, and allows several actions:
-
--   Adding new users, editing/disabling them. A disabled user cannot perform any action on the machines, but can still logon to the interface
-
--   Deleting users. In this case the user cannot logon to the webbackend.
-
--   Convert a badge to a new user: this is mainly to simplify the initial database creation where the fablab users may not be registered. Once the user is created, the corresponding rejected RFID card records will be purged.
-
 ![Users list](media/users_list.png)
 
-## Edit existing user
+The list can be searched by name, surname, email or card ID, and filtered by role and status. The buttons on each row are:
 
-This allows to change user rôle, name, email or card UUID.
+-   **Edit** (pencil): change the user.
+-   **Delete** (bin): after a confirmation, the user is removed from the list, cannot use the machines and cannot log in. The past uses of the user are kept.
+-   **Reset password** (key): after a confirmation, sends the password reset email to the user. The button is shown only for users with an email address.
 
-You can also configure email preferences:
-- **Email address**: Required for password reset and weekly summary emails
-- **Receive weekly summary emails**: Check this box to enable automated weekly activity summaries (requires email address)
+The second table lists the last 20 RFID cards which were rejected by a board because they are unknown. « Convert to new user » opens the Add User page with the card ID already filled in. This simplifies the initial registration of the FabLab members. Once the user is created, the rejected card records of this card are removed.
 
-![Edit user](media/users_add.png)
+## Add or edit a user
 
-## Add new user
+This page is reached with the « Add User » button, the « Convert to new user » button or the Edit button.
 
-This page is reached by « Add User » button or « Convert to new user » button on the main page.
+![Add user](media/users_add.png)
 
-![Add new user](media/users_add.png)
-
-Please note :
-
--   [Card]{.underline} UUID is displayed on the arduino LCD when tapping an unknown card.
-
--   When converting a unknown card, the Card UUID field is automatically filled
+-   **Name** and **Surname**
+-   **Role**: see [Roles](#roles)
+-   **Card UUID**: 8 hexadecimal characters, or empty. The UUID is displayed on the LCD of the board when an unknown card is tapped.
+-   **Email**: required for backend administrators, for the password reset and for the weekly summary emails
+-   **User is disabled**: a disabled user cannot use the machines and cannot log in
+-   **Receive weekly summary emails**: see [Weekly summary emails](#weekly-summary-emails)
 
 # Machines
 
-This is the list of machines. Every machine has a unique ID. The Arduino Board is uniquely linked to a machine thanks to the ID field.
+Every machine has a unique ID. A Fab-O-Matic board is linked to a machine by this ID.
 
 ## View machines
 
 ![Machines list](media/machines_list.png)
 
-Description :
+The list can be searched by name or type, and filtered by status and maintenance.
 
--   Cumulated usage : hours of power on by users. This is not reset.
+-   **Usage**: cumulated hours of use by the users. It is not reset by maintenance.
+-   **Status**: Active or Blocked.
+-   **Maintenance**: the maintenance plan of the machine. For each maintenance the list shows the hours of use since the last intervention and the period. The label is OK or EXPIRED.
+-   **Last seen**: when a board last transmitted the status of the machine.
+-   **Remote**: the green button starts the machine remotely and the red button stops it, after a confirmation. This is for cloud-enabled machines such as BambuLab printers. The machine must be online and your own user must have a card UUID, because the use is recorded under your name.
+-   **Actions**: view the usage history of the machine, edit the machine, delete the machine.
 
--   Maintenance plan : list of maintenance procedures to be applied to the machine
-
--   Last seen : when an arduino board has last trasmitted the status of the machine.
-
-View History button : view the latest uses of the machine
-
-## Edit machine
-
-Allows to change machine attributes. The machine name is acquired by the arduino board every minute in case of changes.
-
-Blocked for all : this blocks any user to log on the machine except for user having « authorize all » rôle priviledge.
-
-![Edit machine](media/machines_add.png)
-
-## Add machine
-
-Same as Edit Screen.
+## Add or edit a machine
 
 ![Add machine](media/machines_add.png)
 
-# Authorizations
+-   **Machine Name**: the board reads the name from the backend and updates it within a minute.
+-   **Machine Type**: see [Machine types](#machine-types)
+-   **Machine Hours**: cumulated hours of use, as a decimal number (1.5 for 1 hour 30 minutes)
+-   **Blocked**: nobody can use a blocked machine, except users whose role has the « Authorize all » flag.
 
-Authorizations maps users to machines. If a user belongs to a rôle with «Authorize all », the authorizations list is ignored. This can be useful if the FabLab does not want to implement authorization for fab users.
+## Machine history
 
-## View authorizations
+The chart button opens the most recent uses of one machine (up to 500 records), with an Excel export.
 
-The list of authorization by machine and users can be filtered.
-
-![Authorizations list](media/authorizations_list.png)
-
-Description :
-
--   Add Authorization : to add a record for a single user on a single machine
-
--   Add in buil : to quickly add authorizations for many users on a single machine
-
-## Add authorization
-
-![Add authorization](media/authorizations_add.png)
-
-## Edit authorization
-
-![Edit authorization](media/authorizations_add.png)
-
-Add in bulk
-
-Use this screen to add permissions. To remove permissions, you have to use the main screen Delete button.
-
-First select the machine, then the users or the « Add all users.. » button.
-
-
-# Maintenance
-
-This is for regular maintenance which shall be triggered every X hours of use.
-
-## View
-
-Filterable list of maintenance actions.
-
-![Maintenance list](media/maintenances_list.png)
-
-## Edit
-
-![Edit maintenance](media/maintenances_add.png)
-
-Description : a description of what needs to be done
-
-LCD Message : what shall be displayed on the LCD panel when maintenance is triggerd
-
-Number of hours to trigger : how much worked hours must have elapsed
-
-Instructions : facultative, URL to instructions like manufacturer.
-
-Machine : which machine needs this maintenance action
-
-## Add new maintenance
-
-![Add new maintenance](media/maintenances_add.png)
-
-Description : a description of what needs to be done
-
-LCD Message : what shall be displayed on the LCD panel when maintenance is triggerd
-
-Number of hours to trigger : how much worked hours must have elapsed
-
-Instructions : facultative, URL to instructions like manufacturer.
-
-Machine : which machine needs this maintenance action
-
-# Interventions
-
-## View
-
-![Interventions list](media/interventions_list.png)
-
-## Add manually
-
-Interventions will be created automatically by tapping the card on the machine board, but can be added manually if the maintenance was done ofline.
-
-![Add intervention manually](media/interventions_add.png)
-
-## Edit interventions
-
-![Edit intervention](media/interventions_add.png)
+![Machine history](media/machines_history.png)
 
 # Usage history
 
 ## View
 
-This page shows the latest uses of all machines (up to 500 records).
+This page shows the latest uses of all machines (up to 500 records). Use the filters by user, machine and start time to find older records.
 
-![Usage history view](media/uses_list.png)
+![Usage history](media/uses_list.png)
 
-If a machine is in use, row is highlighted :
+-   The rows of the machines currently in use are highlighted and show « Still in use ».
+-   A clock icon next to the start time means that the board recorded the use while it was offline and sent it later.
+-   « Delete » removes a use record after a confirmation.
 
+## Manual registration
 
-Manual registration
+This registers a use of a machine by a user, for example to track machine hours when the board was not working.
 
-This allows to register a specific use of a machine by one user, e.g. for machine hours tracking.
+![Manual registration](media/uses_add.png)
 
-![Manual usage registration](media/uses_add.png)
+# Authorizations
+
+Authorizations map users to machines. They are ignored in two cases: the role of the user has the « Authorize all » flag, or the type of the machine does not require an authorization (see [Machine types](#machine-types)).
+
+## View authorizations
+
+The list can be filtered by machine and by user.
+
+![Authorizations list](media/authorizations_list.png)
+
+-   **Add Authorization**: adds one user on one machine
+-   **Add in bulk**: adds many users on one machine
+-   **Edit** and **Delete** on each row
+
+## Add authorization
+
+![Add authorization](media/authorizations_add.png)
+
+## Add in bulk
+
+Select the machine, then check the users or click « Add All users... ». Only the checked users are added. Users who are not checked keep their current authorizations. To remove an authorization, use the Delete button of the list.
+
+![Bulk add authorizations](media/authorizations_bulkadd.png)
+
+# Maintenance
+
+A maintenance is a regular operation which is due every X hours of use of a machine.
+
+## View
+
+The list can be filtered by machine and by description.
+
+![Maintenance list](media/maintenances_list.png)
+
+## Add or edit a maintenance
+
+![Add maintenance](media/maintenances_add.png)
+
+-   **Description of maintenance**: what needs to be done
+-   **LCD Message**: the text displayed on the LCD of the board when the maintenance is due
+-   **Number of use hours to trigger**: hours of use between two interventions, as a decimal number
+-   **Instructions URL**: optional link to instructions, for example from the manufacturer
+-   **Machine to maintain**
+
+# Interventions
+
+An intervention records that a maintenance was performed, by whom and when.
+
+## View
+
+![Interventions list](media/interventions_list.png)
+
+The list shows up to 500 records and can be filtered by machine and by user.
+
+## Register manually
+
+Interventions are created automatically when a maintainer taps the card on the board of the machine. They can be added manually if the maintenance was done while the board was offline.
+
+![Add intervention](media/interventions_add.png)
+
+# Roles
+
+Roles configure the privilege levels of the users.
+
+## View
+
+![Roles list](media/roles_list.png)
+
+-   **Authorize all**: the user can use any machine in any state, also blocked machines. Authorizations are ignored. This can be useful in an initial phase where all FabLab users may use all machines.
+-   **Maintainer** (« Can perform maintenance »): the user can perform a maintenance by tapping the card on the board.
+-   **Backend admin** (« Can admin backend »): the user can log in to this web interface with an email address. For the first access, an administrator sends the password email with the key button on the Users page.
+-   **Reserved**: roles which cannot be deleted.
+
+The Anonymous role is used for anonymized users, to limit the retention of personal data in the system.
+
+## Add or edit a role
+
+![Add role](media/roles_add.png)
 
 # Machine types
 
@@ -366,134 +249,177 @@ This allows to register a specific use of a machine by one user, e.g. for machin
 
 ![Machine types list](media/machine_types_list.png)
 
-Description :
+-   **Auto-logoff**: if a user remains logged on a machine longer than this delay in minutes, the board logs the user off. With 0 there is no automatic logoff.
+-   **Power-off**: when the user logs off, the machine is powered off after this grace period in minutes. With 0 the machine is powered off immediately. This reduces the power cycles of the equipment.
+-   **Access control**: either the users need an authorization for the machines of this type, or no authorization is required.
 
--   Auto logoff delay : if a user remains active more than X minutes on the machine, the arduino board will log him off. When set to 0, there is no log-off.
+## Add or edit a machine type
 
--   Power-off : when no user is connected, the machine will be powered off after this grace period. If 0, the command relay is closed immediately at logoff. The goal of this feature is to reduce power cycles on the target equipment.
-
-## Add/Edit page
-
-The add and edit forms for machine types use a similar interface to the list view.
+![Add machine type](media/machine_types_add.png)
 
 # System page
 
-This page provides an overview of the host backend server, maintenance helpers, and lists the boards which have announced themselves on MQTT brocker.
+This page gives an overview of the host server, maintenance functions, and the list of the boards which announced themselves on the MQTT broker.
 
-![System information page](media/system_info.png)
+![System page](media/system_info.png)
 
-Database :
+Database info
 
--   This allows to download SQLite3 database for backups.
+-   **Download DB**: downloads the SQLite database, for backups.
+-   **Restore database**: uploads a database file which replaces the current one. The file must have the `.sqldb` extension. The previous database is kept beside it with the `.bak` extension.
 
 System info
 
--   Displays system nature (in this example, a Raspberry Pi Zero)
+-   **MQTT Status**: Connected or Disconnected
+-   **Machine info**, **Disk free**, **RAM free**: information about the host (in this example, a Raspberry Pi)
+-   **Download Logs**: downloads the application log file
+-   **Reboot system**: reboots the host, after a confirmation
 
 Application info
 
--   Checks the latest version on pypi repository (requires internet access)
+-   **Version installed** and **Version available**: the latest version is read from the PyPI repository. Without internet access it is shown as « unknown (offline) ».
+-   **Edit Configuration**: opens the [Configuration editor](#configuration-editor)
+-   **Update application (pip)**: runs `pip install --upgrade` and restarts the application, after a confirmation
+-   **Restart application**: restarts the `FabOMatic` systemd service, after a confirmation
 
--   Update application button runs pip --upgrade
+Boards list
 
--   Restart application runs systemctl restart
+-   **Serial number**: the serial number of the board
+-   **Machine**: the machine ID which the board announces
+-   **IP address**: the IP address of the board, useful for OTA firmware upgrades
+-   **FW Version**: the git version of the firmware announced by the board
+-   **Free heap**: the free memory announced by the board
+-   **Last seen**: when the board last announced itself. Announcements are independent of the other messages of the board.
 
-Board list :
+# Configuration editor
 
--   ID : unique ID set by the system, meaningless
+The configuration editor changes the settings of FabOMatic from the web interface, without SSH access or manual file editing. Open it with the « Edit Configuration » button of the System page.
 
--   Machine ID : the board announces the MachineID it wants to handle.
+![Configuration editor](media/settings.png)
 
--   IP Address : IP of the board connected to the machine. Useful for OTA upgrades
+## Configuration file locations
 
--   FW version : git version of the firmware announced by the board
+FabOMatic searches for the configuration file in this order:
 
--   Last seen : when did the board announced itself for the last time. Announcements are indipendent of other boards messages.
+1.  `~/.config/FabOMatic/settings.toml` (recommended: specific to the user, kept by pip upgrades)
+2.  `/etc/FabOMatic/settings.toml` (system-wide, requires root access)
+3.  `~/FabOMatic/settings.toml` (alternative user location)
+4.  The package directory (backward compatibility only)
 
-# Configuration Editor
+The path of the active file is displayed at the top of the editor. When no file exists, one is created from the example in `~/.config/FabOMatic/`.
 
-*New in version 0.7.3*
+## Settings
 
-The configuration editor allows administrators to modify FabOMatic's system settings directly through the web interface, eliminating the need for SSH access or manual file editing.
+Database Settings
 
-## Accessing the Configuration Editor
+-   **Database URL**: connection string of the database, for example `sqlite:///database.sqldb`
+-   **Database Name**: logical name of the database
 
-From the System page, click the **"Edit Configuration"** button in the Application info section.
+MQTT Settings
 
-## Configuration File Locations
+-   **MQTT Broker**: hostname or IP address of the MQTT broker (for example `localhost`)
+-   **MQTT Port**: port of the broker (default `1883`)
+-   **Client ID**: unique identifier of this backend on the broker
+-   **Machine Topic**: base topic of the machines (for example `machine`)
+-   **Reply Subtopic**: subtopic for the replies of the backend to the boards (for example `/reply`)
+-   **Stats Topic**: topic where the backend publishes its statistics (for example `stats`)
+-   **MQTT User**: username on the broker, empty if not used
 
-FabOMatic searches for configuration files in the following priority order:
+Web Application Settings
 
-1.  **~/.config/FabOMatic/settings.toml** (Recommended - user-specific, survives pip upgrades)
-2.  **/etc/FabOMatic/settings.toml** (System-wide, requires root access)
-3.  **~/FabOMatic/settings.toml** (Alternative user location)
-4.  **Package directory** (Backward compatibility only)
+-   **Secret Key**: key used by Flask to protect the sessions. **Change it to a random string.**
+-   **Default Admin Email**: email of the default administrator, used for the first login and when the database is created
+-   **Base URL**: external address of the application, used for the links in emails
 
-The active configuration file path is displayed at the top of the editor. When saving, settings are written to the first writable location (typically `~/.config/FabOMatic/settings.toml`).
+Email Settings
 
-## Configuration Sections
+-   **SMTP Server** and **SMTP Port** (typically `587` with TLS)
+-   **Use TLS**
+-   **Username** and **Password**: leave the password empty to keep the current one
+-   **Sender Email**: address used as sender of the emails
 
-### Database Settings
+Weekly Summary Settings
 
--   **Database URL**: Connection string for the SQLite database
-    -   Example: `sqlite:///database.sqldb`
-    -   Can be an absolute or relative path
--   **Database Name**: Logical name for the database
+-   **Enable weekly summary emails**
+-   **Email Language**: English or Italian
 
-### MQTT Settings
+## Saving changes
 
--   **MQTT Broker**: Hostname or IP address of the MQTT broker (e.g., `localhost`, `192.168.1.100`)
--   **MQTT Port**: Port number for MQTT connection (default: `1883`)
--   **Client ID**: Unique identifier for this FabOMatic backend instance
--   **Machine Topic**: Base topic for machine communications (e.g., `machine`)
--   **Reply Subtopic**: Subtopic for backend replies to boards (e.g., `reply`)
--   **Stats Topic**: Topic for publishing system statistics (e.g., `stats/`)
--   **MQTT User**: Username for MQTT authentication (optional, leave empty if not used)
+1.  Change the settings in the form.
+2.  Click « Save Configuration ». The settings are checked, the previous file is kept with the `.bak` extension, and the new file is written.
+3.  Click « Restart Application ». The changes take effect only after a restart.
 
-### Web Application Settings
+Notes:
 
--   **Secret Key**: Flask session encryption key
-    -   **Important**: Change this to a random string for production
-    -   Used for securing user sessions and cookies
--   **Default Admin Email**: Email address for the default admin account
-    -   Used for initial login and database seeding
+-   Invalid entries are rejected with an error message and nothing is saved.
+-   The email password is stored in plain text in the configuration file. Restrict the permissions of this file.
 
-### Email Settings
+# Weekly summary emails
 
--   **SMTP Server**: Mail server hostname (e.g., `smtp.gmail.com`)
--   **SMTP Port**: Mail server port (typically `587` for TLS or `465` for SSL)
--   **Use TLS**: Enable TLS encryption for email transmission (checkbox)
--   **Username**: SMTP authentication username
--   **Password**: SMTP authentication password
-    -   Leave empty to keep the current password unchanged
-    -   Passwords are stored in the configuration file
+FabOMatic can send a weekly activity summary by email. The email contains:
 
-## Saving Changes
+-   the time spent on each machine during the past week
+-   the machines with a maintenance due
+-   the RFID cards which were rejected because they are unknown
 
-1.  Modify the desired settings in the form
-2.  Click **"Save Configuration"** to write changes to disk
-3.  The system will:
-    -   Validate all required fields and data types
-    -   Create an automatic backup of the previous configuration (with `.bak` extension)
-    -   Save the new settings to the user-accessible location
-4.  **Restart the application** for changes to take effect using the "Restart Application" button
+To use this function:
 
-## Important Notes
-
--   **Validation**: All settings are validated before saving. Invalid entries will be rejected with an error message.
--   **Automatic Backups**: Each save creates a timestamped backup of the previous configuration.
--   **Upgrade Safety**: Configurations stored in `~/.config/FabOMatic/` persist through `pip install --upgrade` operations.
--   **Password Security**: Email passwords are stored in plain text in the configuration file. Ensure proper file permissions are set.
--   **Application Restart Required**: Changes only take effect after restarting the FabOMatic application.
+1.  Fill in the email settings and the Base URL in the [Configuration editor](#configuration-editor), and enable the weekly summary.
+2.  For each recipient, enter an email address and check « Receive weekly summary emails » on the user page.
+3.  Schedule the command `python -m FabOMatic --weekly-summary` once a week, for example with cron.
 
 # Excel export
 
-On most pages, an Excel export button is available, which exports the underlying SQLite tables.
+Most lists have an « Export to Excel » or « Export table » button below the table. It exports the underlying database tables as an Excel file.
 
-![Excel export button](media/users_list.png)
+# Use on phones
+
+The interface adapts to phones and tablets. The menu is folded into a button, the machine cards are stacked and wide tables scroll horizontally.
+
+![Machines status on a phone](media/dashboard_mobile.png)
+
+# Release notes
+
+## Next release (in development, after 1.0.7)
+
+-   **Python 3.12 or later is required.**
+-   The interface is usable on phones: new login page, responsive tables, folding menu.
+-   A confirmation is asked before reboot, update, restart, and remote start or stop of a machine.
+-   The Italian translation is complete.
+-   The public machines status page no longer shows user names and board IP addresses.
+-   Fixed: deleted or disabled users could still log in.
+-   Fixed: machine hours were counted twice when a board sent a use again.
+-   Fixed: a malformed MQTT message could stop the reception of all messages.
+-   Fixed: the database restore accepted files of any type.
+-   Fixed: several pages returned an error.
+-   Updated libraries: Bootstrap 5.3.9, paho-mqtt 2.2, SQLAlchemy 2.1.
+
+## 1.0.6 and 1.0.7 (September 2026)
+
+-   Security: every administration page now requires a role with the « Can admin backend » flag. Users with only « Authorize all » see the machines status page only.
+-   Security: debug mode disabled, a leaked credential removed from the repository.
+-   1.0.7 fixed an error on every administration page introduced by 1.0.6.
+
+## 1.0.1 (October 2025)
+
+-   Weekly summary emails.
+-   « Receive weekly summary emails » checkbox on the user page.
+-   Fixed: links in emails were displayed as text.
+
+## 1.0.0 (October 2025)
+
+-   New interface: new colors, icons, breadcrumbs, highlighted current page.
+-   Search and filters on the lists.
+-   Machines status page with counters per status and automatic refresh.
+-   Emails are sent in the background with a timeout, so a mail server problem no longer blocks the interface.
+-   Fixed: the counter of free machines could be negative.
+
+## 0.7.3 and 0.7.4 (2024)
+
+-   Configuration editor in the System page.
+-   Fixed: the application could hang while sending an email.
 
 # Technical details
 
 -   <https://github.com/fablab-bergamo/rfid-backend>
-
--   Flask python application + MQTT client
+-   Python 3.12 Flask application with an MQTT client and a SQLite database

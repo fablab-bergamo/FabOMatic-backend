@@ -48,10 +48,9 @@
 /* ============================================
    TYPOGRAPHY
    ============================================ */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
+/* System font stack: no external font request (the backend usually runs on an isolated LAN) */
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 15px;
     line-height: 1.6;
     color: var(--dark);
@@ -155,8 +154,40 @@ h6 { font-size: 1rem; }
     filter: grayscale(0%) brightness(1.2);
 }
 
+/* Desktop menu on medium screens: ten entries do not fit at full size below 1500px */
+.navbar-dark .nav-link {
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) and (max-width: 1499.98px) {
+    .navbar-brand {
+        font-size: 1.25rem;
+        margin-right: 0.5rem;
+    }
+
+    .navbar-dark .nav-link {
+        padding: 0.5rem 0.45rem !important;
+        font-size: 0.875rem;
+    }
+
+    .navbar-dark .nav-link i {
+        margin-right: 0.3rem;
+        font-size: 0.8rem;
+    }
+
+    .language-switcher a {
+        font-size: 1.25rem;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1249.98px) {
+    .navbar-dark .nav-link i {
+        display: none;
+    }
+}
+
 /* Mobile language switcher */
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
     .language-switcher {
         margin-left: auto;
     }
@@ -716,7 +747,7 @@ a:hover {
 /* ============================================
    MOBILE RESPONSIVENESS
    ============================================ */
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
     .navbar-nav .nav-link {
         padding: 0.75rem 1rem !important;
         font-size: 1.1rem;
@@ -760,6 +791,48 @@ a:hover {
         padding: 0.625rem 1.25rem;
         font-size: 0.95rem;
     }
+}
+
+/* ============================================
+   LOGIN / PASSWORD PAGES
+   ============================================ */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 26rem;
+}
+
+.auth-card:hover {
+    transform: none;
+}
+
+.auth-card .card-body {
+    padding: 2rem 1.5rem;
+}
+
+/* 16px inputs: smaller text makes iOS zoom the page when a field gets focus */
+@media (max-width: 768px) {
+    .form-control,
+    .form-select {
+        font-size: 1rem;
+    }
+}
+
+/* Row action buttons */
+.row-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    justify-content: flex-end;
+}
+
+.row-actions form {
+    display: inline;
 }
 
 /* ============================================

@@ -46,11 +46,11 @@ def add_maintenance():
         hours_between = request.form["hours_between"]
         try:
             if float(hours_between) <= 0:
-                flash(gettext("Hours between must be a positive number."))
+                flash(gettext("Hours between must be a positive number."), "error")
                 return redirect(url_for("add_maintenance"))
             hours_between = float(hours_between)
         except ValueError:
-            flash(gettext("Hours between must be a number."))
+            flash(gettext("Hours between must be a number."), "error")
             return redirect(url_for("add_maintenance"))
 
         description = request.form["description"]
@@ -87,11 +87,11 @@ def edit_maintenance(maintenance_id):
         maintenance.instructions_url = request.form["instructions_url"]
         try:
             if float(hours_between) <= 0:
-                flash(gettext("Hours between must be a positive number."))
+                flash(gettext("Hours between must be a positive number."), "error")
                 return redirect(url_for("edit_maintenance", maintenance_id=maintenance_id))
             hours_between = float(hours_between)
         except ValueError:
-            flash(gettext("Hours between must be a number."))
+            flash(gettext("Hours between must be a number."), "error")
             return redirect(url_for("edit_maintenance", maintenance_id=maintenance_id))
 
         maintenance.hours_between = hours_between
@@ -121,7 +121,7 @@ def delete_maintenance(maintenance_id):
     if request.method == "POST":
         session.delete(maintenance)
         session.commit()
-        flash(gettext("Maintenance deleted successfully."))
+        flash(gettext("Maintenance deleted successfully."), "success")
         return redirect(url_for("maintenances"))
 
     return render_template("delete_maintenance.html", maintenance=maintenance)

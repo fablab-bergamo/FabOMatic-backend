@@ -28,7 +28,7 @@
         <div class="mb-3 form-check">
             <input type="checkbox" id="authorize_all" name="authorize_all" {% if role.authorize_all %}checked{% endif %}
                 class="form-check-input" />
-            <label for="authorize_all" class="form-check-label">Super user</label>
+            <label for="authorize_all" class="form-check-label">{{ _("Authorize all") }}</label>
         </div>
         <input type="submit" value="{{ _("Update Role") }}" class="btn btn-primary" />
     </form>

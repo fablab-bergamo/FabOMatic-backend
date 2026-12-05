@@ -14,7 +14,7 @@
 
 * **User Manual**: [PDF version](doc/UI.pdf) | [Markdown version](doc/UI.md)
 
-* This Python 3.10 application runs a MQTT client and a Flask HTTPS application.
+* This Python 3.12 application runs a MQTT client and a Flask HTTPS application.
 
 * Articles describing the project are available on FabLab Bergamo website : <https://www.fablabbergamo.it/2024/07/14/fabomatic7/>
 
@@ -40,10 +40,10 @@
 
 ## Pre-requisites for Raspberry Pi Zero
 
-* Install prerequisites (python 3.10+, rustc for cryptography, mosquitto, pip). It takes 3-4 hours on Raspberry Pi Zero to complete installation.
+* Install prerequisites (python 3.12+, rustc for cryptography, mosquitto, pip). It takes 3-4 hours on Raspberry Pi Zero to complete installation.
 
 ```shell
-wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.10.9
+wget -qO - https://raw.githubusercontent.com/tvdsluijs/sh-python-installer/main/python.sh | sudo bash -s 3.12.10
 sudo apt remove python3-apt
 sudo apt install python3-apt
 sudo curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -150,7 +150,7 @@ language = "en"   # Language for emails: "en" or "it"
 
 * Developped with VSCode, extensions: Python, SQLTools, SQLTools SQLite, Black formatter
 
-* Create a python venv with Python >=3.10 and make sure your terminal has activated the venv
+* Create a python venv with Python >=3.12 and make sure your terminal has activated the venv
 
 * Test settings are into tests\test_settings.toml file, to run tests from root folder (or Terminal)
 
@@ -312,3 +312,4 @@ python -m FabOMatic --weekly-summary
 | 1.0.1 | October 2025 | Added weekly summary email feature with automated activity reports, pending maintenance alerts, and unrecognized cards tracking. Fixed HTML link rendering bug in emails. |
 | 1.0.6 | September 2026 | Security hardening: removed leaked credential, disabled debug mode in production, fixed broken access control by requiring backend_admin role on every admin route. |
 | 1.0.7 | September 2026 | Fixed DetachedInstanceError crashing every admin route, caused by the 1.0.6 access-control check reading a role on a detached user object. |
+| Unreleased | December 2026 | **Requires Python 3.12.** Usable on phones (viewport, new login page, responsive tables), confirmation before reboot / update / restart / remote start-stop, complete Italian translation, public dashboard no longer shows user names. Fixes: deleted or disabled users could still log in, machine hours counted twice on replayed messages, MQTT listener stopped by a malformed message, database restore accepted any file, several pages returning errors. Updated Bootstrap 5.3.9, paho-mqtt 2.2.0, SQLAlchemy 2.1.10, Alembic 1.20.1, pyOpenSSL 26.5.1; `toml` replaced by `tomllib` / `tomli-w`. |

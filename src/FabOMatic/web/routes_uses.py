@@ -50,7 +50,7 @@ def delete_use(use_id):
 
         session.delete(use)
         session.commit()
-        flash(gettext("Use deleted successfully."))
+        flash(gettext("Use deleted successfully."), "success")
     else:
         return "Use not found.", 404
     return redirect(url_for("view_uses"))
@@ -65,9 +65,14 @@ def view_uses():
     machine_id = request.args.get("machine_id")
     start_time = request.args.get("start_time")
 
-    # Convert start_time to a datetime object
+    # Timestamps are stored as UNIX time (float): convert the filter the same way
+    start_timestamp = None
     if start_time:
-        start_time = datetime.strptime(start_time, "%Y-%m-%dT%H:%M")
+        try:
+            start_timestamp = datetime.strptime(start_time, "%Y-%m-%dT%H:%M").timestamp()
+        except ValueError:
+            flash(gettext("Invalid start timestamp."), "error")
+            start_time = None
 
     # Query the database to get the data
     uses = session.query(Use)
@@ -80,8 +85,8 @@ def view_uses():
         machine_id = int(machine_id)
         uses = uses.filter(Use.machine_id == machine_id)
 
-    if start_time:
-        uses = uses.filter(Use.start_timestamp >= start_time)
+    if start_timestamp is not None:
+        uses = uses.filter(Use.start_timestamp >= start_timestamp)
 
     uses = uses.order_by(Use.start_timestamp.desc()).limit(500).all()
 
@@ -126,10 +131,10 @@ def add_use_post():
             return redirect(url_for("add_use"))
 
         try:
-            end_timestamp = datetime.strptime(use_data["end_timestamp"], "%Y-%m-%dT%H:%M")
+            end_timestamp = datetime.strptime(use_data.get("end_timestamp", ""), "%Y-%m-%dT%H:%M")
             end_timestamp = end_timestamp.timestamp()
         except ValueError:
-            end_timestamp = None
+            end_timestamp = None  # No end time: the use is registered as still in progress
 
         if end_timestamp and end_timestamp < start_timestamp:
             flash(gettext("End timestamp cannot be before start timestamp."), "error")
@@ -155,12 +160,13 @@ def add_use_post():
             end_timestamp=end_timestamp,
         )
 
-        # Update machine usage
-        machine.machine_hours += (end_timestamp - start_timestamp) / 3600.0
+        # Update machine usage (an open use is counted when it gets closed)
+        if end_timestamp is not None:
+            machine.machine_hours += (end_timestamp - start_timestamp) / 3600.0
 
         session.add(new_use)
         session.commit()
-        flash(gettext("Registration added successfully."))
+        flash(gettext("Registration added successfully."), "success")
         return redirect(url_for("view_uses"))
 
 

@@ -635,9 +635,9 @@ class TestDB(unittest.TestCase):
                 use_repo.endUse(machine_id=machine.machine_id, user=userID1, duration_s=1, is_replay=False)
 
             self.assertEqual(
-                199,
+                100,
                 len(session.query(Use).filter(Use.end_timestamp.is_not(None)).all()),
-                "Auto-closing orphan uses should have closed 99 uses",
+                "Only the first stopUse closes a use: identical repeated requests are duplicates",
             )
             self.assertEqual(
                 0, len(session.query(Use).filter(Use.end_timestamp.is_(None)).all()), "No open uses should exist"
@@ -685,9 +685,9 @@ class TestDB(unittest.TestCase):
                 use_repo.endUse(machine_id=machine.machine_id, user=userID1, duration_s=1, is_replay=False)
 
             self.assertEqual(
-                199,
+                100,
                 len(session.query(Use).filter(Use.end_timestamp.is_not(None)).all()),
-                "Auto-closing orphan uses should have closed 99 uses",
+                "Only the first stopUse closes a use: identical repeated requests are duplicates",
             )
             self.assertEqual(
                 0, len(session.query(Use).filter(Use.end_timestamp.is_(None)).all()), "No open uses should exist"

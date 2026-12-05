@@ -49,10 +49,10 @@ def create_machine():
     # Input validation
     try:
         if float(machine_data["machine_hours"]) < 0:
-            flash(gettext("Hours must be a positive number."))
+            flash(gettext("Hours must be a positive number."), "error")
             return redirect(url_for("add_machine"))
     except ValueError:
-        flash(gettext("Hours must be a number."))
+        flash(gettext("Hours must be a number."), "error")
         return redirect(url_for("add_machine"))
 
     new_machine = Machine(
@@ -79,7 +79,7 @@ def edit_machine(machine_id):
         return gettext("Machine not found"), 404
 
 
-@app.route("/machines/start/<int:machine_id>", methods=["GET"])
+@app.route("/machines/start/<int:machine_id>", methods=["POST"])
 @login_required
 @backend_admin_required
 def start_machine(machine_id):
@@ -87,28 +87,28 @@ def start_machine(machine_id):
     machine = session.query(Machine).filter_by(machine_id=machine_id).one()
     user: User = current_user
     if user.card_UUID is None:
-        flash(gettext("Your user needs a valid CARD ID to use this function"))
+        flash(gettext("Your user needs a valid CARD ID to use this function"), "error")
         return redirect(url_for("view_machines"))
 
     if machine:
         if not machine.isOnline():
-            flash(gettext("Machine is not online:") + machine.machine_name)
+            flash(gettext("Machine is not online:") + " " + machine.machine_name, "error")
             return redirect(url_for("view_machines"))
 
         backend: Backend = app.backend
         mapper = backend.getMapper()
 
         if mapper.remoteStart(machine.machine_id, user.card_UUID):
-            flash(gettext("Remote start success"))
+            flash(gettext("Remote start success"), "success")
         else:
-            flash(gettext("Remote start failure"))
+            flash(gettext("Remote start failure"), "error")
 
         return redirect(url_for("view_machines"))
 
     return gettext("Machine not found"), 404
 
 
-@app.route("/machines/stop/<int:machine_id>", methods=["GET"])
+@app.route("/machines/stop/<int:machine_id>", methods=["POST"])
 @login_required
 @backend_admin_required
 def stop_machine(machine_id):
@@ -116,21 +116,21 @@ def stop_machine(machine_id):
     machine = session.query(Machine).filter_by(machine_id=machine_id).one()
     user: User = current_user
     if user.card_UUID is None:
-        flash(gettext("Your user needs a valid CARD ID to use this function"))
+        flash(gettext("Your user needs a valid CARD ID to use this function"), "error")
         return redirect(url_for("view_machines"))
 
     if machine:
         if not machine.isOnline():
-            flash(gettext("Machine is not online:") + machine.machine_name)
+            flash(gettext("Machine is not online:") + " " + machine.machine_name, "error")
             return redirect(url_for("view_machines"))
 
         backend: Backend = app.backend
         mapper = backend.getMapper()
 
         if mapper.remoteStop(machine.machine_id, user.card_UUID):
-            flash(gettext("Remote stop success"))
+            flash(gettext("Remote stop success"), "success")
         else:
-            flash(gettext("Remote stop failure"))
+            flash(gettext("Remote stop failure"), "error")
 
         return redirect(url_for("view_machines"))
 
@@ -151,10 +151,10 @@ def update_machine():
         # Input validation
         try:
             if float(machine_data["machine_hours"]) < 0:
-                flash(gettext("Hours must be a positive number."))
+                flash(gettext("Hours must be a positive number."), "error")
                 return redirect(url_for("edit_machine", machine_id=machine.machine_id))
         except ValueError:
-            flash(gettext("Hours must be a number."))
+            flash(gettext("Hours must be a number."), "error")
             return redirect(url_for("edit_machine", machine_id=machine.machine_id))
 
         machine.machine_hours = float(machine_data["machine_hours"])

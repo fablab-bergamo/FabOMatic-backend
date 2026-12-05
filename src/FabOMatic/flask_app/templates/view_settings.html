@@ -193,9 +193,11 @@
                         <i class="fa fa-times"></i> {{ _("Cancel") }}
                     </a>
                     <div class="float-end">
-                        <a href="{{ url_for('restart_app') }}" class="btn btn-warning">
+                        <button type="submit" class="btn btn-warning" formaction="{{ url_for('restart_app') }}"
+                                formmethod="post" formnovalidate
+                                onclick="return confirm('{{ _("Restart the application now?")|e }}');">
                             <i class="fa fa-sync"></i> {{ _("Restart Application") }}
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
