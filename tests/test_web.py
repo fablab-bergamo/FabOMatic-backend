@@ -195,6 +195,18 @@ class TestWebAccess(WebTestCase):
         for url in ["/users/edit/999", "/machines/edit/999", "/interventions/edit/999", "/delete_use/999"]:
             self.assertEqual(client.get(url).status_code, 404, url)
 
+    def test_unknown_language_is_ignored(self):
+        client = self.client()
+        client.get("/language/it")
+        client.get("/language/xx")
+        page = client.get("/login")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'lang="it"', page.data, "The language chosen before must be kept")
+        # A session cookie written by an older version can still hold an unknown language
+        with client.session_transaction() as flask_session:
+            flask_session["language"] = "xx"
+        self.assertEqual(client.get("/login").status_code, 200)
+
     def test_database_restore_checks_extension(self):
         upload = {"db_file": (io.BytesIO(b"not a database"), "notes.txt")}
         self.client(ADMIN).post("/upload_db", data=upload, content_type="multipart/form-data")
@@ -314,6 +326,40 @@ class TestWebCrud(WebTestCase):
         with self.db.getSession() as session:
             self.assertEqual(session.get(Role, 9).role_name, "reserved")
 
+    def test_duplicate_role_name_is_refused(self):
+        client = self.client(ADMIN)
+        client.get("/language/en")
+        page = client.post("/roles/add", data={"role_name": "staff"})
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"already exists", page.data)
+        page = client.post("/roles/edit/3", data={"role_name": "staff"}, follow_redirects=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"already exists", page.data)
+        with self.db.getSession() as session:
+            self.assertEqual(session.query(Role).filter_by(role_name="staff").count(), 1)
+            self.assertEqual(session.get(Role, 3).role_name, "members")
+        # The session is usable again after the refused change
+        self.assertEqual(client.get("/roles").status_code, 200)
+
+    def test_role_in_use_cannot_be_deleted(self):
+        client = self.client(ADMIN)
+        client.get("/language/en")
+        page = client.post("/roles/delete/2", follow_redirects=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"still assigned to users", page.data)
+        with self.db.getSession() as session:
+            self.assertIsNotNone(session.get(Role, 2))
+            self.assertEqual(session.get(User, 2).role_id, 2)
+
+    def test_unused_role_can_be_deleted(self):
+        client = self.client(ADMIN)
+        client.post("/roles/add", data={"role_name": "temporary"})
+        with self.db.getSession() as session:
+            role_id = session.query(Role).filter_by(role_name="temporary").one().role_id
+        client.post(f"/roles/delete/{role_id}")
+        with self.db.getSession() as session:
+            self.assertIsNone(session.get(Role, role_id))
+
     def test_maintenance_validation(self):
         client = self.client(ADMIN)
         form = {"description": "oil", "machine_id": "1", "lcd_message": "OIL", "instructions_url": ""}
@@ -326,18 +372,6 @@ class TestWebCrud(WebTestCase):
 
 class TestKnownBugs(WebTestCase):
     """Defects found in the December 2026 review. Remove the decorator when fixing one."""
-
-    @unittest.expectedFailure
-    def test_unknown_language_is_ignored(self):
-        client = self.client()
-        client.get("/language/xx")
-        self.assertEqual(client.get("/login").status_code, 200)
-
-    @unittest.expectedFailure
-    def test_duplicate_or_in_use_names_do_not_crash(self):
-        client = self.client(ADMIN)
-        self.assertLess(client.post("/roles/add", data={"role_name": "staff"}).status_code, 500)
-        self.assertLess(client.post("/roles/delete/2").status_code, 500)
 
     @unittest.expectedFailure
     def test_remote_start_with_unknown_card_fails(self):

@@ -1512,6 +1512,14 @@ msgstr "Impossibile modificare ruolo riservato."
 msgid "Role deleted successfully."
 msgstr "Ruolo cancellato con successo."
 
+#: web/routes_roles.py
+msgid "A role with this name already exists."
+msgstr "Esiste già un ruolo con questo nome."
+
+#: web/routes_roles.py
+msgid "Cannot delete a role that is still assigned to users."
+msgstr "Impossibile cancellare un ruolo ancora assegnato a degli utenti."
+
 #: web/routes_system.py:92
 msgid "File must have sqldb extension"
 msgstr "Il file deve avere estensione sqldb"

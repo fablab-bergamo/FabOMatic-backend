@@ -37,17 +37,20 @@ DBSession = sessionmaker(bind=engine)
 excel.init_excel(app)
 
 
+def supported_languages() -> list[str]:
+    """Languages for which a translation catalog is installed."""
+    return [str(translation) for translation in babel.list_translations()]
+
+
 def get_locale():
     # if the user has set up the language manually it will be stored in the session,
     # so we use the locale from the user settings
-    try:
-        language = session["language"]
-    except KeyError:
-        language = None
-    if language is not None:
+    translations = supported_languages()
+    # A session can hold a language that is not (or no longer) available: fall back to the browser's
+    language = session.get("language")
+    if language in translations:
         return language
 
-    translations = [str(translation) for translation in babel.list_translations()]
     return request.accept_languages.best_match(translations)
 
 

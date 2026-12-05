@@ -1519,6 +1519,14 @@ msgstr ""
 msgid "Role deleted successfully."
 msgstr ""
 
+#: web/routes_roles.py
+msgid "A role with this name already exists."
+msgstr ""
+
+#: web/routes_roles.py
+msgid "Cannot delete a role that is still assigned to users."
+msgstr ""
+
 #: web/routes_system.py:92
 msgid "File must have sqldb extension"
 msgstr ""
