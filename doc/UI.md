@@ -303,6 +303,8 @@ This list appears above the boards list only when a board needs attention:
 
 To give a machine to a board, find its serial number in the list, choose the machine in **Assign to machine** and press « Assign ». The board saves the machine in its own memory and restarts: within a minute it leaves this list and appears in the boards list under its machine. The board must be switched on and online at that moment. A machine which already has a board online cannot be given to another board: switch the other board off, or give it another machine first.
 
+A board which already has a machine can be moved to another one in the same way, from the **Assign to machine** column of the boards list. The column shows « Offline » for a board which has not announced itself in the last minutes: a board announces itself every two minutes, so a board which has just been switched on can take that long to be offered.
+
 The machine is saved in the board, not in the firmware image: it is kept across firmware updates, and the board keeps working with it when the backend is offline. The machine can also be entered in the **Machine ID** field of the WiFi configuration portal of the board.
 
 # Firmware update of the boards

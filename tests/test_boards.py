@@ -255,6 +255,25 @@ class TestBoardsWeb(WebTestCase):
         for text in ["PRINTER 1", "222222222222", "aabbccddeeff"]:
             self.assertIn(text, section)
 
+    def test_system_page_offers_another_machine_to_online_boards(self):
+        """A board which already has a machine can be given another one from the boards list."""
+        page = self.client(ADMIN).get("/system").data.decode()
+        boards_list = page[page.index("Boards List Section"):]
+        self.assertNotIn('name="serial"', boards_list)
+
+        self.registry.seen(2, "222222222222", "10.0.0.2", "1.1")
+        page = self.client(ADMIN).get("/system").data.decode()
+        self.assertNotIn("boards-to-configure", page)
+        boards_list = page[page.index("Boards List Section"):]
+        self.assertIn('name="serial" value="222222222222"', boards_list)
+        self.assertIn("DRILL 1 (#3)", boards_list)
+
+        response, _page = self.assign("222222222222", 3)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            self.mqtt.requests, [(2, {"request_type": "assign", "serial": "222222222222", "machine_id": 3})]
+        )
+
     def test_assign(self):
         self.registry.seen(0, "aabbccddeeff", "10.0.0.9", "1.1", known_machine=False)
         response, page = self.assign("aabbccddeeff", 3)

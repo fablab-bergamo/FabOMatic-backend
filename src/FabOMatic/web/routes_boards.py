@@ -70,6 +70,11 @@ def boards_to_configure(session) -> dict:
     return {"unassigned": board_registry.unassigned(), "duplicates": duplicates}
 
 
+def online_serials() -> set[str]:
+    """Serial numbers of the boards which can receive a machine now: boards_assign refuses the others."""
+    return {board.serial for board in board_registry.online()}
+
+
 @app.route("/boards/assign", methods=["POST"])
 @login_required
 @backend_admin_required

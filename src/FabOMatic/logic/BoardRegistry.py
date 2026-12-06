@@ -8,8 +8,8 @@ module remembers what every board last announced (alive message), so that the ba
 - tell when two boards claim the same machine;
 - check that a board comes back as the same machine after a firmware update.
 
-The registry is kept in memory: boards announce themselves every few seconds, so it is complete again
-shortly after a restart of the backend.
+The registry is kept in memory: boards announce themselves every two minutes, so it is complete again
+a few minutes after a restart of the backend.
 """
 
 import threading
@@ -19,8 +19,11 @@ from time import time
 # Machine ID announced by a board which has not been given a machine (firmware default)
 UNASSIGNED_MACHINE_ID = 0
 
-# A board is online if it announced itself within this delay (same as Machine.isOnline)
-ONLINE_S = 90
+# A board is online if it announced itself within this delay. It must be longer than the period of the
+# alive message (MQTT_ALIVE_PERIOD, 2 minutes in the firmware): this is the only message which feeds the
+# registry, and the only one sent by a board without machine. With a shorter delay a board which works
+# is offline part of the time, and cannot be given a machine then.
+ONLINE_S = 150
 # Boards not seen for this long are forgotten
 FORGET_S = 24 * 3600
 

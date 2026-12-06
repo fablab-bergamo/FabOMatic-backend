@@ -6,6 +6,22 @@
 {% endblock %}
 
 {% block content %}
+{# Form which gives a machine to a board. The board must be online: see boards_assign #}
+{% macro assign_form(serial) %}
+<form action="{{ url_for('boards_assign') }}" method="post" class="d-flex gap-2"
+      onsubmit="return confirm('{{ _("Give this machine to the board? The board restarts.")|e }}');">
+    <input type="hidden" name="serial" value="{{ serial }}">
+    <select name="machine_id" class="form-select form-select-sm" required aria-label="{{ _("Machine") }}">
+        <option value="" selected disabled>{{ _("Machine") }}…</option>
+        {% for machine in machines %}
+        <option value="{{ machine.machine_id }}">{{ machine.machine_name }} (#{{ machine.machine_id }})</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm text-nowrap">
+        <i class="fas fa-link me-1"></i>{{ _("Assign") }}
+    </button>
+</form>
+{% endmacro %}
 <div class="container-fluid">
     <div class="mb-4">
         <h1><i class="fas fa-server me-2"></i>{{ _("System status") }}</h1>
@@ -192,20 +208,7 @@
                             <td>{{ board.ip_address }}</td>
                             <td><span class="badge bg-info">v{{ board.fw_version }}</span></td>
                             <td>
-                                <form action="{{ url_for('boards_assign') }}" method="post" class="d-flex gap-2"
-                                      onsubmit="return confirm('{{ _("Give this machine to the board? The board restarts.")|e }}');">
-                                    <input type="hidden" name="serial" value="{{ board.serial }}">
-                                    <select name="machine_id" class="form-select form-select-sm" required
-                                            aria-label="{{ _("Machine") }}">
-                                        <option value="" selected disabled>{{ _("Machine") }}…</option>
-                                        {% for machine in machines %}
-                                        <option value="{{ machine.machine_id }}">{{ machine.machine_name }} (#{{ machine.machine_id }})</option>
-                                        {% endfor %}
-                                    </select>
-                                    <button type="submit" class="btn btn-primary btn-sm text-nowrap">
-                                        <i class="fas fa-link me-1"></i>{{ _("Assign") }}
-                                    </button>
-                                </form>
+                                {{ assign_form(board.serial) }}
                             </td>
                         </tr>
                         {% endfor %}
@@ -221,20 +224,7 @@
                             <td>{{ board.ip_address }}</td>
                             <td><span class="badge bg-info">v{{ board.fw_version }}</span></td>
                             <td>
-                                <form action="{{ url_for('boards_assign') }}" method="post" class="d-flex gap-2"
-                                      onsubmit="return confirm('{{ _("Give this machine to the board? The board restarts.")|e }}');">
-                                    <input type="hidden" name="serial" value="{{ board.serial }}">
-                                    <select name="machine_id" class="form-select form-select-sm" required
-                                            aria-label="{{ _("Machine") }}">
-                                        <option value="" selected disabled>{{ _("Machine") }}…</option>
-                                        {% for machine in machines %}
-                                        <option value="{{ machine.machine_id }}">{{ machine.machine_name }} (#{{ machine.machine_id }})</option>
-                                        {% endfor %}
-                                    </select>
-                                    <button type="submit" class="btn btn-primary btn-sm text-nowrap">
-                                        <i class="fas fa-link me-1"></i>{{ _("Assign") }}
-                                    </button>
-                                </form>
+                                {{ assign_form(board.serial) }}
                             </td>
                         </tr>
                         {% endfor %}
@@ -268,6 +258,7 @@
                             <th scope="col">{{ _("FW Version") }}</th>
                             <th scope="col">{{ _("Free heap") }}</th>
                             <th scope="col">{{ _("Last seen") }}</th>
+                            <th scope="col">{{ _("Assign to machine") }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -295,6 +286,13 @@
                             <td>
                                 <i class="fas fa-clock me-2 text-muted"></i>
                                 {{ board.last_seen | time_since }}
+                            </td>
+                            <td>
+                                {% if board.serial in online_serials %}
+                                {{ assign_form(board.serial) }}
+                                {% else %}
+                                <span class="badge bg-secondary">{{ _("Offline") }}</span>
+                                {% endif %}
                             </td>
                         </tr>
                         {% endfor %}
