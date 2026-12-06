@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 10:38+0100\n"
+"POT-Creation-Date: 2026-12-06 12:42+0100\n"
 "PO-Revision-Date: 2024-02-24 11:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -91,7 +91,11 @@ msgstr "Utente"
 #: flask_app/templates/view_boards_ota.html:55
 #: flask_app/templates/view_interventions.html:47
 #: flask_app/templates/view_maintenances.html:44
-#: flask_app/templates/view_system.html:174
+#: flask_app/templates/view_system.html:199
+#: flask_app/templates/view_system.html:200
+#: flask_app/templates/view_system.html:228
+#: flask_app/templates/view_system.html:229
+#: flask_app/templates/view_system.html:266
 #: flask_app/templates/view_users.html:183
 #: flask_app/templates/view_uses.html:35 flask_app/templates/view_uses.html:60
 #: flask_app/templates/weekly_summary_email.html:135
@@ -747,7 +751,7 @@ msgstr "Esporta tabella"
 #: flask_app/templates/view_boards_ota.html:6
 #: flask_app/templates/view_boards_ota.html:12
 #: flask_app/templates/view_boards_ota.html:59
-#: flask_app/templates/view_system.html:219
+#: flask_app/templates/view_system.html:311
 msgid "Firmware update"
 msgstr "Aggiornamento firmware"
 
@@ -782,17 +786,19 @@ msgstr ""
 "salvata nella configurazione."
 
 #: flask_app/templates/view_boards_ota.html:47
-#: flask_app/templates/view_system.html:165
+#: flask_app/templates/view_system.html:257
 msgid "Boards list"
 msgstr "Elenco boards"
 
 #: flask_app/templates/view_boards_ota.html:56
-#: flask_app/templates/view_system.html:175
+#: flask_app/templates/view_system.html:176
+#: flask_app/templates/view_system.html:267
 msgid "IP address"
 msgstr "Indirizzo IP"
 
 #: flask_app/templates/view_boards_ota.html:57
-#: flask_app/templates/view_system.html:176
+#: flask_app/templates/view_system.html:177
+#: flask_app/templates/view_system.html:268
 msgid "FW Version"
 msgstr "Versione firmware"
 
@@ -823,12 +829,14 @@ msgid ""
 "Only boards which are online, with an idle machine, can be updated. "
 "Boards are updated one after the other; each upload takes one to two "
 "minutes. After the upload the board restarts by itself and announces its "
-"new version here."
+"new version here. A firmware update does not change the machine of a "
+"board."
 msgstr ""
 "Si possono aggiornare solo le schede in linea, con la macchina non in "
 "uso. Le schede vengono aggiornate una dopo l'altra; ogni caricamento "
 "richiede da uno a due minuti. Dopo il caricamento la scheda si riavvia da"
-" sola e annuncia qui la nuova versione."
+" sola e annuncia qui la nuova versione. Un aggiornamento del firmware non"
+" cambia la macchina di una scheda."
 
 #: flask_app/templates/view_boards_ota.html:113
 msgid "Online"
@@ -855,10 +863,30 @@ msgid "Loaded, the board restarts"
 msgstr "Caricato, la scheda si riavvia"
 
 #: flask_app/templates/view_boards_ota.html:119
+msgid "Loaded, waiting for the board to restart"
+msgstr "Caricato, in attesa del riavvio della scheda"
+
+#: flask_app/templates/view_boards_ota.html:120
+msgid "Updated, the board is back online"
+msgstr "Aggiornata, la scheda è di nuovo online"
+
+#: flask_app/templates/view_boards_ota.html:121
+msgid "The board came back as another machine:"
+msgstr "La scheda è tornata come un'altra macchina:"
+
+#: flask_app/templates/view_boards_ota.html:122
+msgid "The board came back without machine: assign it from the System page"
+msgstr "La scheda è tornata senza macchina: assegnarla dalla pagina Sistema"
+
+#: flask_app/templates/view_boards_ota.html:123
+msgid "The board did not come back online after the update"
+msgstr "La scheda non è tornata online dopo l'aggiornamento"
+
+#: flask_app/templates/view_boards_ota.html:124
 msgid "Failed"
 msgstr "Fallito"
 
-#: flask_app/templates/view_boards_ota.html:120
+#: flask_app/templates/view_boards_ota.html:125
 msgid "Update of the boards in progress with"
 msgstr "Aggiornamento delle schede in corso con"
 
@@ -979,7 +1007,7 @@ msgid "Usage"
 msgstr "Utilizzo"
 
 #: flask_app/templates/view_machines.html:62
-#: flask_app/templates/view_system.html:178
+#: flask_app/templates/view_system.html:270
 msgid "Last seen"
 msgstr "Ultimo contatto"
 
@@ -1368,15 +1396,61 @@ msgstr "Aggiorna applicativo (pip)"
 msgid "Restart application"
 msgstr "Riavvio applicativo"
 
-#: flask_app/templates/view_system.html:173
+#: flask_app/templates/view_system.html:166
+msgid "Boards to configure"
+msgstr "Schede da configurare"
+
+#: flask_app/templates/view_system.html:174
+#: flask_app/templates/view_system.html:265
 msgid "Serial number"
 msgstr "Serial number"
 
-#: flask_app/templates/view_system.html:177
+#: flask_app/templates/view_system.html:175
+msgid "Announced as"
+msgstr "Annunciata come"
+
+#: flask_app/templates/view_system.html:178
+msgid "Assign to machine"
+msgstr "Assegna alla macchina"
+
+#: flask_app/templates/view_system.html:187
+msgid "No machine"
+msgstr "Nessuna macchina"
+
+#: flask_app/templates/view_system.html:189
+msgid "Unknown machine"
+msgstr "Macchina sconosciuta"
+
+#: flask_app/templates/view_system.html:196
+#: flask_app/templates/view_system.html:225
+msgid "Give this machine to the board? The board restarts."
+msgstr "Assegnare questa macchina alla scheda? La scheda si riavvia."
+
+#: flask_app/templates/view_system.html:206
+#: flask_app/templates/view_system.html:235
+msgid "Assign"
+msgstr "Assegna"
+
+#: flask_app/templates/view_system.html:219
+msgid "Claimed by several boards"
+msgstr "Dichiarata da più schede"
+
+#: flask_app/templates/view_system.html:248
+msgid ""
+"A board without machine keeps its machine locked and shows its serial "
+"number on its display. The machine is saved in the board: it is kept "
+"across firmware updates and when the backend is offline."
+msgstr ""
+"Una scheda senza macchina tiene bloccata la sua macchina e mostra il "
+"proprio numero di serie sul display. La macchina è salvata nella scheda: "
+"viene mantenuta dopo gli aggiornamenti del firmware e quando il backend è"
+" offline."
+
+#: flask_app/templates/view_system.html:269
 msgid "Free heap"
 msgstr "Heap libero"
 
-#: flask_app/templates/view_system.html:216
+#: flask_app/templates/view_system.html:308
 msgid "boards connected"
 msgstr "schede collegate"
 
@@ -1564,39 +1638,73 @@ msgstr "Abilitazione non trovata"
 msgid "Authorizations added successfully"
 msgstr "Abilitazioni aggiunte con successo."
 
-#: web/routes_boards.py:76
+#: web/routes_boards.py:84
+msgid "This board is not online: it must be switched on to receive its machine"
+msgstr ""
+"Questa scheda non è online: deve essere accesa per ricevere la sua "
+"macchina"
+
+#: web/routes_boards.py:90
+msgid "Select the machine driven by this board"
+msgstr "Selezionare la macchina comandata da questa scheda"
+
+#: web/routes_boards.py:94
+msgid "This board is driving a machine in use: wait for the end of the use"
+msgstr "Questa scheda comanda una macchina in uso: attendere la fine dell'utilizzo"
+
+#: web/routes_boards.py:100
+msgid "This machine already has a board online: "
+msgstr "Questa macchina ha già una scheda online: "
+
+#: web/routes_boards.py:101
+msgid "Switch it off or give it another machine first."
+msgstr "Spegnerla o assegnarle prima un'altra macchina."
+
+#: web/routes_boards.py:108
+msgid ""
+"Machine sent to the board, which restarts: it appears in the boards list "
+"within a minute."
+msgstr ""
+"Macchina inviata alla scheda, che si riavvia: compare nell'elenco delle "
+"schede entro un minuto."
+
+#: web/routes_boards.py:113
+msgid "The request could not be sent to the board (MQTT broker)"
+msgstr "Impossibile inviare la richiesta alla scheda (broker MQTT)"
+
+#: web/routes_boards.py:154
 msgid "Select a firmware image"
 msgstr "Selezionare un'immagine firmware"
 
-#: web/routes_boards.py:81
+#: web/routes_boards.py:159
 msgid "This file is not an ESP32 firmware image"
 msgstr "Questo file non è un'immagine firmware ESP32"
 
-#: web/routes_boards.py:86
+#: web/routes_boards.py:164
 msgid "Select at least one board"
 msgstr "Selezionare almeno una scheda"
 
-#: web/routes_boards.py:93
+#: web/routes_boards.py:171
 msgid "Unknown board"
 msgstr "Scheda sconosciuta"
 
-#: web/routes_boards.py:99
+#: web/routes_boards.py:177
 msgid "Boards offline or with a machine in use: "
 msgstr "Schede fuori linea o con la macchina in uso: "
 
-#: web/routes_boards.py:108
+#: web/routes_boards.py:186
 msgid "The image is not the same firmware build as the one running on: "
 msgstr "L'immagine non è la stessa build del firmware in esecuzione su: "
 
-#: web/routes_boards.py:111
+#: web/routes_boards.py:189
 msgid "Confirm the load of a different build to proceed."
 msgstr "Confermare il caricamento di una build diversa per procedere."
 
-#: web/routes_boards.py:124
+#: web/routes_boards.py:205
 msgid "A firmware update is already running"
 msgstr "Un aggiornamento firmware è già in corso"
 
-#: web/routes_boards.py:127
+#: web/routes_boards.py:208
 msgid "Firmware update started"
 msgstr "Aggiornamento firmware avviato"
 
@@ -1700,25 +1808,25 @@ msgstr "Impossibile cancellare un ruolo ancora assegnato a degli utenti."
 msgid "Role deleted successfully."
 msgstr "Ruolo cancellato con successo."
 
-#: web/routes_system.py:92
+#: web/routes_system.py:95
 msgid "File must have sqldb extension"
 msgstr "Il file deve avere estensione sqldb"
 
-#: web/routes_system.py:103
+#: web/routes_system.py:106
 msgid "Database was replaced. Previous copy can be found at "
 msgstr "Database sostituito. La copia precendete è disponibile in "
 
-#: web/routes_system.py:231
+#: web/routes_system.py:234
 msgid ""
 "Settings saved successfully. Please restart the application for changes "
 "to take effect."
 msgstr "Impostazioni salvate. Riavviare l'applicativo per applicare le modifiche."
 
-#: web/routes_system.py:233
+#: web/routes_system.py:236
 msgid "Failed to save settings: "
 msgstr "Salvataggio delle impostazioni non riuscito: "
 
-#: web/routes_system.py:236
+#: web/routes_system.py:239
 msgid "Error saving settings: "
 msgstr "Errore nel salvataggio delle impostazioni: "
 

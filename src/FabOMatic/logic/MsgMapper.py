@@ -11,6 +11,7 @@ from FabOMatic.mqtt.mqtt_types import (
     EndUseQuery,
     RegisterMaintenanceQuery,
     AliveQuery,
+    AssignRequest,
     MachineQuery,
     BaseJson,
     SimpleResponse,
@@ -18,6 +19,7 @@ from FabOMatic.mqtt.mqtt_types import (
     SyncCacheResponse,
 )
 
+from .BoardRegistry import UNASSIGNED_MACHINE_ID, board_registry
 from .MachineLogic import MachineLogic
 
 
@@ -171,7 +173,22 @@ class MsgMapper:
             logging.warning(f"No handler for query {query} on machine {machine}")
             return False
 
-        machine_logic = self.getMachineLogic(machine)
+        # A board which has not been given a machine announces itself as machine 0
+        machine_logic = None if machine == UNASSIGNED_MACHINE_ID else self.getMachineLogic(machine)
+
+        if isinstance(query, AliveQuery):
+            board_registry.seen(
+                machine, query.serial, query.ip, query.version, query.heap, known_machine=machine_logic is not None
+            )
+
+        if machine == UNASSIGNED_MACHINE_ID:
+            # Nothing to answer: the board waits for its machine (see assignBoard)
+            if isinstance(query, AliveQuery):
+                logging.info("Board %s (%s) is waiting for a machine", query.serial, query.ip)
+                return True
+            logging.debug("Ignoring query %s from a board without machine", query.toJSON())
+            return False
+
         if machine_logic is None:
             logging.error(f"Failed to create MachineLogic instance for machine {machine}")
             response = SimpleResponse(False, "Invalid machine ID").serialize()
@@ -223,6 +240,27 @@ class MsgMapper:
             return False
 
         return machine_logic.remoteStop(card_uuid, self._mqtt)
+
+    def assignBoard(self, serial: str, machine_id: int) -> bool:
+        """Give a machine to a board (first configuration, or correction of a wrong machine ID).
+
+        The request is published on the topic the board listens to, which is the topic of the machine it
+        last announced (machine 0 for a board without machine). The board saves the ID in its flash and
+        restarts: it then announces itself under its new machine.
+
+        Args:
+            serial (str): serial number of the board, as announced in its alive messages
+            machine_id (int): the machine the board drives
+
+        Returns:
+            bool: True if the request was published. The board does not acknowledge it.
+        """
+        board = board_registry.get(serial)
+        if board is None:
+            logging.error("Cannot assign machine %d to unknown board %s", machine_id, serial)
+            return False
+        logging.info("Assigning board %s (announced as machine %d) to machine %d", serial, board.machine_id, machine_id)
+        return self._mqtt.publishRequest(board.machine_id, AssignRequest(serial, machine_id).serialize())
 
     def _getAuthorizedCardsForMachine(self, machine_id: int) -> list:
         """

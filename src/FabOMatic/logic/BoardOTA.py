@@ -13,7 +13,8 @@ Protocol, as implemented by ArduinoOTA.cpp:
 3. The board connects back to the TCP port of the host. The host sends the image in chunks, the board
    acknowledges each write with the number of bytes written and ends with "OK".
 
-The firmware reboots on the new image by itself, when the machine is idle.
+The firmware reboots on the new image by itself, when the machine is idle. The upload only tells that
+the board accepted the image: BoardRegistry.update_outcome tells if the board came back afterwards.
 """
 
 import hashlib
@@ -248,6 +249,7 @@ class OTATarget:
     machine_id: int
     machine_name: str
     ip_address: str
+    serial: str = ""
 
 
 class OTAJob:
@@ -271,6 +273,7 @@ class OTAJob:
             "machine_id": self.target.machine_id,
             "machine_name": self.target.machine_name,
             "ip_address": self.target.ip_address,
+            "serial": self.target.serial,
             "state": self.state,
             "progress": self.progress,
             "message": self.message,

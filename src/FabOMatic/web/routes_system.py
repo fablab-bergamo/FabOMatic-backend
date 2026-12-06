@@ -9,7 +9,8 @@ from importlib.metadata import version
 
 from FabOMatic.conf import FabConfig
 from .authentication import backend_admin_required
-from FabOMatic.database.repositories import BoardsRepository
+from FabOMatic.database.repositories import BoardsRepository, MachineRepository
+from .routes_boards import boards_to_configure
 from .webapplication import DBSession, app
 import logging
 import os
@@ -59,6 +60,8 @@ def system():
         latest_version=latest_version,
         db_file=db_file,
         boards=boards,
+        to_configure=boards_to_configure(session),
+        machines=MachineRepository(session).get_all(),
     )
 
 

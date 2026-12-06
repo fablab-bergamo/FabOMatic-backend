@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 10:38+0100\n"
+"POT-Creation-Date: 2026-12-06 12:42+0100\n"
 "PO-Revision-Date: 2024-02-24 11:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -91,7 +91,11 @@ msgstr ""
 #: flask_app/templates/view_boards_ota.html:55
 #: flask_app/templates/view_interventions.html:47
 #: flask_app/templates/view_maintenances.html:44
-#: flask_app/templates/view_system.html:174
+#: flask_app/templates/view_system.html:199
+#: flask_app/templates/view_system.html:200
+#: flask_app/templates/view_system.html:228
+#: flask_app/templates/view_system.html:229
+#: flask_app/templates/view_system.html:266
 #: flask_app/templates/view_users.html:183
 #: flask_app/templates/view_uses.html:35 flask_app/templates/view_uses.html:60
 #: flask_app/templates/weekly_summary_email.html:135
@@ -746,7 +750,7 @@ msgstr ""
 #: flask_app/templates/view_boards_ota.html:6
 #: flask_app/templates/view_boards_ota.html:12
 #: flask_app/templates/view_boards_ota.html:59
-#: flask_app/templates/view_system.html:219
+#: flask_app/templates/view_system.html:311
 msgid "Firmware update"
 msgstr ""
 
@@ -779,17 +783,19 @@ msgid ""
 msgstr ""
 
 #: flask_app/templates/view_boards_ota.html:47
-#: flask_app/templates/view_system.html:165
+#: flask_app/templates/view_system.html:257
 msgid "Boards list"
 msgstr "Boards list"
 
 #: flask_app/templates/view_boards_ota.html:56
-#: flask_app/templates/view_system.html:175
+#: flask_app/templates/view_system.html:176
+#: flask_app/templates/view_system.html:267
 msgid "IP address"
 msgstr ""
 
 #: flask_app/templates/view_boards_ota.html:57
-#: flask_app/templates/view_system.html:176
+#: flask_app/templates/view_system.html:177
+#: flask_app/templates/view_system.html:268
 msgid "FW Version"
 msgstr ""
 
@@ -819,7 +825,8 @@ msgid ""
 "Only boards which are online, with an idle machine, can be updated. "
 "Boards are updated one after the other; each upload takes one to two "
 "minutes. After the upload the board restarts by itself and announces its "
-"new version here."
+"new version here. A firmware update does not change the machine of a "
+"board."
 msgstr ""
 
 #: flask_app/templates/view_boards_ota.html:113
@@ -847,10 +854,30 @@ msgid "Loaded, the board restarts"
 msgstr ""
 
 #: flask_app/templates/view_boards_ota.html:119
-msgid "Failed"
+msgid "Loaded, waiting for the board to restart"
 msgstr ""
 
 #: flask_app/templates/view_boards_ota.html:120
+msgid "Updated, the board is back online"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:121
+msgid "The board came back as another machine:"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:122
+msgid "The board came back without machine: assign it from the System page"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:123
+msgid "The board did not come back online after the update"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:124
+msgid "Failed"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:125
 msgid "Update of the boards in progress with"
 msgstr ""
 
@@ -970,7 +997,7 @@ msgid "Usage"
 msgstr ""
 
 #: flask_app/templates/view_machines.html:62
-#: flask_app/templates/view_system.html:178
+#: flask_app/templates/view_system.html:270
 msgid "Last seen"
 msgstr ""
 
@@ -1373,15 +1400,57 @@ msgstr "Application info"
 msgid "Restart application"
 msgstr "Application info"
 
-#: flask_app/templates/view_system.html:173
+#: flask_app/templates/view_system.html:166
+msgid "Boards to configure"
+msgstr ""
+
+#: flask_app/templates/view_system.html:174
+#: flask_app/templates/view_system.html:265
 msgid "Serial number"
 msgstr ""
 
-#: flask_app/templates/view_system.html:177
+#: flask_app/templates/view_system.html:175
+msgid "Announced as"
+msgstr ""
+
+#: flask_app/templates/view_system.html:178
+msgid "Assign to machine"
+msgstr ""
+
+#: flask_app/templates/view_system.html:187
+msgid "No machine"
+msgstr ""
+
+#: flask_app/templates/view_system.html:189
+msgid "Unknown machine"
+msgstr ""
+
+#: flask_app/templates/view_system.html:196
+#: flask_app/templates/view_system.html:225
+msgid "Give this machine to the board? The board restarts."
+msgstr ""
+
+#: flask_app/templates/view_system.html:206
+#: flask_app/templates/view_system.html:235
+msgid "Assign"
+msgstr ""
+
+#: flask_app/templates/view_system.html:219
+msgid "Claimed by several boards"
+msgstr ""
+
+#: flask_app/templates/view_system.html:248
+msgid ""
+"A board without machine keeps its machine locked and shows its serial "
+"number on its display. The machine is saved in the board: it is kept "
+"across firmware updates and when the backend is offline."
+msgstr ""
+
+#: flask_app/templates/view_system.html:269
 msgid "Free heap"
 msgstr ""
 
-#: flask_app/templates/view_system.html:216
+#: flask_app/templates/view_system.html:308
 msgid "boards connected"
 msgstr ""
 
@@ -1567,40 +1636,70 @@ msgstr ""
 msgid "Authorizations added successfully"
 msgstr ""
 
-#: web/routes_boards.py:76
+#: web/routes_boards.py:84
+msgid "This board is not online: it must be switched on to receive its machine"
+msgstr ""
+
+#: web/routes_boards.py:90
+msgid "Select the machine driven by this board"
+msgstr ""
+
+#: web/routes_boards.py:94
+msgid "This board is driving a machine in use: wait for the end of the use"
+msgstr ""
+
+#: web/routes_boards.py:100
+msgid "This machine already has a board online: "
+msgstr ""
+
+#: web/routes_boards.py:101
+msgid "Switch it off or give it another machine first."
+msgstr ""
+
+#: web/routes_boards.py:108
+msgid ""
+"Machine sent to the board, which restarts: it appears in the boards list "
+"within a minute."
+msgstr ""
+
+#: web/routes_boards.py:113
+msgid "The request could not be sent to the board (MQTT broker)"
+msgstr ""
+
+#: web/routes_boards.py:154
 msgid "Select a firmware image"
 msgstr ""
 
-#: web/routes_boards.py:81
+#: web/routes_boards.py:159
 msgid "This file is not an ESP32 firmware image"
 msgstr ""
 
-#: web/routes_boards.py:86
+#: web/routes_boards.py:164
 msgid "Select at least one board"
 msgstr ""
 
-#: web/routes_boards.py:93
+#: web/routes_boards.py:171
 #, fuzzy
 msgid "Unknown board"
 msgstr ""
 
-#: web/routes_boards.py:99
+#: web/routes_boards.py:177
 msgid "Boards offline or with a machine in use: "
 msgstr ""
 
-#: web/routes_boards.py:108
+#: web/routes_boards.py:186
 msgid "The image is not the same firmware build as the one running on: "
 msgstr ""
 
-#: web/routes_boards.py:111
+#: web/routes_boards.py:189
 msgid "Confirm the load of a different build to proceed."
 msgstr ""
 
-#: web/routes_boards.py:124
+#: web/routes_boards.py:205
 msgid "A firmware update is already running"
 msgstr ""
 
-#: web/routes_boards.py:127
+#: web/routes_boards.py:208
 msgid "Firmware update started"
 msgstr ""
 
@@ -1702,25 +1801,25 @@ msgstr ""
 msgid "Role deleted successfully."
 msgstr ""
 
-#: web/routes_system.py:92
+#: web/routes_system.py:95
 msgid "File must have sqldb extension"
 msgstr ""
 
-#: web/routes_system.py:103
+#: web/routes_system.py:106
 msgid "Database was replaced. Previous copy can be found at "
 msgstr ""
 
-#: web/routes_system.py:231
+#: web/routes_system.py:234
 msgid ""
 "Settings saved successfully. Please restart the application for changes "
 "to take effect."
 msgstr ""
 
-#: web/routes_system.py:233
+#: web/routes_system.py:236
 msgid "Failed to save settings: "
 msgstr ""
 
-#: web/routes_system.py:236
+#: web/routes_system.py:239
 msgid "Error saving settings: "
 msgstr ""
 
@@ -2022,5 +2121,15 @@ msgstr ""
 #~ msgstr ""
 
 #~ msgid "Visit %(link)s for more details"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Only boards which are online, with "
+#~ "an idle machine, can be updated. "
+#~ "Boards are updated one after the "
+#~ "other; each upload takes one to "
+#~ "two minutes. After the upload the "
+#~ "board restarts by itself and announces"
+#~ " its new version here."
 #~ msgstr ""
 

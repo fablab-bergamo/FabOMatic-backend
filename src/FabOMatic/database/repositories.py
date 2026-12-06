@@ -823,6 +823,19 @@ class BoardsRepository(BaseRepository):
         if machine is None:
             raise ValueError("Invalid machine")
 
+        # A board which was given another machine does not drive the previous one anymore
+        if serial and serial != "?":
+            moved = (
+                self.db_session.query(Board)
+                .filter(Board.serial == serial, Board.machine_id != machine.machine_id)
+                .all()
+            )
+            for previous in moved:
+                logging.info(
+                    f"Board {serial} moved from machine {previous.machine_id} to machine {machine.machine_id}"
+                )
+                self.db_session.delete(previous)
+
         # Checks if a board already exists for this machine
         record = self.db_session.query(Board).filter(Board.machine_id == machine.machine_id).first()
         if record is not None:

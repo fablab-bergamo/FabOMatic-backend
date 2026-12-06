@@ -223,6 +223,21 @@ class StopRequest(BaseJson):
         return StopRequest(data["uid"])
 
 
+class AssignRequest(BaseJson):
+    """Gives a machine to a board. Every board listening to the topic receives the request: only the
+    board with this serial number applies it (it saves the machine ID in its flash and restarts)."""
+
+    def __init__(self, serial: str, machine_id: int):
+        self.request_type = "assign"
+        self.serial = serial
+        self.machine_id = machine_id
+
+    @staticmethod
+    def deserialize(json_data: str):
+        data = json.loads(json_data)
+        return AssignRequest(data["serial"], data["machine_id"])
+
+
 class SyncCacheQuery(BaseJson):
     """Query for synchronizing RFID card cache from server."""
     
