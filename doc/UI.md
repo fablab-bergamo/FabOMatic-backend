@@ -1,8 +1,8 @@
-# FabOMatic backend: user manual (release 1.1.1)
+# FabOMatic backend: user manual (release 1.1.2)
 
 **English** | **[Italiano](UI.it.md)**
 
-This manual describes the web interface of the FabOMatic backend. It covers release 1.1.1 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+This manual describes the web interface of the FabOMatic backend. It covers release 1.1.2 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
 
 ## Contents
 
@@ -418,6 +418,10 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 ![Machines status on a phone](media/dashboard_mobile.png)
 
 # Release notes
+
+## 1.1.2 (December 2026)
+
+-   First configuration of the boards from the System page: boards without a machine, with an unknown machine or claiming the same machine are listed, and a machine is given to a board by its serial number.
 
 ## 1.1.1 (December 2026)
 

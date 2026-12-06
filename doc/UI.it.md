@@ -1,8 +1,8 @@
-# FabOMatic backend: manuale utente (versione 1.1.1)
+# FabOMatic backend: manuale utente (versione 1.1.2)
 
 **[English](UI.md)** | **Italiano**
 
-Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.1 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
+Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.2 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
 
 ## Contenuti
 
@@ -418,6 +418,10 @@ L'interfaccia si adatta a telefoni e tablet. Il menu è raccolto in un pulsante,
 ![Stato macchine su un telefono](media/IT_dashboard_mobile.png)
 
 # Note di rilascio
+
+## 1.1.2 (dicembre 2026)
+
+-   Prima configurazione delle schede dalla pagina Sistema: le schede senza macchina, con una macchina sconosciuta o che dichiarano la stessa macchina sono elencate, e la macchina viene assegnata a una scheda tramite il suo numero di serie.
 
 ## 1.1.1 (dicembre 2026)
 

@@ -573,9 +573,9 @@ ls tests/databases/
 - Regular database maintenance with `--purge` command
 - Use systemd for production deployment instead of development server
 
-## Current Version: 1.1.1
+## Current Version: 1.1.2
 
-Last updated: December 2026 (release 1.1.1: firmware update of the boards over the network, OTA)
+Last updated: December 2026 (release 1.1.2: first configuration of the boards from the backend, machine given by serial number)
 
 ---
 
