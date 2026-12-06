@@ -31,3 +31,7 @@ sender = "admin@fablab.org"       # Email address to use as sender for system em
 [weekly_summary]
 enabled = true                    # Enable weekly summary emails
 language = "en"                   # Language for weekly summary emails (en or it)
+
+[ota]
+password = ""                     # OTA password compiled in the firmware of the boards (ota_password in conf/secrets.hpp)
+port = 3232                       # UDP port of the OTA service of the boards

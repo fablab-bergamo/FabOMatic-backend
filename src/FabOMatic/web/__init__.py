@@ -2,6 +2,7 @@ from . import (
     webapplication,
     authentication,
     routes_authorizations,
+    routes_boards,
     routes_interventions,
     routes_languages,
     routes_machines,

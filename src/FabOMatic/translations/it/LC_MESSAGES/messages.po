@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 09:52+0100\n"
+"POT-Creation-Date: 2026-12-06 10:38+0100\n"
 "PO-Revision-Date: 2024-02-24 11:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -88,6 +88,7 @@ msgstr "Utente"
 #: flask_app/templates/edit_intervention.html:16
 #: flask_app/templates/edit_maintenance.html:30
 #: flask_app/templates/view_authorizations.html:51
+#: flask_app/templates/view_boards_ota.html:55
 #: flask_app/templates/view_interventions.html:47
 #: flask_app/templates/view_maintenances.html:44
 #: flask_app/templates/view_system.html:174
@@ -324,7 +325,9 @@ msgstr "Ruoli"
 msgid "Machine types"
 msgstr "Tipologie"
 
-#: flask_app/templates/base_body.html:66 flask_app/templates/view_system.html:5
+#: flask_app/templates/base_body.html:66
+#: flask_app/templates/view_boards_ota.html:5
+#: flask_app/templates/view_system.html:5
 msgid "System"
 msgstr "Sistema"
 
@@ -741,6 +744,124 @@ msgstr "Modifica"
 msgid "Export table"
 msgstr "Esporta tabella"
 
+#: flask_app/templates/view_boards_ota.html:6
+#: flask_app/templates/view_boards_ota.html:12
+#: flask_app/templates/view_boards_ota.html:59
+#: flask_app/templates/view_system.html:219
+msgid "Firmware update"
+msgstr "Aggiornamento firmware"
+
+#: flask_app/templates/view_boards_ota.html:13
+msgid "Load a firmware image on the boards over the network (OTA)"
+msgstr "Carica un'immagine firmware sulle schede tramite la rete (OTA)"
+
+#: flask_app/templates/view_boards_ota.html:17
+msgid "Load this firmware on the selected boards now?"
+msgstr "Caricare ora questo firmware sulle schede selezionate?"
+
+#: flask_app/templates/view_boards_ota.html:20
+#: flask_app/templates/view_boards_ota.html:25
+msgid "Firmware image"
+msgstr "Immagine firmware"
+
+#: flask_app/templates/view_boards_ota.html:29
+#: flask_app/templates/view_settings.html:191
+msgid "OTA password"
+msgstr "Password OTA"
+
+#: flask_app/templates/view_boards_ota.html:35
+msgid "Leave empty to use the password of the configuration."
+msgstr "Lasciare vuoto per usare la password della configurazione."
+
+#: flask_app/templates/view_boards_ota.html:37
+msgid ""
+"Password compiled in the firmware running on the boards. It can be saved "
+"in the configuration."
+msgstr ""
+"Password compilata nel firmware in esecuzione sulle schede. Può essere "
+"salvata nella configurazione."
+
+#: flask_app/templates/view_boards_ota.html:47
+#: flask_app/templates/view_system.html:165
+msgid "Boards list"
+msgstr "Elenco boards"
+
+#: flask_app/templates/view_boards_ota.html:56
+#: flask_app/templates/view_system.html:175
+msgid "IP address"
+msgstr "Indirizzo IP"
+
+#: flask_app/templates/view_boards_ota.html:57
+#: flask_app/templates/view_system.html:176
+msgid "FW Version"
+msgstr "Versione firmware"
+
+#: flask_app/templates/view_boards_ota.html:58
+#: flask_app/templates/view_machines.html:60
+#: flask_app/templates/view_users.html:63
+msgid "Status"
+msgstr "Stato"
+
+#: flask_app/templates/view_boards_ota.html:82
+msgid "No board has announced itself yet."
+msgstr "Nessuna scheda si è ancora annunciata."
+
+#: flask_app/templates/view_boards_ota.html:93
+msgid ""
+"Load the image even if it is a different build from the one running on "
+"the board (other hardware or language)"
+msgstr ""
+"Carica l'immagine anche se è una build diversa da quella in esecuzione "
+"sulla scheda (altro hardware o altra lingua)"
+
+#: flask_app/templates/view_boards_ota.html:97
+msgid "Update selected boards"
+msgstr "Aggiorna le schede selezionate"
+
+#: flask_app/templates/view_boards_ota.html:106
+msgid ""
+"Only boards which are online, with an idle machine, can be updated. "
+"Boards are updated one after the other; each upload takes one to two "
+"minutes. After the upload the board restarts by itself and announces its "
+"new version here."
+msgstr ""
+"Si possono aggiornare solo le schede in linea, con la macchina non in "
+"uso. Le schede vengono aggiornate una dopo l'altra; ogni caricamento "
+"richiede da uno a due minuti. Dopo il caricamento la scheda si riavvia da"
+" sola e annuncia qui la nuova versione."
+
+#: flask_app/templates/view_boards_ota.html:113
+msgid "Online"
+msgstr "In linea"
+
+#: flask_app/templates/view_boards_ota.html:114
+msgid "Offline"
+msgstr "Fuori linea"
+
+#: flask_app/templates/view_boards_ota.html:115
+msgid "Machine in use"
+msgstr "Macchina in uso"
+
+#: flask_app/templates/view_boards_ota.html:116
+msgid "Waiting"
+msgstr "In attesa"
+
+#: flask_app/templates/view_boards_ota.html:117
+msgid "Uploading"
+msgstr "Caricamento in corso"
+
+#: flask_app/templates/view_boards_ota.html:118
+msgid "Loaded, the board restarts"
+msgstr "Caricato, la scheda si riavvia"
+
+#: flask_app/templates/view_boards_ota.html:119
+msgid "Failed"
+msgstr "Fallito"
+
+#: flask_app/templates/view_boards_ota.html:120
+msgid "Update of the boards in progress with"
+msgstr "Aggiornamento delle schede in corso con"
+
 #: flask_app/templates/view_interventions.html:13
 msgid "Track maintenance interventions and repairs"
 msgstr "Traccia interventi di manutenzione e riparazioni"
@@ -856,11 +977,6 @@ msgstr "Tipologia"
 #: flask_app/templates/view_machines.html:59
 msgid "Usage"
 msgstr "Utilizzo"
-
-#: flask_app/templates/view_machines.html:60
-#: flask_app/templates/view_users.html:63
-msgid "Status"
-msgstr "Stato"
 
 #: flask_app/templates/view_machines.html:62
 #: flask_app/templates/view_system.html:178
@@ -1119,20 +1235,36 @@ msgstr "Lingua delle email"
 msgid "Language for weekly summary emails."
 msgstr "Lingua delle email di riepilogo settimanale."
 
-#: flask_app/templates/view_settings.html:190
+#: flask_app/templates/view_settings.html:187
+msgid "Firmware update Settings"
+msgstr "Impostazioni aggiornamento firmware"
+
+#: flask_app/templates/view_settings.html:194
+msgid ""
+"Password compiled in the firmware of the boards. Leave empty to keep "
+"current password."
+msgstr ""
+"Password compilata nel firmware delle schede. Lasciare vuoto per "
+"mantenere la password attuale."
+
+#: flask_app/templates/view_settings.html:197
+msgid "OTA port"
+msgstr "Porta OTA"
+
+#: flask_app/templates/view_settings.html:212
 msgid "Save Configuration"
 msgstr "Salva configurazione"
 
-#: flask_app/templates/view_settings.html:193
+#: flask_app/templates/view_settings.html:215
 msgid "Cancel"
 msgstr "Annulla"
 
-#: flask_app/templates/view_settings.html:198
+#: flask_app/templates/view_settings.html:220
 #: flask_app/templates/view_system.html:150
 msgid "Restart the application now?"
 msgstr "Riavviare l'applicativo adesso?"
 
-#: flask_app/templates/view_settings.html:199
+#: flask_app/templates/view_settings.html:221
 msgid "Restart Application"
 msgstr "Riavvio applicativo"
 
@@ -1236,21 +1368,9 @@ msgstr "Aggiorna applicativo (pip)"
 msgid "Restart application"
 msgstr "Riavvio applicativo"
 
-#: flask_app/templates/view_system.html:165
-msgid "Boards list"
-msgstr "Elenco boards"
-
 #: flask_app/templates/view_system.html:173
 msgid "Serial number"
 msgstr "Serial number"
-
-#: flask_app/templates/view_system.html:175
-msgid "IP address"
-msgstr "Indirizzo IP"
-
-#: flask_app/templates/view_system.html:176
-msgid "FW Version"
-msgstr "Versione firmware"
 
 #: flask_app/templates/view_system.html:177
 msgid "Free heap"
@@ -1444,6 +1564,42 @@ msgstr "Abilitazione non trovata"
 msgid "Authorizations added successfully"
 msgstr "Abilitazioni aggiunte con successo."
 
+#: web/routes_boards.py:76
+msgid "Select a firmware image"
+msgstr "Selezionare un'immagine firmware"
+
+#: web/routes_boards.py:81
+msgid "This file is not an ESP32 firmware image"
+msgstr "Questo file non è un'immagine firmware ESP32"
+
+#: web/routes_boards.py:86
+msgid "Select at least one board"
+msgstr "Selezionare almeno una scheda"
+
+#: web/routes_boards.py:93
+msgid "Unknown board"
+msgstr "Scheda sconosciuta"
+
+#: web/routes_boards.py:99
+msgid "Boards offline or with a machine in use: "
+msgstr "Schede fuori linea o con la macchina in uso: "
+
+#: web/routes_boards.py:108
+msgid "The image is not the same firmware build as the one running on: "
+msgstr "L'immagine non è la stessa build del firmware in esecuzione su: "
+
+#: web/routes_boards.py:111
+msgid "Confirm the load of a different build to proceed."
+msgstr "Confermare il caricamento di una build diversa per procedere."
+
+#: web/routes_boards.py:124
+msgid "A firmware update is already running"
+msgstr "Un aggiornamento firmware è già in corso"
+
+#: web/routes_boards.py:127
+msgid "Firmware update started"
+msgstr "Aggiornamento firmware avviato"
+
 #: web/routes_interventions.py:81 web/routes_interventions.py:119
 msgid "Intervention not found"
 msgstr "Interventi"
@@ -1627,55 +1783,55 @@ msgstr "Utente non trovato."
 msgid "Registration added successfully."
 msgstr "Uso registrato con successo."
 
-#: web/webapplication.py:105
+#: web/webapplication.py:126
 msgid "hours"
 msgstr "ore"
 
-#: web/webapplication.py:107
+#: web/webapplication.py:128
 msgid "hour"
 msgstr "ora"
 
-#: web/webapplication.py:110
+#: web/webapplication.py:131
 msgid "minutes"
 msgstr "minuti"
 
-#: web/webapplication.py:112
+#: web/webapplication.py:133
 msgid "minute"
 msgstr "minuto"
 
-#: web/webapplication.py:138
+#: web/webapplication.py:159
 msgid "seconds ago"
 msgstr "secondi fa"
 
-#: web/webapplication.py:140
+#: web/webapplication.py:161
 msgid "second ago"
 msgstr "secondo fa"
 
-#: web/webapplication.py:143
+#: web/webapplication.py:164
 msgid "minutes ago"
 msgstr "minuti fa"
 
-#: web/webapplication.py:145
+#: web/webapplication.py:166
 msgid "minute ago"
 msgstr "minuto fa"
 
-#: web/webapplication.py:148
+#: web/webapplication.py:169
 msgid "hours ago"
 msgstr "ore fa"
 
-#: web/webapplication.py:150
+#: web/webapplication.py:171
 msgid "hour ago"
 msgstr "ora fa"
 
-#: web/webapplication.py:153
+#: web/webapplication.py:174
 msgid "days ago"
 msgstr "giorni fa"
 
-#: web/webapplication.py:155
+#: web/webapplication.py:176
 msgid "day ago"
 msgstr "giorno fa"
 
-#: web/webapplication.py:171
+#: web/webapplication.py:192
 msgid "Record not found"
 msgstr "Elemento non trovato"
 

@@ -179,6 +179,28 @@
                 </div>
             </div>
         </div>
+
+        <!-- Boards firmware update Settings -->
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-dark text-white">
+                    <i class="fa fa-microchip"></i> {{ _("Firmware update Settings") }}
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="ota_password" class="form-label">{{ _("OTA password") }}</label>
+                        <input type="password" class="form-control" id="ota_password" name="ota.password"
+                               autocomplete="new-password">
+                        <small class="form-text text-muted">{{ _("Password compiled in the firmware of the boards. Leave empty to keep current password.") }}</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ota_port" class="form-label">{{ _("OTA port") }}</label>
+                        <input type="number" class="form-control" id="ota_port" name="ota.port"
+                               value="{{ settings.get('ota', {}).get('port', 3232) }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Action Buttons -->

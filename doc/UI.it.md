@@ -1,8 +1,8 @@
-# FabOMatic backend: manuale utente (versione 1.1.0)
+# FabOMatic backend: manuale utente (versione 1.1.1)
 
 **[English](UI.md)** | **Italiano**
 
-Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.0 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
+Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.1 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
 
 ## Contenuti
 
@@ -18,6 +18,7 @@ Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la ver
 - [Ruoli](#ruoli)
 - [Tipologie di macchine](#tipologie-di-macchine)
 - [Pagina Sistema](#pagina-sistema)
+- [Aggiornamento firmware delle schede](#aggiornamento-firmware-delle-schede)
 - [Editor di configurazione](#editor-di-configurazione)
 - [Email di riepilogo settimanale](#email-di-riepilogo-settimanale)
 - [Esportazione Excel](#esportazione-excel)
@@ -286,10 +287,31 @@ Elenco boards
 
 -   **Serial number**: il numero di serie della scheda
 -   **Macchina**: l'ID della macchina che la scheda annuncia
--   **Indirizzo IP**: l'indirizzo IP della scheda, utile per gli aggiornamenti firmware OTA
+-   **Indirizzo IP**: l'indirizzo IP della scheda
 -   **Versione firmware**: la versione git del firmware annunciata dalla scheda
 -   **Heap libero**: la memoria libera annunciata dalla scheda
 -   **Ultimo contatto**: quando la scheda si è annunciata per l'ultima volta. Gli annunci sono indipendenti dagli altri messaggi della scheda.
+-   **Aggiornamento firmware**: apre l'[Aggiornamento firmware delle schede](#aggiornamento-firmware-delle-schede)
+
+# Aggiornamento firmware delle schede
+
+Questa pagina carica una nuova immagine firmware sulle schede tramite la rete (OTA), senza collegare un cavo a ogni scheda. Si apre con il pulsante « Aggiornamento firmware » sotto l'elenco delle schede della pagina Sistema.
+
+Per aggiornare le schede:
+
+1.  Scegliere l'**Immagine firmware**: il file `firmware.bin` generato da PlatformIO per l'hardware delle schede (`.pio/build/<ambiente>/firmware.bin`).
+2.  Inserire la **Password OTA**: la `ota_password` compilata nel firmware in esecuzione sulle schede (`conf/secrets.hpp`). Lasciare vuoto per usare la password salvata nell'[Editor di configurazione](#editor-di-configurazione).
+3.  Spuntare le schede da aggiornare, poi premere « Aggiorna le schede selezionate » e confermare.
+
+Le schede vengono aggiornate una dopo l'altra; ogni caricamento richiede da uno a due minuti. L'ultima colonna mostra l'avanzamento, poi « Caricato, la scheda si riavvia » oppure « Fallito » con il motivo, per esempio una password OTA errata. La pagina può essere chiusa durante l'aggiornamento: il risultato dell'ultimo aggiornamento resta visualizzato fino al riavvio dell'applicazione. Dopo il caricamento la scheda si riavvia da sola, e la nuova versione appare nella colonna **Versione firmware** quando la scheda si annuncia di nuovo.
+
+Protezioni:
+
+-   Si possono selezionare solo le schede in linea, e solo quando la loro macchina non è in uso: durante il caricamento la scheda non sorveglia la macchina.
+-   L'immagine deve essere la stessa build del firmware (hardware e lingua, per esempio `hardware-rev0-it_IT`) di quella in esecuzione sulla scheda. Per cambiare build, o per aggiornare una scheda con un firmware vecchio che non annuncia la propria build, spuntare « Carica l'immagine anche se è una build diversa... ». Un'immagine compilata per un altro hardware può rendere la scheda inutilizzabile finché non viene riprogrammata con un cavo.
+-   Una scheda rifiuta un'immagine danneggiata durante il trasferimento, e continua a eseguire il firmware attuale.
+
+Il backend deve essere raggiungibile dalle schede: durante l'aggiornamento ogni scheda apre una connessione TCP verso l'host del backend. Consentire le connessioni in ingresso dalle schede se l'host usa un firewall.
 
 # Editor di configurazione
 
@@ -343,6 +365,11 @@ Impostazioni riepilogo settimanale
 -   **Abilita email di riepilogo settimanale**
 -   **Lingua delle email**: inglese o italiano
 
+Impostazioni aggiornamento firmware
+
+-   **Password OTA**: la password compilata nel firmware delle schede, usata dall'[Aggiornamento firmware delle schede](#aggiornamento-firmware-delle-schede). Non viene mai visualizzata: lasciare vuoto per mantenere quella attuale
+-   **Porta OTA**: porta del servizio di aggiornamento delle schede (predefinita `3232`)
+
 ## Salvare le modifiche
 
 1.  Modificare le impostazioni nel modulo.
@@ -379,6 +406,10 @@ L'interfaccia si adatta a telefoni e tablet. Il menu è raccolto in un pulsante,
 ![Stato macchine su un telefono](media/IT_dashboard_mobile.png)
 
 # Note di rilascio
+
+## 1.1.1 (dicembre 2026)
+
+-   Aggiornamento firmware delle schede dall'interfaccia web (OTA).
 
 ## 1.1.0 (dicembre 2026)
 

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block breadcrumbs %}
+    {{ super() }}
+    <li class="breadcrumb-item"><a href="{{ url_for('system') }}">{{ _("System") }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ _("Firmware update") }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-4">
+        <h1><i class="fas fa-microchip me-2"></i>{{ _("Firmware update") }}</h1>
+        <p class="text-muted mb-0">{{ _("Load a firmware image on the boards over the network (OTA)") }}</p>
+    </div>
+
+    <form action="{{ url_for('boards_ota_start') }}" method="post" enctype="multipart/form-data"
+          onsubmit="return confirm('{{ _("Load this firmware on the selected boards now?")|e }}');">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-file-upload me-2"></i>{{ _("Firmware image") }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="firmware" class="form-label">{{ _("Firmware image") }} (firmware.bin)</label>
+                        <input class="form-control" type="file" id="firmware" name="firmware" accept=".bin" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">{{ _("OTA password") }}</label>
+                        <input class="form-control" type="password" id="password" name="password"
+                               autocomplete="new-password"
+                               {% if not password_configured %}required{% endif %}>
+                        <small class="form-text text-muted">
+                            {% if password_configured %}
+                            {{ _("Leave empty to use the password of the configuration.") }}
+                            {% else %}
+                            {{ _("Password compiled in the firmware running on the boards. It can be saved in the configuration.") }}
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-microchip me-2"></i>{{ _("Boards list") }}</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col"></th>
+                                <th scope="col">{{ _("Machine") }}</th>
+                                <th scope="col">{{ _("IP address") }}</th>
+                                <th scope="col">{{ _("FW Version") }}</th>
+                                <th scope="col">{{ _("Status") }}</th>
+                                <th scope="col">{{ _("Firmware update") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for board in boards %}
+                            {% set state = states[board.board_id] %}
+                            <tr data-board="{{ board.board_id }}">
+                                <td>
+                                    <input class="form-check-input board-select" type="checkbox" name="board_id"
+                                           value="{{ board.board_id }}" aria-label="{{ board.machine.machine_name }}"
+                                           {% if not state.selectable %}disabled{% endif %}>
+                                </td>
+                                <td>
+                                    <strong>{{ board.machine.machine_name }}</strong>
+                                    <span class="badge bg-secondary ms-2">#{{ board.machine_id }}</span>
+                                </td>
+                                <td>{{ board.ip_address }}</td>
+                                <td><span class="badge bg-info board-version">v{{ board.fw_version }}</span></td>
+                                <td class="board-status"></td>
+                                <td class="board-job" style="min-width: 14rem;"></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-muted">{{ _("No board has announced itself yet.") }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-light">
+                <div class="form-check mb-3">
+                    <input type="checkbox" id="force" name="force" class="form-check-input">
+                    <label for="force" class="form-check-label">
+                        {{ _("Load the image even if it is a different build from the one running on the board (other hardware or language)") }}
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-danger" id="ota-start">
+                    <i class="fas fa-upload me-2"></i>{{ _("Update selected boards") }}
+                </button>
+                <span class="text-muted ms-3" id="ota-summary"></span>
+            </div>
+        </div>
+    </form>
+
+    <div class="alert alert-info" role="alert">
+        <i class="fas fa-info-circle me-2"></i>
+        {{ _("Only boards which are online, with an idle machine, can be updated. Boards are updated one after the other; each upload takes one to two minutes. After the upload the board restarts by itself and announces its new version here.") }}
+    </div>
+</div>
+
+<script>
+    (function () {
+        const labels = {{ {
+            "online": _("Online"),
+            "offline": _("Offline"),
+            "in_use": _("Machine in use"),
+            "queued": _("Waiting"),
+            "uploading": _("Uploading"),
+            "success": _("Loaded, the board restarts"),
+            "failed": _("Failed"),
+            "running": _("Update of the boards in progress with"),
+        } | tojson }};
+        const statusUrl = {{ url_for('boards_ota_status') | tojson }};
+        const startButton = document.getElementById("ota-start");
+        const summary = document.getElementById("ota-summary");
+
+        function badge(style, text) {
+            const span = document.createElement("span");
+            span.className = "badge bg-" + style;
+            span.textContent = text;
+            return span;
+        }
+
+        function showJob(cell, job) {
+            cell.replaceChildren();
+            if (!job) { return; }
+            if (job.state === "uploading") {
+                const bar = document.createElement("div");
+                bar.className = "progress";
+                const fill = document.createElement("div");
+                fill.className = "progress-bar progress-bar-striped progress-bar-animated";
+                fill.style.width = job.progress + "%";
+                fill.textContent = job.progress + "%";
+                bar.appendChild(fill);
+                cell.appendChild(bar);
+                return;
+            }
+            const styles = { queued: "secondary", success: "success", failed: "danger" };
+            cell.appendChild(badge(styles[job.state] || "secondary", labels[job.state] || job.state));
+            if (job.message) {
+                const detail = document.createElement("div");
+                detail.className = "small text-danger";
+                detail.textContent = job.message;
+                cell.appendChild(detail);
+            }
+        }
+
+        function show(status) {
+            const jobs = {};
+            status.jobs.forEach(job => { jobs[job.board_id] = job; });
+            (status.boards || []).forEach(board => {
+                const row = document.querySelector('tr[data-board="' + board.board_id + '"]');
+                if (!row) { return; }
+                row.querySelector(".board-version").textContent = "v" + board.fw_version;
+                const state = row.querySelector(".board-status");
+                state.replaceChildren(
+                    board.in_use ? badge("warning", labels.in_use)
+                        : board.online ? badge("success", labels.online) : badge("secondary", labels.offline));
+                const box = row.querySelector(".board-select");
+                box.disabled = !board.selectable || status.busy;
+                if (box.disabled) { box.checked = false; }
+                showJob(row.querySelector(".board-job"), jobs[board.board_id]);
+            });
+            startButton.disabled = status.busy;
+            summary.textContent = status.busy ? labels.running + " " + status.filename : "";
+        }
+
+        function refresh() {
+            fetch(statusUrl, { credentials: "same-origin" })
+                .then(response => response.ok ? response.json() : null)
+                .then(status => { if (status) { show(status); } })
+                .catch(() => { /* next refresh will retry */ });
+        }
+
+        refresh();
+        setInterval(refresh, 2000);
+    })();
+</script>
+{% endblock %}

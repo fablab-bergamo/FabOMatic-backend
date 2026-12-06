@@ -180,7 +180,7 @@ def save_settings():
         settings = {}
         for key, value in request.form.items():
             # Skip empty password fields
-            if key == "email.password" and value == "":
+            if key in ("email.password", "ota.password") and value == "":
                 continue
 
             # Parse dotted keys (e.g., "database.url" -> settings["database"]["url"])

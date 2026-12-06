@@ -1,8 +1,8 @@
-# FabOMatic backend: user manual (release 1.1.0)
+# FabOMatic backend: user manual (release 1.1.1)
 
 **English** | **[Italiano](UI.it.md)**
 
-This manual describes the web interface of the FabOMatic backend. It covers release 1.1.0 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+This manual describes the web interface of the FabOMatic backend. It covers release 1.1.1 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
 
 ## Contents
 
@@ -18,6 +18,7 @@ This manual describes the web interface of the FabOMatic backend. It covers rele
 - [Roles](#roles)
 - [Machine types](#machine-types)
 - [System page](#system-page)
+- [Firmware update of the boards](#firmware-update-of-the-boards)
 - [Configuration editor](#configuration-editor)
 - [Weekly summary emails](#weekly-summary-emails)
 - [Excel export](#excel-export)
@@ -286,10 +287,31 @@ Boards list
 
 -   **Serial number**: the serial number of the board
 -   **Machine**: the machine ID which the board announces
--   **IP address**: the IP address of the board, useful for OTA firmware upgrades
+-   **IP address**: the IP address of the board
 -   **FW Version**: the git version of the firmware announced by the board
 -   **Free heap**: the free memory announced by the board
 -   **Last seen**: when the board last announced itself. Announcements are independent of the other messages of the board.
+-   **Firmware update**: opens the [Firmware update of the boards](#firmware-update-of-the-boards)
+
+# Firmware update of the boards
+
+This page loads a new firmware image on the boards over the network (OTA), without connecting a cable to each board. Open it with the « Firmware update » button under the boards list of the System page.
+
+To update boards:
+
+1.  Choose the **Firmware image**: the `firmware.bin` file built by PlatformIO for the hardware of the boards (`.pio/build/<environment>/firmware.bin`).
+2.  Enter the **OTA password**: the `ota_password` compiled in the firmware which is running on the boards (`conf/secrets.hpp`). Leave it empty to use the password saved in the [Configuration editor](#configuration-editor).
+3.  Tick the boards to update, then press « Update selected boards » and confirm.
+
+The boards are updated one after the other; each upload takes one to two minutes. The last column shows the progress, then « Loaded, the board restarts » or « Failed » with the reason, for example a wrong OTA password. The page can be closed during the update: the result of the last update stays displayed until the application restarts. After the upload the board restarts by itself, and its new version appears in the **FW Version** column when it announces itself again.
+
+Safeguards:
+
+-   Only boards which are online can be selected, and only when their machine is not in use: the board does not supervise the machine during the upload.
+-   The image must be the same firmware build (hardware and language, for example `hardware-rev0-it_IT`) as the one running on the board. To change build, or to update a board with an old firmware which does not announce its build, tick « Load the image even if it is a different build... ». An image built for other hardware can make the board unusable until it is flashed again with a cable.
+-   A board refuses an image which was damaged during the transfer, and keeps running its current firmware.
+
+The backend must be reachable from the boards: during the update each board opens a TCP connection to the backend host. Allow incoming connections from the boards if the host runs a firewall.
 
 # Configuration editor
 
@@ -343,6 +365,11 @@ Weekly Summary Settings
 -   **Enable weekly summary emails**
 -   **Email Language**: English or Italian
 
+Firmware update Settings
+
+-   **OTA password**: the password compiled in the firmware of the boards, used by the [Firmware update of the boards](#firmware-update-of-the-boards). It is never displayed: leave it empty to keep the current one
+-   **OTA port**: port of the update service of the boards (default `3232`)
+
 ## Saving changes
 
 1.  Change the settings in the form.
@@ -379,6 +406,10 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 ![Machines status on a phone](media/dashboard_mobile.png)
 
 # Release notes
+
+## 1.1.1 (December 2026)
+
+-   Firmware update of the boards from the web interface (OTA).
 
 ## 1.1.0 (December 2026)
 

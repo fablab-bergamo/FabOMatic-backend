@@ -231,6 +231,11 @@ def validateSettings(settings: dict) -> tuple[bool, str]:
         if not isinstance(email_port, int) or email_port < 1 or email_port > 65535:
             return False, "Email port must be between 1 and 65535"
 
+        # The OTA section is optional
+        ota_port = settings.get("ota", {}).get("port", 3232)
+        if not isinstance(ota_port, int) or ota_port < 1 or ota_port > 65535:
+            return False, "OTA port must be between 1 and 65535"
+
         # use_tls must be boolean
         if not isinstance(settings["email"]["use_tls"], bool):
             return False, "Email use_tls must be true or false"
