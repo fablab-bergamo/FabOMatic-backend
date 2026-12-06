@@ -32,6 +32,7 @@ FabOMatic-backend/
 │   │   ├── MachineLogic.py
 │   │   ├── MsgMapper.py     # MQTT message handling
 │   │   ├── BoardOTA.py      # Firmware update of the boards: host side of the ArduinoOTA protocol
+│   │   ├── BoardRegistry.py # Boards seen on the network by serial number: boards without machine, duplicates, check after an update
 │   │   └── WeeklySummary.py # Weekly usage summary emails (since v1.0.1)
 │   ├── mqtt/                # MQTT communication
 │   │   ├── MQTTInterface.py
@@ -205,6 +206,7 @@ Tests need a Mosquitto broker on `localhost:1883` and compiled translations (`py
   **Never POST `/reboot`, `/update_app` or `/restart_app` as an admin in a test: they act on the host.**
 - `tests/test_libraries.py` — smoke tests of the third-party libraries; run them after any dependency upgrade.
 - `tests/test_ota.py` — firmware update of the boards against a simulated board (`FakeBoard`, written after `ArduinoOTA.cpp`); no hardware needed.
+- `tests/test_boards.py` — boards without machine, assignment of a machine (`POST /boards/assign`), outcome of a firmware update; uses a fake MQTT client.
 - Other modules cover the database, business logic, MQTT, configuration and migrations.
 
 ## CI/CD Pipeline
@@ -316,6 +318,9 @@ pybabel compile -d translations
 - `machine/<ID>` - Machine status and commands
 - `machine/<ID>/reply` - Backend responses
 - `stats/` - System statistics
+- `machine/<ID>/request` - Requests from the backend to the board: `start`/`stop` (with the card `uid`) and `assign`
+
+**Machine of a board:** the machine ID lives in the flash of the board, not in the backend. A board without machine announces itself on `machine/0`; the backend lists it on the System page and gives it a machine with `{"request_type":"assign","serial":"<serial>","machine_id":N}` published on the topic of the machine the board announced. Only the board with that serial applies it. Machine ID 0 is reserved: never create a machine with it.
 
 **Message Flow:**
 1. Fab-O-Matic boards publish status to machine topics

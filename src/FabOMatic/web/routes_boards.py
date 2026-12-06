@@ -1,4 +1,4 @@
-"""Routes for the firmware update of the boards (OTA)."""
+"""Routes for the boards: firmware update (OTA) and assignment to a machine."""
 
 # pylint: disable=C0116
 
@@ -8,9 +8,10 @@ from flask_babel import gettext
 from werkzeug.utils import secure_filename
 
 from FabOMatic.conf import FabConfig
-from FabOMatic.database.models import Board, Use
+from FabOMatic.database.models import Board, Machine, Use
 from FabOMatic.database.repositories import BoardsRepository
-from FabOMatic.logic.BoardOTA import OTA_DEFAULT_PORT, FirmwareImage, OTATarget, board_build, ota_manager
+from FabOMatic.logic.BoardOTA import OTA_DEFAULT_PORT, FirmwareImage, OTAJob, OTATarget, board_build, ota_manager
+from FabOMatic.logic.BoardRegistry import UNASSIGNED_MACHINE_ID, board_registry, update_outcome
 from .authentication import backend_admin_required
 from .webapplication import DBSession, app
 
@@ -37,6 +38,82 @@ def _board_state(board: Board, in_use: set[int]) -> dict:
     }
 
 
+def _known_serial(serial: str | None) -> str:
+    """Serial number of a board, empty for the firmwares which do not announce it."""
+    return serial if serial and serial != "?" else ""
+
+
+def _with_outcome(job: dict) -> dict:
+    """Add to a finished update what happened next: an accepted image does not tell that the board restarted."""
+    job["outcome"] = None
+    job["back_as"] = None
+    if job["state"] == OTAJob.SUCCESS and job["serial"]:
+        board = board_registry.get(job["serial"])
+        job["outcome"] = update_outcome(board, job["machine_id"], job["finished_at"])
+        if board is not None:
+            job["back_as"] = board.machine_id
+    return job
+
+
+def boards_to_configure(session) -> dict:
+    """Online boards which need an administrator: without machine, or claiming the machine of another board.
+
+    Returns:
+        dict: "unassigned", the boards without machine or with a machine unknown to the backend, and
+        "duplicates", the machines claimed by several boards, as (machine, boards) pairs.
+    """
+    duplicates = []
+    for machine_id, boards in sorted(board_registry.duplicates().items()):
+        machine = session.get(Machine, machine_id)
+        if machine is not None:
+            duplicates.append((machine, boards))
+    return {"unassigned": board_registry.unassigned(), "duplicates": duplicates}
+
+
+@app.route("/boards/assign", methods=["POST"])
+@login_required
+@backend_admin_required
+def boards_assign():
+    page = redirect(url_for("system"))
+
+    serial = request.form.get("serial", "").strip()
+    machine_id = request.form.get("machine_id", type=int)
+    board = board_registry.get(serial)
+    if board is None or not board.is_online():
+        # The request is not kept by the broker: a board which is off would never receive it
+        flash(gettext("This board is not online: it must be switched on to receive its machine"), "error")
+        return page
+
+    session = DBSession()
+    machine = session.get(Machine, machine_id) if machine_id and machine_id != UNASSIGNED_MACHINE_ID else None
+    if machine is None:
+        flash(gettext("Select the machine driven by this board"), "error")
+        return page
+
+    if _machines_in_use(session) & {board.machine_id}:
+        flash(gettext("This board is driving a machine in use: wait for the end of the use"), "error")
+        return page
+
+    others = [other.serial for other in board_registry.online_for(machine.machine_id) if other.serial != serial]
+    if others:
+        flash(
+            gettext("This machine already has a board online: ") + ", ".join(others) + ". "
+            + gettext("Switch it off or give it another machine first."),
+            "error",
+        )
+        return page
+
+    if app.backend.getMapper().assignBoard(serial, machine.machine_id):
+        flash(
+            gettext("Machine sent to the board, which restarts: it appears in the boards list within a minute.")
+            + f" ({serial} → {machine.machine_name})",
+            "success",
+        )
+    else:
+        flash(gettext("The request could not be sent to the board (MQTT broker)"), "error")
+    return page
+
+
 @app.route("/boards/ota", methods=["GET"])
 @login_required
 @backend_admin_required
@@ -61,6 +138,7 @@ def boards_ota_status():
     session = DBSession()
     in_use = _machines_in_use(session)
     status = ota_manager.status()
+    status["jobs"] = [_with_outcome(job) for job in status["jobs"]]
     status["boards"] = [_board_state(board, in_use) for board in BoardsRepository(session).get_all()]
     return jsonify(status)
 
@@ -116,7 +194,10 @@ def boards_ota_start():
     default_password, port = _ota_settings()
     password = request.form.get("password", "") or default_password
     targets = [
-        OTATarget(board.board_id, board.machine_id, board.machine.machine_name, board.ip_address) for board in boards
+        OTATarget(
+            board.board_id, board.machine_id, board.machine.machine_name, board.ip_address, _known_serial(board.serial)
+        )
+        for board in boards
     ]
     try:
         ota_manager.start(image, targets, password, port)

@@ -293,6 +293,18 @@ Elenco boards
 -   **Ultimo contatto**: quando la scheda si è annunciata per l'ultima volta. Gli annunci sono indipendenti dagli altri messaggi della scheda.
 -   **Aggiornamento firmware**: apre l'[Aggiornamento firmware delle schede](#aggiornamento-firmware-delle-schede)
 
+Schede da configurare
+
+Questo elenco compare sopra l'elenco delle schede solo quando una scheda richiede attenzione:
+
+-   una scheda a cui non è ancora stata assegnata una macchina (« Nessuna macchina »). Una scheda nuova, o una scheda dopo un ripristino di fabbrica, tiene bloccata la sua macchina per tutti e mostra « Non configurata » con il proprio numero di serie sul display;
+-   una scheda che annuncia una macchina sconosciuta al backend (« Macchina sconosciuta »), per esempio una macchina eliminata;
+-   due schede che annunciano la stessa macchina (« Dichiarata da più schede »): a una delle due è stata assegnata la macchina sbagliata.
+
+Per assegnare una macchina a una scheda, cercare il suo numero di serie nell'elenco, scegliere la macchina in **Assegna alla macchina** e premere « Assegna ». La scheda salva la macchina nella propria memoria e si riavvia: entro un minuto esce da questo elenco e compare nell'elenco delle schede sotto la sua macchina. In quel momento la scheda deve essere accesa e online. Una macchina che ha già una scheda online non può essere assegnata a un'altra scheda: spegnere l'altra scheda, o assegnarle prima un'altra macchina.
+
+La macchina è salvata nella scheda, non nell'immagine firmware: viene mantenuta dopo gli aggiornamenti del firmware, e la scheda continua a funzionare con essa quando il backend è offline. La macchina si può anche inserire nel campo **ID della macchina** del portale di configurazione WiFi della scheda.
+
 # Aggiornamento firmware delle schede
 
 Questa pagina carica una nuova immagine firmware sulle schede tramite la rete (OTA), senza collegare un cavo a ogni scheda. Si apre con il pulsante « Aggiornamento firmware » sotto l'elenco delle schede della pagina Sistema.
@@ -303,7 +315,7 @@ Per aggiornare le schede:
 2.  Inserire la **Password OTA**: la `ota_password` compilata nel firmware in esecuzione sulle schede (`conf/secrets.hpp`). Lasciare vuoto per usare la password salvata nell'[Editor di configurazione](#editor-di-configurazione).
 3.  Spuntare le schede da aggiornare, poi premere « Aggiorna le schede selezionate » e confermare.
 
-Le schede vengono aggiornate una dopo l'altra; ogni caricamento richiede da uno a due minuti. L'ultima colonna mostra l'avanzamento, poi « Caricato, la scheda si riavvia » oppure « Fallito » con il motivo, per esempio una password OTA errata. La pagina può essere chiusa durante l'aggiornamento: il risultato dell'ultimo aggiornamento resta visualizzato fino al riavvio dell'applicazione. Dopo il caricamento la scheda si riavvia da sola, e la nuova versione appare nella colonna **Versione firmware** quando la scheda si annuncia di nuovo.
+Le schede vengono aggiornate una dopo l'altra; ogni caricamento richiede da uno a due minuti. L'ultima colonna mostra l'avanzamento, poi « Caricato, la scheda si riavvia » oppure « Fallito » con il motivo, per esempio una password OTA errata. La pagina può essere chiusa durante l'aggiornamento: il risultato dell'ultimo aggiornamento resta visualizzato fino al riavvio dell'applicazione. Dopo il caricamento la scheda si riavvia da sola, e la nuova versione appare nella colonna **Versione firmware** quando la scheda si annuncia di nuovo. L'ultima colonna indica poi che cosa ha fatto la scheda: « Aggiornata, la scheda è di nuovo online » quando si è annunciata di nuovo sotto la stessa macchina, « La scheda è tornata senza macchina » o « come un'altra macchina » quando il nuovo firmware non ha la stessa macchina (assegnarla di nuovo dalla pagina Sistema), oppure « La scheda non è tornata online dopo l'aggiornamento » dopo cinque minuti di silenzio: controllare la scheda sul posto.
 
 Protezioni:
 

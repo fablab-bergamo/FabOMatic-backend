@@ -158,6 +158,98 @@
             </div>
         </div>
     </div>
+    {% if to_configure.unassigned or to_configure.duplicates %}
+    <!-- Boards which need a machine -->
+    <div class="card mb-4 border-warning" id="boards-to-configure">
+        <div class="card-header bg-warning-subtle">
+            <h5 class="mb-0">
+                <i class="fas fa-exclamation-triangle me-2"></i>{{ _("Boards to configure") }}
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ _("Serial number") }}</th>
+                            <th scope="col">{{ _("Announced as") }}</th>
+                            <th scope="col">{{ _("IP address") }}</th>
+                            <th scope="col">{{ _("FW Version") }}</th>
+                            <th scope="col">{{ _("Assign to machine") }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for board in to_configure.unassigned %}
+                        <tr>
+                            <td><code>{{ board.serial }}</code></td>
+                            <td>
+                                {% if board.machine_id == 0 %}
+                                <span class="badge bg-warning text-dark">{{ _("No machine") }}</span>
+                                {% else %}
+                                <span class="badge bg-danger">{{ _("Unknown machine") }} #{{ board.machine_id }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ board.ip_address }}</td>
+                            <td><span class="badge bg-info">v{{ board.fw_version }}</span></td>
+                            <td>
+                                <form action="{{ url_for('boards_assign') }}" method="post" class="d-flex gap-2"
+                                      onsubmit="return confirm('{{ _("Give this machine to the board? The board restarts.")|e }}');">
+                                    <input type="hidden" name="serial" value="{{ board.serial }}">
+                                    <select name="machine_id" class="form-select form-select-sm" required
+                                            aria-label="{{ _("Machine") }}">
+                                        <option value="" selected disabled>{{ _("Machine") }}…</option>
+                                        {% for machine in machines %}
+                                        <option value="{{ machine.machine_id }}">{{ machine.machine_name }} (#{{ machine.machine_id }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm text-nowrap">
+                                        <i class="fas fa-link me-1"></i>{{ _("Assign") }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% for machine, claimants in to_configure.duplicates %}
+                        {% for board in claimants %}
+                        <tr>
+                            <td><code>{{ board.serial }}</code></td>
+                            <td>
+                                <strong>{{ machine.machine_name }}</strong>
+                                <span class="badge bg-secondary ms-1">#{{ machine.machine_id }}</span>
+                                <span class="badge bg-danger ms-1">{{ _("Claimed by several boards") }}</span>
+                            </td>
+                            <td>{{ board.ip_address }}</td>
+                            <td><span class="badge bg-info">v{{ board.fw_version }}</span></td>
+                            <td>
+                                <form action="{{ url_for('boards_assign') }}" method="post" class="d-flex gap-2"
+                                      onsubmit="return confirm('{{ _("Give this machine to the board? The board restarts.")|e }}');">
+                                    <input type="hidden" name="serial" value="{{ board.serial }}">
+                                    <select name="machine_id" class="form-select form-select-sm" required
+                                            aria-label="{{ _("Machine") }}">
+                                        <option value="" selected disabled>{{ _("Machine") }}…</option>
+                                        {% for machine in machines %}
+                                        <option value="{{ machine.machine_id }}">{{ machine.machine_name }} (#{{ machine.machine_id }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm text-nowrap">
+                                        <i class="fas fa-link me-1"></i>{{ _("Assign") }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light text-muted">
+            <i class="fas fa-info-circle me-2"></i>
+            {{ _("A board without machine keeps its machine locked and shows its serial number on its display. The machine is saved in the board: it is kept across firmware updates and when the backend is offline.") }}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Boards List Section -->
     <div class="card">
         <div class="card-header">

@@ -103,7 +103,7 @@
 
     <div class="alert alert-info" role="alert">
         <i class="fas fa-info-circle me-2"></i>
-        {{ _("Only boards which are online, with an idle machine, can be updated. Boards are updated one after the other; each upload takes one to two minutes. After the upload the board restarts by itself and announces its new version here.") }}
+        {{ _("Only boards which are online, with an idle machine, can be updated. Boards are updated one after the other; each upload takes one to two minutes. After the upload the board restarts by itself and announces its new version here. A firmware update does not change the machine of a board.") }}
     </div>
 </div>
 
@@ -116,6 +116,11 @@
             "queued": _("Waiting"),
             "uploading": _("Uploading"),
             "success": _("Loaded, the board restarts"),
+            "restarting": _("Loaded, waiting for the board to restart"),
+            "back": _("Updated, the board is back online"),
+            "moved": _("The board came back as another machine:"),
+            "moved_none": _("The board came back without machine: assign it from the System page"),
+            "missing": _("The board did not come back online after the update"),
             "failed": _("Failed"),
             "running": _("Update of the boards in progress with"),
         } | tojson }};
@@ -145,6 +150,18 @@
                 return;
             }
             const styles = { queued: "secondary", success: "success", failed: "danger" };
+            if (job.state === "success" && job.outcome) {
+                // The board accepted the image: tell if it came back, and as the same machine
+                const outcomes = { restarting: "info", back: "success", moved: "danger", missing: "danger" };
+                let text = labels[job.outcome];
+                if (job.outcome === "moved") {
+                    text = job.back_as ? labels.moved + " #" + job.back_as : labels.moved_none;
+                }
+                const result = badge(outcomes[job.outcome], text);
+                result.classList.add("text-wrap", "text-start");
+                cell.appendChild(result);
+                return;
+            }
             cell.appendChild(badge(styles[job.state] || "secondary", labels[job.state] || job.state));
             if (job.message) {
                 const detail = document.createElement("div");

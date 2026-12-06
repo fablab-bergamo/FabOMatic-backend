@@ -293,6 +293,18 @@ Boards list
 -   **Last seen**: when the board last announced itself. Announcements are independent of the other messages of the board.
 -   **Firmware update**: opens the [Firmware update of the boards](#firmware-update-of-the-boards)
 
+Boards to configure
+
+This list appears above the boards list only when a board needs attention:
+
+-   a board which has not been given a machine yet (« No machine »). A new board, or a board after a factory reset, keeps its machine locked for everybody and shows « Not configured » with its serial number on its display;
+-   a board which announces a machine unknown to the backend (« Unknown machine »), for example a machine which was deleted;
+-   two boards which announce the same machine (« Claimed by several boards »): one of them was given the wrong machine.
+
+To give a machine to a board, find its serial number in the list, choose the machine in **Assign to machine** and press « Assign ». The board saves the machine in its own memory and restarts: within a minute it leaves this list and appears in the boards list under its machine. The board must be switched on and online at that moment. A machine which already has a board online cannot be given to another board: switch the other board off, or give it another machine first.
+
+The machine is saved in the board, not in the firmware image: it is kept across firmware updates, and the board keeps working with it when the backend is offline. The machine can also be entered in the **Machine ID** field of the WiFi configuration portal of the board.
+
 # Firmware update of the boards
 
 This page loads a new firmware image on the boards over the network (OTA), without connecting a cable to each board. Open it with the « Firmware update » button under the boards list of the System page.
@@ -303,7 +315,7 @@ To update boards:
 2.  Enter the **OTA password**: the `ota_password` compiled in the firmware which is running on the boards (`conf/secrets.hpp`). Leave it empty to use the password saved in the [Configuration editor](#configuration-editor).
 3.  Tick the boards to update, then press « Update selected boards » and confirm.
 
-The boards are updated one after the other; each upload takes one to two minutes. The last column shows the progress, then « Loaded, the board restarts » or « Failed » with the reason, for example a wrong OTA password. The page can be closed during the update: the result of the last update stays displayed until the application restarts. After the upload the board restarts by itself, and its new version appears in the **FW Version** column when it announces itself again.
+The boards are updated one after the other; each upload takes one to two minutes. The last column shows the progress, then « Loaded, the board restarts » or « Failed » with the reason, for example a wrong OTA password. The page can be closed during the update: the result of the last update stays displayed until the application restarts. After the upload the board restarts by itself, and its new version appears in the **FW Version** column when it announces itself again. The last column then tells what the board did: « Updated, the board is back online » when it announced itself again under the same machine, « The board came back without machine » or « as another machine » when the new firmware does not hold the same machine (assign it again from the System page), or « The board did not come back online after the update » after five minutes of silence: check the board on site.
 
 Safeguards:
 
