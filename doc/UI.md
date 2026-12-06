@@ -1,8 +1,8 @@
-# FabOMatic backend: user manual (release 1.1.2)
+# FabOMatic backend: user manual (release 1.1.3)
 
 **English** | **[Italiano](UI.it.md)**
 
-This manual describes the web interface of the FabOMatic backend. It covers release 1.1.2 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+This manual describes the web interface of the FabOMatic backend. It covers release 1.1.3 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
 
 ## Contents
 
@@ -420,6 +420,11 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 ![Machines status on a phone](media/dashboard_mobile.png)
 
 # Release notes
+
+## 1.1.3 (December 2026)
+
+-   A machine can be given to any online board from the boards list of the System page, also to a board which already has one.
+-   A board stays online between two of its announces: it was shown offline, and could not be given a machine, part of the time.
 
 ## 1.1.2 (December 2026)
 
