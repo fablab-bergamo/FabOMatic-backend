@@ -1,8 +1,8 @@
-# FabOMatic backend: manuale utente (versione 1.1.2)
+# FabOMatic backend: manuale utente (versione 1.1.3)
 
 **[English](UI.md)** | **Italiano**
 
-Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.2 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
+Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.3 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
 
 ## Contenuti
 
@@ -303,6 +303,8 @@ Questo elenco compare sopra l'elenco delle schede solo quando una scheda richied
 
 Per assegnare una macchina a una scheda, cercare il suo numero di serie nell'elenco, scegliere la macchina in **Assegna alla macchina** e premere « Assegna ». La scheda salva la macchina nella propria memoria e si riavvia: entro un minuto esce da questo elenco e compare nell'elenco delle schede sotto la sua macchina. In quel momento la scheda deve essere accesa e online. Una macchina che ha già una scheda online non può essere assegnata a un'altra scheda: spegnere l'altra scheda, o assegnarle prima un'altra macchina.
 
+Una scheda che ha già una macchina può essere spostata su un'altra allo stesso modo, dalla colonna **Assegna alla macchina** dell'elenco delle schede. La colonna mostra « Fuori linea » per una scheda che non si è annunciata negli ultimi minuti: una scheda si annuncia ogni due minuti, quindi una scheda appena accesa può richiedere questo tempo prima di essere proposta.
+
 La macchina è salvata nella scheda, non nell'immagine firmware: viene mantenuta dopo gli aggiornamenti del firmware, e la scheda continua a funzionare con essa quando il backend è offline. La macchina si può anche inserire nel campo **ID della macchina** del portale di configurazione WiFi della scheda.
 
 # Aggiornamento firmware delle schede
@@ -418,6 +420,11 @@ L'interfaccia si adatta a telefoni e tablet. Il menu è raccolto in un pulsante,
 ![Stato macchine su un telefono](media/IT_dashboard_mobile.png)
 
 # Note di rilascio
+
+## 1.1.3 (dicembre 2026)
+
+-   Una macchina può essere assegnata a qualsiasi scheda online dall'elenco delle schede della pagina Sistema, anche a una scheda che ne ha già una.
+-   Una scheda resta online tra due dei suoi annunci: veniva mostrata fuori linea, e non poteva ricevere una macchina, per una parte del tempo.
 
 ## 1.1.2 (dicembre 2026)
 

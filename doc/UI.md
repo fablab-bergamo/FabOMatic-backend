@@ -1,8 +1,8 @@
-# FabOMatic backend: user manual (release 1.1.2)
+# FabOMatic backend: user manual (release 1.1.3)
 
 **English** | **[Italiano](UI.it.md)**
 
-This manual describes the web interface of the FabOMatic backend. It covers release 1.1.2 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+This manual describes the web interface of the FabOMatic backend. It covers release 1.1.3 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
 
 ## Contents
 
@@ -303,6 +303,8 @@ This list appears above the boards list only when a board needs attention:
 
 To give a machine to a board, find its serial number in the list, choose the machine in **Assign to machine** and press « Assign ». The board saves the machine in its own memory and restarts: within a minute it leaves this list and appears in the boards list under its machine. The board must be switched on and online at that moment. A machine which already has a board online cannot be given to another board: switch the other board off, or give it another machine first.
 
+A board which already has a machine can be moved to another one in the same way, from the **Assign to machine** column of the boards list. The column shows « Offline » for a board which has not announced itself in the last minutes: a board announces itself every two minutes, so a board which has just been switched on can take that long to be offered.
+
 The machine is saved in the board, not in the firmware image: it is kept across firmware updates, and the board keeps working with it when the backend is offline. The machine can also be entered in the **Machine ID** field of the WiFi configuration portal of the board.
 
 # Firmware update of the boards
@@ -418,6 +420,11 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 ![Machines status on a phone](media/dashboard_mobile.png)
 
 # Release notes
+
+## 1.1.3 (December 2026)
+
+-   A machine can be given to any online board from the boards list of the System page, also to a board which already has one.
+-   A board stays online between two of its announces: it was shown offline, and could not be given a machine, part of the time.
 
 ## 1.1.2 (December 2026)
 

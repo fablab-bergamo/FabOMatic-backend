@@ -10,7 +10,7 @@ from importlib.metadata import version
 from FabOMatic.conf import FabConfig
 from .authentication import backend_admin_required
 from FabOMatic.database.repositories import BoardsRepository, MachineRepository
-from .routes_boards import boards_to_configure
+from .routes_boards import boards_to_configure, online_serials
 from .webapplication import DBSession, app
 import logging
 import os
@@ -61,6 +61,8 @@ def system():
         db_file=db_file,
         boards=boards,
         to_configure=boards_to_configure(session),
+        # Any board which is online can be given another machine, not only the ones to configure
+        online_serials=online_serials(),
         machines=MachineRepository(session).get_all(),
     )
 
