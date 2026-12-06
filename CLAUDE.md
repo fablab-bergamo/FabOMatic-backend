@@ -31,6 +31,7 @@ FabOMatic-backend/
 │   ├── logic/               # Business logic
 │   │   ├── MachineLogic.py
 │   │   ├── MsgMapper.py     # MQTT message handling
+│   │   ├── BoardOTA.py      # Firmware update of the boards: host side of the ArduinoOTA protocol
 │   │   └── WeeklySummary.py # Weekly usage summary emails (since v1.0.1)
 │   ├── mqtt/                # MQTT communication
 │   │   ├── MQTTInterface.py
@@ -157,6 +158,7 @@ flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statist
    - Web server secret key
    - `[email]` SMTP settings (server/port/TLS/username/password/sender) — used for password reset and weekly summary emails
    - `[weekly_summary]` — `enabled` flag and `language` (en/it) for the weekly usage summary email feature
+   - `[ota]` (optional) — `password` and `port` used to push firmware images to the boards (`/boards/ota`)
 
 **⚠️ `src/FabOMatic/conf/settings.toml` is tracked in git and is NOT a template — it holds real per-deployment secrets (SMTP password, Flask `secret_key`).** Never commit real credentials into it; treat any value currently in that file as compromised (see Known Security Issues below).
 
@@ -202,6 +204,7 @@ Tests need a Mosquitto broker on `localhost:1883` and compiled translations (`py
   Its `TestKnownBugs` class holds open defects as `expectedFailure`: remove the decorator when fixing one.
   **Never POST `/reboot`, `/update_app` or `/restart_app` as an admin in a test: they act on the host.**
 - `tests/test_libraries.py` — smoke tests of the third-party libraries; run them after any dependency upgrade.
+- `tests/test_ota.py` — firmware update of the boards against a simulated board (`FakeBoard`, written after `ArduinoOTA.cpp`); no hardware needed.
 - Other modules cover the database, business logic, MQTT, configuration and migrations.
 
 ## CI/CD Pipeline
@@ -565,9 +568,9 @@ ls tests/databases/
 - Regular database maintenance with `--purge` command
 - Use systemd for production deployment instead of development server
 
-## Current Version: 1.1.0
+## Current Version: 1.1.1
 
-Last updated: December 2026 (release 1.1.0: UX/mobile fixes, review bug fixes, Python 3.12 and dependency updates)
+Last updated: December 2026 (release 1.1.1: firmware update of the boards over the network, OTA)
 
 ---
 
