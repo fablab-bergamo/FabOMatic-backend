@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 from tests.common import get_empty_test_db  # must come first: switches FabConfig to the test settings
 from FabOMatic.conf import FabConfig
-from FabOMatic.database.models import Intervention, Machine, MachineType, Maintenance, Role, Use, User
+from FabOMatic.database.models import Board, Intervention, Machine, MachineType, Maintenance, Role, Use, User
+from FabOMatic.logic.BoardOTA import OTAManager
 from FabOMatic.logic.MachineLogic import MachineLogic
 from FabOMatic.mqtt.MQTTInterface import MQTTInterface
 from FabOMatic.web import webapplication
@@ -31,6 +32,7 @@ LIST_PAGES = [
     "/roles",
     "/machinetypes",
     "/settings",
+    "/boards/ota",
 ]
 FORM_PAGES = [
     "/users/add",
@@ -111,12 +113,12 @@ class TestWebAccess(WebTestCase):
 
     def test_anonymous_is_rejected(self):
         client = self.client()
-        for url in LIST_PAGES + FORM_PAGES + ["/system", "/download_db", "/users/export"]:
+        for url in LIST_PAGES + FORM_PAGES + ["/system", "/download_db", "/users/export", "/boards/ota/status"]:
             self.assertEqual(client.get(url).status_code, 401, url)
 
     def test_non_admin_is_forbidden(self):
         client = self.client(STAFF)
-        for url in LIST_PAGES + FORM_PAGES + ["/system", "/download_db", "/users/export"]:
+        for url in LIST_PAGES + FORM_PAGES + ["/system", "/download_db", "/users/export", "/boards/ota/status"]:
             self.assertEqual(client.get(url).status_code, 403, url)
 
     def test_system_actions_need_post_and_admin(self):
@@ -397,6 +399,117 @@ class TestDatabaseConnections(WebTestCase):
                     self.assertEqual(webapplication.engine.pool.checkedout(), 0, url)
         finally:
             gc.enable()
+
+
+class TestBoardsOTA(WebTestCase):
+    """Firmware update page. The uploads themselves are tested in test_ota.py: here nothing goes on the network."""
+
+    BUILD = "hardware-rev0-it_IT"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        now = time()
+        with cls.db.getSession() as session:
+            session.get(Machine, 1).last_seen = now  # online, but in use (see the open use of WebTestCase)
+            session.add_all(
+                [
+                    Machine(machine_id=2, machine_name="PRINTER 1", machine_type_id=1, last_seen=now),
+                    Machine(machine_id=3, machine_name="DRILL 1", machine_type_id=1, last_seen=now - 3600),
+                    Machine(machine_id=4, machine_name="CNC 1", machine_type_id=1, last_seen=now),
+                    Board(board_id=1, machine_id=1, ip_address="10.0.0.1", fw_version=cls.BUILD + ",1.0", last_seen=now),
+                    Board(board_id=2, machine_id=2, ip_address="10.0.0.2", fw_version=cls.BUILD + ",1.0", last_seen=now),
+                    Board(board_id=3, machine_id=3, ip_address="10.0.0.3", fw_version=cls.BUILD + ",1.0", last_seen=now),
+                    Board(board_id=4, machine_id=4, ip_address="10.0.0.4", fw_version="0.6.7", last_seen=now),
+                ]
+            )
+            session.commit()
+
+    def setUp(self):
+        self.uploads = []
+        self.manager = OTAManager(lambda host, image, password, port, progress: self.uploads.append((host, password)))
+        patcher = patch("FabOMatic.web.routes_boards.ota_manager", self.manager)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    @staticmethod
+    def image(build=BUILD):
+        header = bytearray(24)
+        header[0] = 0xE9
+        return bytes(header) + b"\x00" + build.encode() + b"\x00" + bytes(2000)
+
+    def start(self, boards, data=None, credentials=ADMIN, **form):
+        if data is None:
+            data = self.image()
+        form = {"board_id": [str(board) for board in boards], **form}
+        if data is not False:
+            form["firmware"] = (io.BytesIO(data), "firmware.bin")
+        response = self.client(credentials).post("/boards/ota", data=form, content_type="multipart/form-data")
+        self.manager.wait(5)
+        return response
+
+    def test_start_needs_admin(self):
+        self.assertEqual(self.client().post("/boards/ota").status_code, 401)
+        self.assertEqual(self.start([2], credentials=STAFF).status_code, 403)
+        self.assertEqual(self.uploads, [])
+
+    def test_page_lists_boards(self):
+        page = self.client(ADMIN).get("/boards/ota").data.decode()
+        for name in ["LASER 1", "PRINTER 1", "DRILL 1", "10.0.0.2"]:
+            self.assertIn(name, page)
+
+    def test_status(self):
+        status = self.client(ADMIN).get("/boards/ota/status").get_json()
+        self.assertFalse(status["busy"])
+        boards = {board["board_id"]: board for board in status["boards"]}
+        self.assertEqual((boards[1]["online"], boards[1]["in_use"], boards[1]["selectable"]), (True, True, False))
+        self.assertEqual((boards[2]["online"], boards[2]["in_use"], boards[2]["selectable"]), (True, False, True))
+        self.assertEqual((boards[3]["online"], boards[3]["selectable"]), (False, False))
+
+    def test_update_of_an_idle_online_board(self):
+        response = self.start([2], password="s3cret")
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.uploads, [("10.0.0.2", "s3cret")])
+        status = self.client(ADMIN).get("/boards/ota/status").get_json()
+        self.assertEqual([(job["machine_name"], job["state"]) for job in status["jobs"]], [("PRINTER 1", "success")])
+        self.assertNotIn("s3cret", str(status))
+
+    def test_password_of_the_configuration_is_the_default(self):
+        settings = {**FabConfig.loadSettings(), "ota": {"password": "configured", "port": 3232}}
+        with patch.object(FabConfig, "loadSettings", return_value=settings):
+            self.start([2])
+            self.start([2], password="typed")
+        self.assertEqual(self.uploads, [("10.0.0.2", "configured"), ("10.0.0.2", "typed")])
+
+    def test_refused_requests(self):
+        cases = {
+            "machine in use": self.start([1]),
+            "board offline": self.start([3]),
+            "one bad board refuses all": self.start([2, 3]),
+            "unknown board": self.start([99]),
+            "no board": self.start([]),
+            "no file": self.start([2], data=False),
+            "not a firmware": self.start([2], data=b"SQLite format 3\x00" + bytes(100)),
+            "other build": self.start([2], data=self.image("hardware-rev0-en_US")),
+            "build of the board unknown": self.start([4]),
+        }
+        for case, response in cases.items():
+            self.assertEqual(response.status_code, 302, case)
+        self.assertEqual(self.uploads, [])
+        self.assertEqual(self.manager.status()["jobs"], [])
+
+    def test_other_build_can_be_forced(self):
+        self.start([2, 4], data=self.image("hardware-rev0-en_US"), force="on")
+        self.assertEqual([host for host, _password in self.uploads], ["10.0.0.2", "10.0.0.4"])
+
+    def test_forcing_does_not_update_a_machine_in_use(self):
+        self.start([1], force="on")
+        self.assertEqual(self.uploads, [])
+
+    def test_settings_page_does_not_show_the_password(self):
+        settings = {**FabConfig.loadSettings(), "ota": {"password": "configured", "port": 3232}}
+        with patch.object(FabConfig, "loadSettings", return_value=settings):
+            self.assertNotIn(b"configured", self.client(ADMIN).get("/settings").data)
 
 
 class TestKnownBugs(WebTestCase):

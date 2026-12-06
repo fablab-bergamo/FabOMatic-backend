@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 09:52+0100\n"
+"POT-Creation-Date: 2026-12-06 10:38+0100\n"
 "PO-Revision-Date: 2024-02-24 11:47+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -88,6 +88,7 @@ msgstr ""
 #: flask_app/templates/edit_intervention.html:16
 #: flask_app/templates/edit_maintenance.html:30
 #: flask_app/templates/view_authorizations.html:51
+#: flask_app/templates/view_boards_ota.html:55
 #: flask_app/templates/view_interventions.html:47
 #: flask_app/templates/view_maintenances.html:44
 #: flask_app/templates/view_system.html:174
@@ -324,7 +325,9 @@ msgstr ""
 msgid "Machine types"
 msgstr ""
 
-#: flask_app/templates/base_body.html:66 flask_app/templates/view_system.html:5
+#: flask_app/templates/base_body.html:66
+#: flask_app/templates/view_boards_ota.html:5
+#: flask_app/templates/view_system.html:5
 #, fuzzy
 msgid "System"
 msgstr "System info"
@@ -740,6 +743,117 @@ msgstr ""
 msgid "Export table"
 msgstr ""
 
+#: flask_app/templates/view_boards_ota.html:6
+#: flask_app/templates/view_boards_ota.html:12
+#: flask_app/templates/view_boards_ota.html:59
+#: flask_app/templates/view_system.html:219
+msgid "Firmware update"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:13
+msgid "Load a firmware image on the boards over the network (OTA)"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:17
+msgid "Load this firmware on the selected boards now?"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:20
+#: flask_app/templates/view_boards_ota.html:25
+msgid "Firmware image"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:29
+#: flask_app/templates/view_settings.html:191
+msgid "OTA password"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:35
+msgid "Leave empty to use the password of the configuration."
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:37
+msgid ""
+"Password compiled in the firmware running on the boards. It can be saved "
+"in the configuration."
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:47
+#: flask_app/templates/view_system.html:165
+msgid "Boards list"
+msgstr "Boards list"
+
+#: flask_app/templates/view_boards_ota.html:56
+#: flask_app/templates/view_system.html:175
+msgid "IP address"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:57
+#: flask_app/templates/view_system.html:176
+msgid "FW Version"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:58
+#: flask_app/templates/view_machines.html:60
+#: flask_app/templates/view_users.html:63
+#, fuzzy
+msgid "Status"
+msgstr "System status"
+
+#: flask_app/templates/view_boards_ota.html:82
+msgid "No board has announced itself yet."
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:93
+msgid ""
+"Load the image even if it is a different build from the one running on "
+"the board (other hardware or language)"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:97
+msgid "Update selected boards"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:106
+msgid ""
+"Only boards which are online, with an idle machine, can be updated. "
+"Boards are updated one after the other; each upload takes one to two "
+"minutes. After the upload the board restarts by itself and announces its "
+"new version here."
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:113
+msgid "Online"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:114
+msgid "Offline"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:115
+msgid "Machine in use"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:116
+msgid "Waiting"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:117
+msgid "Uploading"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:118
+msgid "Loaded, the board restarts"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:119
+msgid "Failed"
+msgstr ""
+
+#: flask_app/templates/view_boards_ota.html:120
+msgid "Update of the boards in progress with"
+msgstr ""
+
 #: flask_app/templates/view_interventions.html:13
 msgid "Track maintenance interventions and repairs"
 msgstr ""
@@ -854,12 +968,6 @@ msgstr ""
 #: flask_app/templates/view_machines.html:59
 msgid "Usage"
 msgstr ""
-
-#: flask_app/templates/view_machines.html:60
-#: flask_app/templates/view_users.html:63
-#, fuzzy
-msgid "Status"
-msgstr "System status"
 
 #: flask_app/templates/view_machines.html:62
 #: flask_app/templates/view_system.html:178
@@ -1126,20 +1234,36 @@ msgstr ""
 msgid "Language for weekly summary emails."
 msgstr ""
 
-#: flask_app/templates/view_settings.html:190
+#: flask_app/templates/view_settings.html:187
+#, fuzzy
+msgid "Firmware update Settings"
+msgstr "Database info"
+
+#: flask_app/templates/view_settings.html:194
+msgid ""
+"Password compiled in the firmware of the boards. Leave empty to keep "
+"current password."
+msgstr ""
+
+#: flask_app/templates/view_settings.html:197
+#, fuzzy
+msgid "OTA port"
+msgstr "System status"
+
+#: flask_app/templates/view_settings.html:212
 msgid "Save Configuration"
 msgstr ""
 
-#: flask_app/templates/view_settings.html:193
+#: flask_app/templates/view_settings.html:215
 msgid "Cancel"
 msgstr ""
 
-#: flask_app/templates/view_settings.html:198
+#: flask_app/templates/view_settings.html:220
 #: flask_app/templates/view_system.html:150
 msgid "Restart the application now?"
 msgstr ""
 
-#: flask_app/templates/view_settings.html:199
+#: flask_app/templates/view_settings.html:221
 #, fuzzy
 msgid "Restart Application"
 msgstr "Application info"
@@ -1249,20 +1373,8 @@ msgstr "Application info"
 msgid "Restart application"
 msgstr "Application info"
 
-#: flask_app/templates/view_system.html:165
-msgid "Boards list"
-msgstr "Boards list"
-
 #: flask_app/templates/view_system.html:173
 msgid "Serial number"
-msgstr ""
-
-#: flask_app/templates/view_system.html:175
-msgid "IP address"
-msgstr ""
-
-#: flask_app/templates/view_system.html:176
-msgid "FW Version"
 msgstr ""
 
 #: flask_app/templates/view_system.html:177
@@ -1455,6 +1567,43 @@ msgstr ""
 msgid "Authorizations added successfully"
 msgstr ""
 
+#: web/routes_boards.py:76
+msgid "Select a firmware image"
+msgstr ""
+
+#: web/routes_boards.py:81
+msgid "This file is not an ESP32 firmware image"
+msgstr ""
+
+#: web/routes_boards.py:86
+msgid "Select at least one board"
+msgstr ""
+
+#: web/routes_boards.py:93
+#, fuzzy
+msgid "Unknown board"
+msgstr ""
+
+#: web/routes_boards.py:99
+msgid "Boards offline or with a machine in use: "
+msgstr ""
+
+#: web/routes_boards.py:108
+msgid "The image is not the same firmware build as the one running on: "
+msgstr ""
+
+#: web/routes_boards.py:111
+msgid "Confirm the load of a different build to proceed."
+msgstr ""
+
+#: web/routes_boards.py:124
+msgid "A firmware update is already running"
+msgstr ""
+
+#: web/routes_boards.py:127
+msgid "Firmware update started"
+msgstr ""
+
 #: web/routes_interventions.py:81 web/routes_interventions.py:119
 msgid "Intervention not found"
 msgstr ""
@@ -1632,55 +1781,55 @@ msgstr ""
 msgid "Registration added successfully."
 msgstr ""
 
-#: web/webapplication.py:105
+#: web/webapplication.py:126
 msgid "hours"
 msgstr ""
 
-#: web/webapplication.py:107
+#: web/webapplication.py:128
 msgid "hour"
 msgstr ""
 
-#: web/webapplication.py:110
+#: web/webapplication.py:131
 msgid "minutes"
 msgstr ""
 
-#: web/webapplication.py:112
+#: web/webapplication.py:133
 msgid "minute"
 msgstr ""
 
-#: web/webapplication.py:138
+#: web/webapplication.py:159
 msgid "seconds ago"
 msgstr ""
 
-#: web/webapplication.py:140
+#: web/webapplication.py:161
 msgid "second ago"
 msgstr ""
 
-#: web/webapplication.py:143
+#: web/webapplication.py:164
 msgid "minutes ago"
 msgstr ""
 
-#: web/webapplication.py:145
+#: web/webapplication.py:166
 msgid "minute ago"
 msgstr ""
 
-#: web/webapplication.py:148
+#: web/webapplication.py:169
 msgid "hours ago"
 msgstr ""
 
-#: web/webapplication.py:150
+#: web/webapplication.py:171
 msgid "hour ago"
 msgstr ""
 
-#: web/webapplication.py:153
+#: web/webapplication.py:174
 msgid "days ago"
 msgstr ""
 
-#: web/webapplication.py:155
+#: web/webapplication.py:176
 msgid "day ago"
 msgstr ""
 
-#: web/webapplication.py:171
+#: web/webapplication.py:192
 msgid "Record not found"
 msgstr ""
 
