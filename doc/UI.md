@@ -52,7 +52,7 @@ After installation, a default administrator account is created with the email ad
 
 ## Password reset
 
-Click « Forgot your password? » on the login page and enter your email address. You receive an email with a link to choose a new password. The link is valid for 30 minutes. This requires working email settings (see [Configuration editor](#configuration-editor)).
+Click « Forgot your password? » on the login page and enter your email address. You receive an email with a link to choose a new password, of at least 8 characters. The link is valid for 30 minutes and works once. It points to the **Base URL** of the configuration, or to the name of the server when no Base URL is set. This requires working email settings (see [Configuration editor](#configuration-editor)).
 
 ![Password reset request](media/forgot_password.png)
 
@@ -267,7 +267,7 @@ This page gives an overview of the host server, maintenance functions, and the l
 Database info
 
 -   **Download DB**: downloads the SQLite database, for backups.
--   **Restore database**: uploads a database file which replaces the current one. The file must have the `.sqldb` extension. The previous database is kept beside it with the `.bak` extension.
+-   **Restore database**: uploads a database file which replaces the current one. The file must have the `.sqldb` extension and be a database of this application, of this version or an older one: any other file is refused and the current database is kept. The previous database is kept beside it with the `.bak` extension.
 
 System info
 
@@ -363,15 +363,15 @@ MQTT Settings
 
 Web Application Settings
 
--   **Secret Key**: key used by Flask to protect the sessions. **Change it to a random string.**
+-   **Secret Key**: key which signs the sessions and the password reset links. A random key is created at the first start. It is never displayed: leave it empty to keep the current one. A new key logs every user out.
 -   **Default Admin Email**: email of the default administrator, used for the first login and when the database is created
--   **Base URL**: external address of the application, used for the links in emails
+-   **Base URL**: external address of the application, used for the links in emails (password reset, weekly summary), for example `fabpi.local:23336`. When empty, the name of the server is used
 
 Email Settings
 
 -   **SMTP Server** and **SMTP Port** (typically `587` with TLS)
 -   **Use TLS**
--   **Username** and **Password**: leave the password empty to keep the current one
+-   **Username** and **Password**: the password is never displayed, leave it empty to keep the current one
 -   **Sender Email**: address used as sender of the emails
 
 Weekly Summary Settings
@@ -411,7 +411,7 @@ To use this function:
 
 # Excel export
 
-Most lists have an « Export to Excel » or « Export table » button below the table. It exports the underlying database tables as an Excel file.
+Most lists have an « Export to Excel » or « Export table » button below the table. It exports the underlying database tables as an Excel file. Passwords are not exported.
 
 # Use on phones
 
