@@ -157,7 +157,15 @@ class UserRepository(BaseRepository):
         Returns:
             Optional[User]: The user object if found, None otherwise.
         """
-        return self.db_session.query(User).filter_by(card_UUID=card_uuid).first()
+        if not isinstance(card_uuid, str) or not card_uuid:
+            return None
+        # The card ID is hexadecimal: "0BADF00D" typed in the web interface is the card "0badf00d" of a board
+        return (
+            self.db_session.query(User)
+            .filter(func.lower(User.card_UUID) == card_uuid.lower())
+            .order_by(User.user_id)
+            .first()
+        )
 
     def getUserUses(self, user: User) -> List[Use]:
         """Get all the uses of a user.

@@ -5,11 +5,32 @@
 import re
 
 from flask import render_template, request, redirect, url_for, flash
-from flask_login import login_required
+from flask_login import current_user, login_required
 from flask_babel import gettext
+from sqlalchemy import func
 from FabOMatic.database.models import User, Role, UnknownCard
 from FabOMatic.web.authentication import backend_admin_required, send_reset_email
 from .webapplication import DBSession, app, export_tables
+
+
+def card_holder(session, card_UUID: str | None, except_user_id: int | None = None) -> User | None:
+    """User who already has a card, whatever the case of its hexadecimal digits."""
+    if not card_UUID:
+        return None
+    query = session.query(User).filter(func.lower(User.card_UUID) == card_UUID.lower())
+    if except_user_id is not None:
+        query = query.filter(User.user_id != except_user_id)
+    return query.first()
+
+
+def email_holder(session, email: str | None, except_user_id: int | None = None) -> User | None:
+    """User who already has an email address. The address of a deleted user is free again."""
+    if not email:
+        return None
+    query = session.query(User).filter(User.deleted.is_(False), func.lower(User.email) == email.lower())
+    if except_user_id is not None:
+        query = query.filter(User.user_id != except_user_id)
+    return query.first()
 
 
 @app.route("/users", methods=["GET"])
@@ -66,7 +87,7 @@ def create_user():
         flash(gettext("Invalid card UUID. Please enter either 8 hexadecimal characters or leave it empty."), "error")
         return redirect(url_for("view_users"))
 
-    check_user = session.query(User).filter(User.card_UUID.isnot(None)).filter_by(card_UUID=card_UUID).one_or_none()
+    check_user = card_holder(session, card_UUID)
     if check_user:
         flash(
             f"This card ID ({card_UUID}) is already assigned to another user ({check_user.name} {check_user.surname})",
@@ -74,9 +95,20 @@ def create_user():
         )
         return redirect(url_for("view_users"))
 
+    # The email address identifies the user at login and for a password reset: one user per address
+    email = user_data["email"].strip()
+    check_user = email_holder(session, email)
+    if check_user:
+        flash(
+            gettext("This email address is already used by another user")
+            + f" ({check_user.name} {check_user.surname})",
+            "error",
+        )
+        return redirect(url_for("add_user"))
+
     # Validate weekly summary flag requires email
     receive_weekly_summary = user_data.get("receive_weekly_summary", "off") == "on"
-    if receive_weekly_summary and not user_data.get("email"):
+    if receive_weekly_summary and not email:
         flash(gettext("Cannot enable weekly summary emails without an email address."), "error")
         return redirect(url_for("add_user"))
 
@@ -86,7 +118,7 @@ def create_user():
         role_id=user_data["role_id"],
         disabled=user_data.get("disabled", "off") == "on",
         card_UUID=card_UUID,
-        email=user_data["email"],
+        email=email,
         receive_weekly_summary=receive_weekly_summary,
     )
     session.add(new_user)
@@ -139,10 +171,8 @@ def update_user():
         if card_UUID == "" or card_UUID == "None":
             card_UUID = None
 
-        check_user = (
-            session.query(User).filter(User.card_UUID.isnot(None)).filter_by(card_UUID=card_UUID).one_or_none()
-        )
-        if check_user and check_user.user_id != user.user_id:
+        check_user = card_holder(session, card_UUID, except_user_id=user.user_id)
+        if check_user:
             flash(
                 gettext("This card ID is already assigned to another user")
                 + f" ({check_user.name} {check_user.surname})",
@@ -150,18 +180,42 @@ def update_user():
             )
             return redirect(url_for("edit_user", user_id=user.user_id))
 
+        # Only a new address is checked: users who already share one can still be edited
+        email = user_data["email"].strip()
+        if email.lower() != (user.email or "").lower():
+            check_user = email_holder(session, email, except_user_id=user.user_id)
+            if check_user:
+                flash(
+                    gettext("This email address is already used by another user")
+                    + f" ({check_user.name} {check_user.surname})",
+                    "error",
+                )
+                return redirect(url_for("edit_user", user_id=user.user_id))
+
         # Validate weekly summary flag requires email
         receive_weekly_summary = user_data.get("receive_weekly_summary", "off") == "on"
-        if receive_weekly_summary and not user_data.get("email"):
+        if receive_weekly_summary and not email:
             flash(gettext("Cannot enable weekly summary emails without an email address."), "error")
             return redirect(url_for("edit_user", user_id=user.user_id))
+
+        disabled = user_data.get("disabled", "off") == "on"
+        if user.user_id == current_user.user_id:
+            # Whoever is logged in stays an administrator: the backend always has one who can log in
+            role_id = user_data.get("role_id", type=int)
+            role = session.get(Role, role_id) if role_id is not None else None
+            if disabled or role is None or not role.backend_admin:
+                flash(
+                    gettext("You cannot disable your own user or remove its backend administration role."),
+                    "error",
+                )
+                return redirect(url_for("edit_user", user_id=user.user_id))
 
         user.name = user_data["name"]
         user.surname = user_data["surname"]
         user.role_id = user_data["role_id"]
         user.card_UUID = card_UUID
-        user.disabled = user_data.get("disabled", "off") == "on"
-        user.email = user_data["email"]
+        user.disabled = disabled
+        user.email = email
         user.receive_weekly_summary = receive_weekly_summary
         session.commit()
         return redirect(url_for("view_users"))
@@ -179,6 +233,9 @@ def delete_user(user_id):
         return gettext("User not found"), 404
 
     if request.method == "POST":
+        if user.user_id == current_user.user_id:
+            flash(gettext("You cannot delete your own user."), "error")
+            return redirect(url_for("view_users"))
         user.deleted = True
         user.card_UUID = None
         session.commit()

@@ -3,7 +3,7 @@
 # pylint: disable=C0116
 
 from flask import render_template, request, redirect, url_for, flash
-from flask_login import login_required
+from flask_login import current_user, login_required
 from flask_babel import gettext
 from .authentication import backend_admin_required
 from sqlalchemy.exc import IntegrityError
@@ -67,10 +67,15 @@ def edit_role(role_id):
         return redirect(url_for("roles"))
 
     if request.method == "POST":
+        backend_admin = request.form.get("backend_admin", "off") == "on"
+        if role.role_id == current_user.role_id and not backend_admin:
+            # Same rule as for the users: whoever is logged in stays an administrator
+            flash(gettext("You cannot remove the backend administration from your own role."), "error")
+            return redirect(url_for("edit_role", role_id=role_id))
         role.role_name = request.form["role_name"]
         role.authorize_all = request.form.get("authorize_all", "off") == "on"
         role.maintenance = request.form.get("maintenance", "off") == "on"
-        role.backend_admin = request.form.get("backend_admin", "off") == "on"
+        role.backend_admin = backend_admin
         session.add(role)
         try:
             session.commit()

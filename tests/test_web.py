@@ -775,6 +775,124 @@ class TestSecretsStayOnTheServer(WebTestCase):
         self.assertIsNone(self.client().get("/about").headers.get("Cache-Control"))
 
 
+class TestAccountIntegrity(WebTestCase):
+    """One user per email and per card, and an administrator cannot lock itself out (audit M6)."""
+
+    MEMBER = {"name": "New", "surname": "Member", "email": "", "role_id": "3", "card_UUID": ""}
+    ADA = {"user_id": 1, "name": "Ada", "surname": "Admin", "email": ADMIN[0], "role_id": "1", "card_UUID": "aaaaaaaa"}
+
+    def count(self, **criteria):
+        with self.db.getSession() as session:
+            return session.query(User).filter_by(**criteria).count()
+
+    def test_email_is_unique(self):
+        client = self.client(ADMIN)
+        for email in [ADMIN[0], ADMIN[0].upper(), f" {ADMIN[0]} "]:
+            response = client.post("/users/create", data={**self.MEMBER, "name": "Twin", "email": email},
+                                   follow_redirects=True)
+            self.assertIn(b"alert-danger", response.data, email)
+        self.assertEqual(self.count(name="Twin"), 0)
+
+        # An existing user cannot take the address of another one
+        client.post("/users/update", data={**self.MEMBER, "user_id": 2, "name": "Stan", "email": ADMIN[0]})
+        with self.db.getSession() as session:
+            self.assertEqual(session.get(User, 2).email, STAFF[0])
+        self.client(ADMIN)  # still logs in the administrator
+
+    def test_email_rules_do_not_block_normal_edits(self):
+        client = self.client(ADMIN)
+        # Several users without email
+        for name in ["NoMail1", "NoMail2"]:
+            client.post("/users/create", data={**self.MEMBER, "name": name})
+        self.assertEqual(self.count(email=""), 2)
+        # The address of a deleted user is free
+        client.post("/users/create", data={**self.MEMBER, "name": "Back", "email": "gone@test.org"})
+        self.assertEqual(self.count(name="Back", email="gone@test.org"), 1)
+        # A user keeps its own address, also when the case changes
+        client.post("/users/update", data={**self.ADA, "name": "Ada2", "email": ADMIN[0].upper()})
+        self.assertEqual(self.count(name="Ada2", email=ADMIN[0].upper()), 1)
+        client.post("/users/update", data=self.ADA)
+        # Users who shared an address before this rule can still be edited
+        with self.db.getSession() as session:
+            session.add_all([
+                User(user_id=80, name="Parent", surname="S", role_id=3, email="family@test.org"),
+                User(user_id=81, name="Child", surname="S", role_id=3, email="family@test.org"),
+            ])
+            session.commit()
+        client.post("/users/update", data={**self.MEMBER, "user_id": 81, "name": "Kid", "email": "family@test.org"})
+        self.assertEqual(self.count(name="Kid"), 1)
+
+    def test_card_is_unique_whatever_the_case(self):
+        client = self.client(ADMIN)
+        client.post("/users/create", data={**self.MEMBER, "name": "Clone", "card_UUID": "AAAAAAAA"})
+        self.assertEqual(self.count(name="Clone"), 0)
+        client.post("/users/update", data={**self.MEMBER, "user_id": 2, "name": "Stan", "card_UUID": "AAAAaaaa"})
+        with self.db.getSession() as session:
+            self.assertIsNone(session.get(User, 2).card_UUID)
+        # A user can retype its own card in another case
+        client.post("/users/update", data={**self.ADA, "card_UUID": "AAAAAAAA"})
+        self.assertEqual(self.count(card_UUID="AAAAAAAA"), 1)
+        client.post("/users/update", data=self.ADA)
+
+    def test_board_finds_the_card_whatever_the_case(self):
+        with self.db.getSession() as session:
+            session.add(User(user_id=90, name="Upper", surname="Case", role_id=2, card_UUID="0BADF00D"))
+            session.commit()
+        logic = MachineLogic(1)
+        for uid, name in [("0badf00d", "Upper"), ("0BADF00D", "Upper"), ("AAAAAAAA", "Ada"), ("aaaaaaaa", "Ada")]:
+            answer = json.loads(logic.isAuthorized(uid).serialize())
+            self.assertEqual((answer["is_valid"], answer["name"]), (True, name), uid)
+        for uid in ["ffffffff", "", None, 12345678, ["aaaaaaaa"], {"uid": "aaaaaaaa"}]:
+            answer = json.loads(logic.isAuthorized(uid).serialize())
+            self.assertFalse(answer["is_valid"], uid)
+
+    def test_administrator_cannot_lock_itself_out(self):
+        client = self.client(ADMIN)
+        for case, change in [("disable", {"disabled": "on"}), ("demote", {"role_id": "3"}), ("no role", {"role_id": ""})]:
+            response = client.post("/users/update", data={**self.ADA, **change}, follow_redirects=True)
+            self.assertIn(b"alert-danger", response.data, case)
+        response = client.post("/users/delete/1", follow_redirects=True)
+        self.assertIn(b"alert-danger", response.data)
+        with self.db.getSession() as session:
+            ada = session.get(User, 1)
+            self.assertEqual((ada.role_id, ada.disabled, ada.deleted, ada.card_UUID), (1, False, False, "aaaaaaaa"))
+        self.assertEqual(client.get("/users").status_code, 200)
+
+        # Its other details can be changed, and other administrators can be demoted, disabled and deleted
+        client.post("/users/update", data={**self.ADA, "surname": "Lovelace"})
+        self.assertEqual(self.count(surname="Lovelace"), 1)
+        other = {"user_id": 5, "name": "Leaving", "surname": "Admin", "email": "leaving@test.org", "card_UUID": ""}
+        client.post("/users/update", data={**other, "role_id": "3", "disabled": "on"})
+        client.post("/users/delete/5")
+        with self.db.getSession() as session:
+            leaving = session.get(User, 5)
+            self.assertEqual((leaving.role_id, leaving.disabled, leaving.deleted), (3, True, True))
+
+    def test_administrator_cannot_demote_its_own_role(self):
+        with self.db.getSession() as session:
+            session.add(Role(role_id=4, role_name="managers", backend_admin=True))
+            session.commit()
+            manager = User(user_id=70, name="Mana", surname="Ger", role_id=4, email="manager@test.org")
+            manager.set_password("pw")
+            session.add(manager)
+            session.commit()
+        client = self.client(("manager@test.org", "pw"))
+        response = client.post("/roles/edit/4", data={"role_name": "managers"}, follow_redirects=True)
+        self.assertIn(b"alert-danger", response.data)
+        self.assertEqual(client.get("/roles").status_code, 200)
+
+        # The role can be changed otherwise, and other roles can lose the administration
+        client.post("/roles/edit/4", data={"role_name": "bosses", "backend_admin": "on", "maintenance": "on"})
+        with self.db.getSession() as session:
+            role = session.get(Role, 4)
+            self.assertEqual((role.role_name, role.backend_admin, role.maintenance), ("bosses", True, True))
+            session.add(Role(role_id=5, role_name="helpers", backend_admin=True))
+            session.commit()
+        client.post("/roles/edit/5", data={"role_name": "helpers"})
+        with self.db.getSession() as session:
+            self.assertFalse(session.get(Role, 5).backend_admin)
+
+
 class TestCsrf(WebTestCase):
     """A form posted by another site is refused: it cannot hold the token of the session (audit H4)."""
 
