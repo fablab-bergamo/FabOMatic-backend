@@ -142,6 +142,36 @@ class TestMapper(unittest.TestCase):
         self.assertFalse(self.mapper.messageReceived(0, MachineQuery()))
         self.assertEqual(self.mqtt.replies, [])
 
+    def test_board_of_a_deleted_machine_is_listed_again(self):
+        # The machine is deleted from the web interface while its board keeps announcing itself (audit M2)
+        alive = AliveQuery(BUILD + ",1.1", "10.0.0.9", "aabbccddeeff", 1000)
+        with self.db.getSession() as session:
+            machine = Machine(machine_name="TO DELETE", machine_type_id=session.query(Machine).first().machine_type_id)
+            session.add(machine)
+            session.commit()
+            deleted_id = machine.machine_id
+        self.mapper.messageReceived(deleted_id, alive)
+        self.assertEqual(self.registry.unassigned(), [])
+
+        with self.db.getSession() as session:
+            session.delete(session.get(Machine, deleted_id))
+            session.commit()
+        self.mqtt.replies.clear()
+
+        self.mapper.messageReceived(deleted_id, alive)  # used to raise ValueError: Invalid machine
+        self.assertEqual([board.serial for board in self.registry.unassigned()], ["aabbccddeeff"])
+        self.assertEqual(self.mqtt.replies, [(deleted_id, {"request_ok": False, "message": "Invalid machine ID"})])
+        self.assertIsNone(self.mapper.getMachineLogic(deleted_id))
+
+        # The other machines are not affected, and a machine created later with this ID works
+        self.assertIsNotNone(self.mapper.getMachineLogic(self.machine_id))
+        self.assertIs(self.mapper.getMachineLogic(self.machine_id), self.mapper.getMachineLogic(self.machine_id))
+        with self.db.getSession() as session:
+            session.add(Machine(machine_id=deleted_id, machine_name="AGAIN", machine_type_id=1))
+            session.commit()
+        self.mapper.messageReceived(deleted_id, alive)
+        self.assertEqual(self.registry.unassigned(), [])
+
     def test_board_of_a_machine_is_registered(self):
         alive = AliveQuery(BUILD + ",1.1", "10.0.0.9", "aabbccddeeff", 1000)
         self.mapper.messageReceived(self.machine_id, alive)
