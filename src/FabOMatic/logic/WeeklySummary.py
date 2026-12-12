@@ -220,10 +220,8 @@ class WeeklySummaryMailer:
             return False
 
         try:
-            try:
-                base_url = FabConfig.getSetting("web", "base_url")
-            except (KeyError, TypeError):
-                base_url = "localhost:23336"
+            # The templates add the scheme
+            base_url = FabConfig.getBaseUrl().split("://", 1)[1]
 
             # Use force_locale to set the language context for Babel
             with force_locale(language):

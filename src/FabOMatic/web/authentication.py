@@ -43,6 +43,7 @@ app.config["MAIL_SEND_TIMEOUT"] = 30  # 30 seconds to send email
 mail = Mail(app)
 
 SALT = b"fablab-bg"
+MIN_PASSWORD_LENGTH = 8
 
 
 @login_manager.user_loader
@@ -111,9 +112,12 @@ def send_reset_email(user: User) -> bool:
     """
     try:
         token = user.get_reset_token(app.config["SECRET_KEY"], SALT)
+        # The address comes from the settings: the Host header of the request can be forged, and would
+        # send the token of the user to the site of somebody else.
+        link = FabConfig.getBaseUrl() + url_for("reset_token", token=token)
         msg = Message("Password Reset Request", recipients=[user.email])
         msg.body = f"""To reset your password, visit the following link:
-                {url_for('reset_token', token=token, _external=True)}
+                {link}
 
                 If you did not make this request then simply ignore this email and no changes will be made.
                 """
@@ -151,17 +155,26 @@ def forgot_password():
 @app.route("/reset_token/<token>", methods=["GET", "POST"])
 def reset_token(token):
     user_id = User.verify_reset_token(token, app.config["SECRET_KEY"], SALT)
-    if not user_id:
-        flash(gettext("That is an invalid or expired token"), "warning")
-        return redirect(url_for("forgot_password"))
-    if request.method == "POST":
-        with DBSession() as session:
-            user = session.get(User, user_id)
-            if user is None or not user.can_login():
-                flash(gettext("That is an invalid or expired token"), "warning")
-                return redirect(url_for("forgot_password"))
-            user.set_password(request.form["password"])
+    with DBSession() as session:
+        user = session.get(User, user_id) if user_id else None
+        # The token is refused once the password has been changed: a reset link works once
+        if (
+            user is None
+            or not user.can_login()
+            or not user.accepts_reset_token(token, app.config["SECRET_KEY"], SALT)
+        ):
+            flash(gettext("That is an invalid or expired token"), "warning")
+            return redirect(url_for("forgot_password"))
+        if request.method == "POST":
+            password = request.form.get("password", "")
+            if len(password) < MIN_PASSWORD_LENGTH:
+                flash(
+                    gettext("The password must have at least %(count)d characters.", count=MIN_PASSWORD_LENGTH),
+                    "danger",
+                )
+                return redirect(url_for("reset_token", token=token))
+            user.set_password(password)
             session.commit()
             flash(gettext("Your password has been updated! You are now able to log in"), "success")
             return redirect(url_for("login"))
-    return render_template("reset_token.html", title="Reset Password")
+    return render_template("reset_token.html", title="Reset Password", min_password_length=MIN_PASSWORD_LENGTH)

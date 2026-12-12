@@ -8,6 +8,7 @@ import logging
 import re
 import secrets
 import shutil
+import socket
 import tomllib
 
 import tomli_w
@@ -21,6 +22,10 @@ TEST_SETTINGS_PATH = os.path.join(MODULE_DIR, "..", "..", "tests", "test_setting
 # Anyone can sign a session cookie or a password reset link with them: they are never used.
 SECRET_KEY_PLACEHOLDER = "CHANGE-ME"
 INSECURE_SECRET_KEYS = {SECRET_KEY_PLACEHOLDER, "ç°32è+3242039ikòlòà"}
+
+# Port of the web server, and value of web.base_url in the example settings (not an address)
+WEB_PORT = 23336
+BASE_URL_PLACEHOLDER = "your.external.url.for.fabomatic"
 
 useTestSettings = False
 firstRun = True
@@ -200,6 +205,21 @@ def getSetting(section: str, setting: str) -> str:
     """
     settings = loadSettings()
     return settings[section][setting]
+
+
+def getBaseUrl() -> str:
+    """Return the address of the web application for the links sent by email, e.g. https://fabpi.local:23336
+
+    It comes from the settings (web.base_url), by default from the name of this host. It never comes from
+    the request being served: its Host header is chosen by whoever sends the request.
+    """
+    base_url = loadSettings().get("web", {}).get("base_url", "")
+    base_url = base_url.strip().rstrip("/") if isinstance(base_url, str) else ""
+    if not base_url or base_url == BASE_URL_PLACEHOLDER:
+        base_url = f"{socket.gethostname()}:{WEB_PORT}"
+    if "://" not in base_url:
+        base_url = "https://" + base_url
+    return base_url
 
 
 def isInsecureSecretKey(key) -> bool:

@@ -1,5 +1,6 @@
 """Database models for the FabOMatic application."""
 
+import hmac
 import sqlite3
 import os
 from time import time
@@ -102,9 +103,36 @@ class User(UserMixin, Base):
 
     """ Email reset """
 
+    def _password_stamp(self, key: bytes | str) -> str:
+        """A value which changes with the password, and tells nothing about it without the key."""
+        if isinstance(key, str):
+            key = key.encode()
+        return hmac.new(key, (self.password_hash or "").encode(), "sha256").hexdigest()[:32]
+
     def get_reset_token(self, key: bytes, salt: bytes) -> str:
         s = Serializer(secret_key=key, salt=salt)
-        return s.dumps({"user_id": self.user_id})
+        return s.dumps({"user_id": self.user_id, "stamp": self._password_stamp(key)})
+
+    def accepts_reset_token(self, token: str, key: bytes, salt: bytes, max_age=1800) -> bool:
+        """Tell if a reset token is valid for this user now.
+
+        A token is bound to the password it was made to replace: it stops working once the password
+        has been changed, so a reset link cannot be used twice.
+        """
+        payload = User._load_reset_token(token, key, salt, max_age)
+        if payload is None or payload.get("user_id") != self.user_id:
+            return False
+        return hmac.compare_digest(str(payload.get("stamp", "")), self._password_stamp(key))
+
+    @staticmethod
+    def _load_reset_token(token: str, key: bytes, salt: bytes, max_age=1800) -> dict | None:
+        s = Serializer(secret_key=key, salt=salt)
+        try:
+            payload = s.loads(s=token, max_age=max_age)
+        except Exception:
+            # Catches BadSignature, SignatureExpired, and other token errors
+            return None
+        return payload if isinstance(payload, dict) else None
 
     """ Static method to verify a token"""
     """ Returns the user_id if the token is valid, None otherwise """
@@ -113,14 +141,11 @@ class User(UserMixin, Base):
 
     @staticmethod
     def verify_reset_token(token: str, key: bytes, salt: bytes, max_age=1800) -> int | None:
-        s = Serializer(secret_key=key, salt=salt)
+        payload = User._load_reset_token(token, key, salt, max_age)
         try:
-            user_id = s.loads(s=token, max_age=max_age)["user_id"]
-        except Exception:
-            # Catches BadSignature, SignatureExpired, and other token errors
+            return int(payload["user_id"])
+        except (TypeError, KeyError, ValueError):
             return None
-
-        return int(user_id)
 
     def serialize(self):
         """Serialize data and return a Dict."""

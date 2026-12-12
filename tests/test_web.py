@@ -512,6 +512,104 @@ class TestBoardsOTA(WebTestCase):
             self.assertNotIn(b"configured", self.client(ADMIN).get("/settings").data)
 
 
+class TestPasswordReset(WebTestCase):
+    """Password reset by email (audit H2)."""
+
+    KEY = property(lambda self: app.config["SECRET_KEY"])
+
+    def request_reset(self, email, **kwargs):
+        """Ask for a password reset and return the body of the email which was sent, None if none was."""
+        from FabOMatic.web import authentication
+
+        sent = []
+
+        class Now:  # runs the mail thread in the caller
+            def __init__(self, target, args):
+                self.start = lambda: target(*args)
+
+        with patch.object(authentication, "Thread", Now), patch.object(authentication.mail, "send", sent.append):
+            self.client().post("/forgot_password", data={"email": email}, **kwargs)
+        return sent[0].body if sent else None
+
+    def token_of(self, body):
+        return body.split("/reset_token/")[1].split()[0]
+
+    def test_link_does_not_follow_the_host_header(self):
+        import socket
+
+        body = self.request_reset(ADMIN[0], headers={"Host": "evil.example"})
+        self.assertNotIn("evil.example", body)
+        self.assertIn(f"https://{socket.gethostname()}:23336/reset_token/", body)
+
+    def test_link_uses_the_configured_address(self):
+        settings = FabConfig.loadSettings()
+        for configured, expected in [
+            ("fab.example", "https://fab.example"),
+            ("fab.example:8443/", "https://fab.example:8443"),
+            ("http://10.0.0.5:23336", "http://10.0.0.5:23336"),
+        ]:
+            settings["web"]["base_url"] = configured
+            with patch.object(FabConfig, "loadSettings", return_value=settings):
+                self.assertEqual(FabConfig.getBaseUrl(), expected)
+                self.assertIn(f"{expected}/reset_token/", self.request_reset(ADMIN[0]))
+        # The value of the example settings is not an address
+        settings["web"]["base_url"] = "your.external.url.for.fabomatic"
+        with patch.object(FabConfig, "loadSettings", return_value=settings):
+            self.assertNotIn("your.external.url", FabConfig.getBaseUrl())
+
+    def test_emailed_link_sets_the_password_once(self):
+        token = self.token_of(self.request_reset("nopass@test.org"))
+        client = self.client()
+        self.assertEqual(client.get(f"/reset_token/{token}").status_code, 200)
+
+        response = client.post(f"/reset_token/{token}", data={"password": "a new password"})
+        self.assertTrue(response.headers["Location"].endswith("/login"))
+        self.client(("nopass@test.org", "a new password"))
+
+        # The same link does not work a second time
+        for response in [
+            client.get(f"/reset_token/{token}"),
+            client.post(f"/reset_token/{token}", data={"password": "password of a thief"}),
+        ]:
+            self.assertTrue(response.headers["Location"].endswith("/forgot_password"))
+        self.client(("nopass@test.org", "a new password"))
+
+    def test_short_password_is_refused(self):
+        with self.db.getSession() as session:
+            user = session.get(User, 5)
+            token = user.get_reset_token(self.KEY, b"fablab-bg")
+        response = self.client().post(f"/reset_token/{token}", data={"password": "1234567"})
+        self.assertIn(f"/reset_token/{token}", response.headers["Location"])
+        self.client(("leaving@test.org", "pw"))  # password unchanged
+        self.assertIn(b'minlength="8"', self.client().get(f"/reset_token/{token}").data)
+
+    def test_forged_or_foreign_tokens_are_refused(self):
+        from itsdangerous import URLSafeTimedSerializer
+
+        with self.db.getSession() as session:
+            admin, other = session.get(User, 1), session.get(User, 5)
+            foreign = other.get_reset_token(self.KEY, b"fablab-bg")
+            self.assertFalse(admin.accepts_reset_token(foreign, self.KEY, b"fablab-bg"))
+            self.assertTrue(other.accepts_reset_token(foreign, self.KEY, b"fablab-bg"))
+            self.assertFalse(other.accepts_reset_token(foreign, "another key", b"fablab-bg"))
+        tokens = {
+            "format before 1.1.4, not bound to the password": URLSafeTimedSerializer(
+                secret_key=self.KEY, salt=b"fablab-bg"
+            ).dumps({"user_id": 1}),
+            "key of the example settings": URLSafeTimedSerializer(
+                secret_key="ç°32è+3242039ikòlòà", salt=b"fablab-bg"
+            ).dumps({"user_id": 1}),
+            "deleted user": None,
+            "garbage": "abc.def.ghi",
+        }
+        with self.db.getSession() as session:
+            tokens["deleted user"] = session.get(User, 3).get_reset_token(self.KEY, b"fablab-bg")
+        for case, token in tokens.items():
+            response = self.client().post(f"/reset_token/{token}", data={"password": "long enough"})
+            self.assertTrue(response.headers.get("Location", "").endswith("/forgot_password"), case)
+        self.client(ADMIN)  # password unchanged
+
+
 class TestKnownBugs(WebTestCase):
     """Defects found in the December 2026 review. Remove the decorator when fixing one."""
 
