@@ -54,6 +54,21 @@ class DatabaseBackend:
         self._session = sessionmaker(bind=self._engine)
         logging.info("Connected to database %s", self._url)
 
+    def dispose(self) -> None:
+        """Close the connections to the database. New ones are opened when needed: used when the
+        database file is replaced."""
+        self._engine.dispose()
+
+    @staticmethod
+    def knownRevisions() -> set[str]:
+        """Schema revisions this version of the application can read or upgrade."""
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+
+        alembic_cfg = Config()
+        alembic_cfg.set_main_option("script_location", MIGRATIONS_DIR)
+        return {script.revision for script in ScriptDirectory.from_config(alembic_cfg).walk_revisions()}
+
     def getOne(self, Model, **kwargs):
         """Return one instance of Model matching kwargs.
 

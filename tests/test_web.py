@@ -5,6 +5,7 @@
 import gc
 import io
 import json
+import os
 import re
 import unittest
 from time import time
@@ -554,6 +555,122 @@ class TestMachineTypeDeletion(WebTestCase):
         self.assertIn(b"alert-success", response.data)
         with self.db.getSession() as session:
             self.assertIsNone(session.get(MachineType, 2))
+
+
+class TestDatabaseRestore(WebTestCase):
+    """Only a database of the application replaces the database in use (audit M4)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        app.backend = SimpleNamespace(connected=True, getDatabase=lambda: cls.db)
+        cls.db_file = FabConfig.getDatabaseUrl().replace("sqlite:///", "")
+
+    def setUp(self):
+        with open(self.db_file, "rb") as content:
+            self.addCleanup(self.put_back, content.read())
+
+    def put_back(self, content):
+        """The other test classes use the same database file."""
+        webapplication.engine.dispose()
+        self.db.dispose()
+        with open(self.db_file, "wb") as db_file:
+            db_file.write(content)
+        for leftover in [self.db_file + ".bak", self.db_file + ".upload"]:
+            if os.path.exists(leftover):
+                os.remove(leftover)
+
+    def upload(self, content, filename="backup.sqldb"):
+        upload = {"db_file": (io.BytesIO(content), filename)}
+        client = self.client(ADMIN)
+        return client.post("/upload_db", data=upload, content_type="multipart/form-data", follow_redirects=True)
+
+    def backup(self, change=None):
+        """Content of a copy of the database in use, after running some SQL on the copy."""
+        import shutil
+        import sqlite3
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            copy = os.path.join(folder, "copy.sqldb")
+            shutil.copyfile(self.db_file, copy)
+            connection = sqlite3.connect(copy)
+            if change:
+                connection.executescript(change)
+            connection.commit()
+            connection.close()
+            with open(copy, "rb") as content:
+                return content.read()
+
+    def machine_names(self):
+        with self.db.getSession() as session:
+            return {machine.machine_name for machine in session.query(Machine)}
+
+    def test_unusable_files_are_refused(self):
+        import sqlite3
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            other = os.path.join(folder, "other.sqldb")
+            connection = sqlite3.connect(other)
+            connection.execute("CREATE TABLE notes (text TEXT)")
+            connection.commit()
+            connection.close()
+            with open(other, "rb") as content:
+                other_database = content.read()
+        valid = self.backup()
+        files = {
+            "not a database": b"this is not a database",
+            "empty file": b"",
+            "database of something else": other_database,
+            "truncated": valid[: len(valid) // 2],
+            "without schema version": self.backup("DROP TABLE alembic_version"),
+            "from a newer version": self.backup("UPDATE alembic_version SET version_num = 'ffffffffffff'"),
+            "without users": self.backup("PRAGMA foreign_keys=OFF; DELETE FROM users"),
+        }
+        for case, content in files.items():
+            response = self.upload(content)
+            self.assertIn(b"alert-danger", response.data, case)
+            self.assertNotIn(b"alert-success", response.data, case)
+            self.assertFalse(os.path.exists(self.db_file + ".upload"), case)
+            self.assertFalse(os.path.exists(self.db_file + ".bak"), case)
+            # The database in use is untouched
+            self.assertEqual(self.machine_names(), {"LASER 1"}, case)
+            self.assertEqual(self.client(ADMIN).get("/users").status_code, 200, case)
+
+    def test_backup_is_restored(self):
+        import sqlite3
+
+        restored = self.backup("INSERT INTO machines (machine_name, machine_type_id, machine_hours, blocked) "
+                               "VALUES ('FROM BACKUP', 1, 0, 0)")
+        response = self.upload(restored)
+        self.assertIn(b"alert-success", response.data)
+        self.assertNotIn(b"alert-danger", response.data)
+        # Both the web application and the backend read the restored database, without a restart
+        self.assertEqual(self.machine_names(), {"LASER 1", "FROM BACKUP"})
+        self.assertIn(b"FROM BACKUP", self.client(ADMIN).get("/machines").data)
+        previous = sqlite3.connect(self.db_file + ".bak")
+        self.addCleanup(previous.close)
+        self.assertEqual(
+            previous.execute("SELECT machine_name FROM machines").fetchall(),
+            [("LASER 1",)],
+            "the previous database is kept aside",
+        )
+        previous.close()
+        self.assertFalse(os.path.exists(self.db_file + ".upload"))
+
+    def test_backup_of_an_older_version_is_migrated(self):
+        # Before revision f1a2b3c4d5e6 the users had no weekly summary flag
+        old = self.backup(
+            "ALTER TABLE users DROP COLUMN receive_weekly_summary;"
+            "UPDATE alembic_version SET version_num = '3f3f601505a6'"
+        )
+        response = self.upload(old)
+        self.assertIn(b"alert-success", response.data)
+        self.assertNotIn(b"alert-danger", response.data)
+        self.assertEqual(self.client(ADMIN).get("/users").status_code, 200)
+        with self.db.getSession() as session:
+            self.assertFalse(session.get(User, 1).receive_weekly_summary)
 
 
 class TestCsrf(WebTestCase):

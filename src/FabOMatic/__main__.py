@@ -56,6 +56,9 @@ class Backend:
     def getMapper(self) -> MsgMapper:
         return self._mapper
 
+    def getDatabase(self) -> DatabaseBackend:
+        return self._db
+
 
 _flaskThread: threading.Thread = None
 
