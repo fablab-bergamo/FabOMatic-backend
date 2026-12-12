@@ -10,6 +10,7 @@
 {% macro assign_form(serial) %}
 <form action="{{ url_for('boards_assign') }}" method="post" class="d-flex gap-2"
       onsubmit="return confirm('{{ _("Give this machine to the board? The board restarts.")|e }}');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="serial" value="{{ serial }}">
     <select name="machine_id" class="form-select form-select-sm" required aria-label="{{ _("Machine") }}">
         <option value="" selected disabled>{{ _("Machine") }}…</option>
@@ -58,6 +59,7 @@
                         </li>
                         <li class="list-group-item">
                             <form action="{{ url_for('upload_db') }}" method="post" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <label class="form-label small fw-bold">{{ _("Restore database") }}:</label>
                                 <input class="form-control form-control-sm mb-2" type="file" name="db_file" accept=".sqldb" maxlength="1000000">
                                 <button type="submit" class="btn btn-primary btn-sm w-100">
@@ -116,6 +118,7 @@
                         <li class="list-group-item">
                             <form action="{{ url_for('reboot') }}" method="post"
                                   onsubmit="return confirm('{{ _("Reboot the whole system now?")|e }}');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-danger btn-sm w-100">
                                     <i class="fas fa-power-off me-2"></i>{{ _("Reboot system") }}
                                 </button>
@@ -156,6 +159,7 @@
                         <li class="list-group-item">
                             <form action="{{ url_for('update_app') }}" method="post"
                                   onsubmit="return confirm('{{ _("Update and restart the application now?")|e }}');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-danger btn-sm w-100">
                                     <i class="fas fa-cloud-download-alt me-2"></i>{{ _("Update application (pip)") }}
                                 </button>
@@ -164,6 +168,7 @@
                         <li class="list-group-item">
                             <form action="{{ url_for('restart_app') }}" method="post"
                                   onsubmit="return confirm('{{ _("Restart the application now?")|e }}');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-primary btn-sm w-100">
                                     <i class="fas fa-redo me-2"></i>{{ _("Restart application") }}
                                 </button>

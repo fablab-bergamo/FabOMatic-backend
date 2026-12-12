@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
     <h1>{{ _("Edit User") }}</h1>
     <form method="POST" action="{{ url_for('update_user') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="user_id" value="{{ user.user_id }}" />
         <div class="mb-3">
             <label for="name" class="form-label">{{ _("Name") }}:</label>

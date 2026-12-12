@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
   <h1>{{ _("Register manually a machine use") }}</h1>
   <form method="POST" action="{{ url_for('add_use') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
       <label for="user_id" class="form-label">{{ _("User") }}:</label>
       <select class="form-control" id="user_id" name="user_id" required>

@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
     <h1>{{ _("Add Role") }}</h1>
     <form method="POST" action="{{ url_for('add_role') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
             <label for="role_name" class="form-label">{{ _("Role Name") }}:</label>
             <input type="text" id="role_name" name="role_name" class="form-control" required />

@@ -123,6 +123,7 @@
                                 <div class="row-actions">
                                     <form action="{{ url_for('start_machine', machine_id=machine.machine_id) }}" method="post"
                                           onsubmit="return confirm('{{ _("Start this machine remotely?")|e }} {{ machine.machine_name|e }}');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" class="btn btn-sm btn-outline-success"
                                                 title="{{ _('Remote login') }}" aria-label="{{ _('Remote login') }}">
                                             <i class="fa fa-play-circle"></i>
@@ -130,6 +131,7 @@
                                     </form>
                                     <form action="{{ url_for('stop_machine', machine_id=machine.machine_id) }}" method="post"
                                           onsubmit="return confirm('{{ _("Stop this machine remotely?")|e }} {{ machine.machine_name|e }}');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" class="btn btn-sm btn-outline-danger"
                                                 title="{{ _('Remote logoff') }}" aria-label="{{ _('Remote logoff') }}">
                                             <i class="fa fa-stop-circle"></i>

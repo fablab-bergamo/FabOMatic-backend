@@ -3,6 +3,7 @@
     <h1>{{ _("Delete Authorization") }}</h1>
     <p>{{ _("Are you sure you want to delete the authorization for") }} '{{ authorization.user.name }}' {{ _("UserToUse") }} '{{ authorization.machine.machine_name }}'?</p>
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn btn-danger">{{ _("Yes, delete authorization") }}</button>
     </form>
     <a href="{{ url_for('view_authorizations') }}" class="btn btn-secondary">{{ _("No, go back") }}</a>

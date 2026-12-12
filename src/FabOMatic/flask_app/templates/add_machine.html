@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
     <h1>{{ _("Add Machine") }}</h1>
     <form method="POST" action="{{ url_for('create_machine') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
             <label for="machine_name" class="form-label">{{ _("Machine Name") }}:</label>
             <input type="text" id="machine_name" name="machine_name" class="form-control" required />

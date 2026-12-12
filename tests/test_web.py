@@ -4,6 +4,7 @@
 
 import gc
 import io
+import re
 import unittest
 from time import time
 from types import SimpleNamespace
@@ -92,6 +93,8 @@ class WebTestCase(unittest.TestCase):
         # The test database file is re-created by every test module: drop pooled connections to the old file.
         webapplication.engine.dispose()
         app.backend = SimpleNamespace(connected=True)
+        # Tests post without loading the form first. TestCsrf covers the token.
+        app.config["CSRF_ENABLED"] = False
 
     @classmethod
     def tearDownClass(cls):
@@ -510,6 +513,126 @@ class TestBoardsOTA(WebTestCase):
         settings = {**FabConfig.loadSettings(), "ota": {"password": "configured", "port": 3232}}
         with patch.object(FabConfig, "loadSettings", return_value=settings):
             self.assertNotIn(b"configured", self.client(ADMIN).get("/settings").data)
+
+
+class TestCsrf(WebTestCase):
+    """A form posted by another site is refused: it cannot hold the token of the session (audit H4)."""
+
+    TOKEN = re.compile(rb'name="csrf_token" value="([^"]+)"')
+    POST_FORM = re.compile(rb"""<form\b[^>]*method\s*=\s*["']post["'][^>]*>(.*?)</form>""", re.IGNORECASE | re.DOTALL)
+
+    def setUp(self):
+        app.config["CSRF_ENABLED"] = True
+        self.addCleanup(app.config.__setitem__, "CSRF_ENABLED", False)
+
+    def login(self, credentials=ADMIN):
+        """Log in like a browser: load the form, post it with its token."""
+        client = app.test_client()
+        token = self.TOKEN.search(client.get("/login").data).group(1).decode()
+        response = client.post(
+            "/login", data={"email": credentials[0], "password": credentials[1], "csrf_token": token}
+        )
+        self.assertTrue(response.headers["Location"].endswith("/about"))
+        return client, token
+
+    def test_every_post_form_holds_the_token(self):
+        client, token = self.login()
+        with self.db.getSession() as session:
+            session.add(Intervention(intervention_id=1, maintenance_id=1, machine_id=1, user_id=1, timestamp=time()))
+            session.commit()
+        with self.db.getSession() as session:
+            reset = session.get(User, 5).get_reset_token(app.config["SECRET_KEY"], b"fablab-bg")
+        pages = LIST_PAGES + FORM_PAGES + [
+            "/login",
+            "/forgot_password",
+            f"/reset_token/{reset}",
+            "/users/reset/1",
+            "/authorizations/edit/1",
+            "/authorizations/delete/1",
+            "/interventions/edit/1",
+            "/interventions/delete/1",
+            "/maintenances/delete/1",
+            "/machinetypes/delete/1",
+            "/roles/delete/2",
+            "/system",
+        ]
+        client.post("/authorizations/create", data={"user_id": 2, "machine_id": 1, "csrf_token": token})
+        forms = 0
+        pypi = SimpleNamespace(json=lambda: {"info": {"version": "9.9.9"}})
+        with patch("FabOMatic.web.routes_system.requests.get", return_value=pypi):
+            for url in pages:
+                response = client.get(url)
+                self.assertEqual(response.status_code, 200, url)
+                for form in self.POST_FORM.findall(response.data):
+                    forms += 1
+                    self.assertIn(b'name="csrf_token" value="' + token.encode() + b'"', form, url)
+        self.assertGreater(forms, 30, "the forms of the application were checked")
+
+    def test_no_template_has_a_post_form_without_token(self):
+        # Some forms are only rendered in a given state (board to configure, machine online): check the sources
+        import glob
+        import os
+
+        templates = glob.glob(os.path.join(webapplication.FLASK_TEMPLATES_FOLDER, "*.html"))
+        self.assertGreater(len(templates), 40)
+        total = 0
+        for path in templates:
+            with open(path, "rb") as template:
+                forms = self.POST_FORM.findall(template.read())
+            total += len(forms)
+            for form in forms:
+                self.assertIn(b'name="csrf_token" value="{{ csrf_token() }}"', form, path)
+        self.assertGreaterEqual(total, 37)
+
+    def test_post_without_token_is_refused(self):
+        client, token = self.login()
+        machine = {"machine_name": "CSRF", "machine_type_id": 1, "machine_hours": 0}
+
+        for case, extra, headers in [
+            ("no token", {}, {}),
+            ("wrong token", {"csrf_token": "x" * len(token)}, {}),
+            ("empty token", {"csrf_token": ""}, {}),
+            ("non-ASCII token", {"csrf_token": "é"}, {}),
+            ("wrong header", {}, {"X-CSRF-Token": "nope"}),
+        ]:
+            response = client.post("/machines/create", data={**machine, **extra}, headers=headers)
+            self.assertEqual(response.status_code, 400, case)
+        with self.db.getSession() as session:
+            self.assertEqual(session.query(Machine).filter_by(machine_name="CSRF").count(), 0)
+
+        self.assertEqual(client.post("/machines/create", data={**machine, "csrf_token": token}).status_code, 302)
+        machine["machine_name"] = "CSRF by header"
+        self.assertEqual(client.post("/machines/create", data=machine, headers={"X-CSRF-Token": token}).status_code, 302)
+        with self.db.getSession() as session:
+            self.assertEqual(session.query(Machine).filter(Machine.machine_name.like("CSRF%")).count(), 2)
+
+    def test_token_of_another_session_is_refused(self):
+        _, token_of_attacker = self.login(STAFF)
+        client, _ = self.login()
+        response = client.post("/users/delete/5", data={"csrf_token": token_of_attacker})
+        self.assertEqual(response.status_code, 400)
+        with self.db.getSession() as session:
+            self.assertFalse(session.get(User, 5).deleted)
+
+    def test_login_and_uploads_need_the_token(self):
+        self.assertEqual(
+            app.test_client().post("/login", data={"email": ADMIN[0], "password": ADMIN[1]}).status_code, 400
+        )
+        client, token = self.login()
+        upload = {"db_file": (io.BytesIO(b"not a database"), "notes.txt")}
+        self.assertEqual(client.post("/upload_db", data=upload, content_type="multipart/form-data").status_code, 400)
+        upload = {"db_file": (io.BytesIO(b"not a database"), "notes.txt"), "csrf_token": token}
+        self.assertEqual(client.post("/upload_db", data=upload, content_type="multipart/form-data").status_code, 302)
+
+    def test_reading_pages_needs_no_token(self):
+        client, _ = self.login()
+        for url in ["/users", "/boards/ota/status", "/language/it", "/about"]:
+            self.assertLess(client.get(url).status_code, 400, url)
+
+    def test_session_cookie_is_not_sent_across_sites(self):
+        cookie = app.test_client().get("/login").headers["Set-Cookie"]
+        for flag in ["Secure", "HttpOnly", "SameSite=Lax"]:
+            self.assertIn(flag, cookie)
 
 
 class TestPasswordReset(WebTestCase):

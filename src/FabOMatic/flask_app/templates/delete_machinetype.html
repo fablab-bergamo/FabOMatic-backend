@@ -5,6 +5,7 @@
     <h1>{{ _("Delete Machine Type") }}</h1>
     <p>{{ _("Are you sure you want to delete the machine type") }} {{ machine_type.type_name }}?</p>
     <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn btn-danger">{{ _("Delete") }}</button>
     </form>
     <a href="{{ url_for('machinetypes') }}" class="btn btn-secondary">{{ _("No, go back") }}</a>

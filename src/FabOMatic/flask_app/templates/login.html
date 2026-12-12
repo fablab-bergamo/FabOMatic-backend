@@ -8,6 +8,7 @@
         <div class="card-body">
             <h1 class="h3 text-center mb-4"><i class="fas fa-industry me-2"></i>FabOMatic</h1>
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
                     <label for="email" class="form-label">{{ _("Email") }}</label>
                     <input type="email" class="form-control form-control-lg" id="email" name="email"

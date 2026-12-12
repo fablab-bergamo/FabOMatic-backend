@@ -8,6 +8,7 @@
         <div class="card-body">
             <h1 class="h3 text-center mb-4">{{ _("Reset Password") }}</h1>
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-4">
                     <label for="password" class="form-label">{{ _("New Password") }}</label>
                     <input type="password" class="form-control form-control-lg" id="password" name="password"

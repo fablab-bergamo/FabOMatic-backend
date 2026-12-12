@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
   <h1>{{ _("Add Maintenance") }}</h1>
   <form method="POST" action="{{ url_for('add_maintenance') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
       <label for="description" class="form-label">{{ _("Description of maintenance")}}:</label>
       <input type="text" id="description" name="description" class="form-control" required />

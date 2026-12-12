@@ -3,7 +3,10 @@
 # pylint: disable=C0116
 
 from datetime import datetime
+import hmac
+import logging
 import os
+import secrets
 
 from flask import Flask, render_template, request, g, session, has_request_context
 from flask_login import current_user
@@ -26,6 +29,17 @@ ALLOWED_EXTENSIONS = {"txt", "pdf", "docx"}
 
 app = Flask(__name__, template_folder=FLASK_TEMPLATES_FOLDER, static_folder=FLASK_STATIC_FOLDER)
 app.config["SECRET_KEY"] = FabConfig.getSecretKey()
+# The application is only served over HTTPS. Lax: the session cookie is not sent with a form posted by
+# another site (browsers which ignore SameSite are covered by the CSRF token below).
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Tests post without loading the form first: they switch this off, except the ones about the token itself
+app.config["CSRF_ENABLED"] = True
+
+CSRF_SESSION_KEY = "_csrf_token"
+CSRF_FIELD = "csrf_token"
+CSRF_HEADER = "X-CSRF-Token"
 
 engine = create_engine(FabConfig.getDatabaseUrl(), echo=False)
 Base.metadata.bind = engine
@@ -51,6 +65,32 @@ def close_db_sessions(_exception=None):
     """Give back the connections of the sessions opened during the request, also after an error."""
     for db_session in g.pop("db_sessions", []):
         db_session.close()
+
+
+def csrf_token() -> str:
+    """Token which every form posts back (see the csrf_field macro), kept in the session of the browser.
+
+    A page of another site can make the browser of a logged-in administrator post a form to the backend,
+    but it cannot read this token: the request is refused.
+    """
+    if CSRF_SESSION_KEY not in session:
+        session[CSRF_SESSION_KEY] = secrets.token_urlsafe(32)
+    return session[CSRF_SESSION_KEY]
+
+
+@app.before_request
+def csrf_protect():
+    """Refuse the requests which change something (everything but GET) without the token of the session."""
+    if request.method in ("GET", "HEAD", "OPTIONS") or not app.config["CSRF_ENABLED"]:
+        return None
+    expected = session.get(CSRF_SESSION_KEY, "")
+    sent = request.form.get(CSRF_FIELD) or request.headers.get(CSRF_HEADER) or ""
+    if expected and hmac.compare_digest(expected.encode(), sent.encode()):
+        return None
+    logging.warning(
+        "Refused %s %s from %s: missing or wrong CSRF token", request.method, request.path, request.remote_addr
+    )
+    return gettext("This form has expired. Go back, reload the page and try again."), 400
 
 
 # Init various extensions
@@ -183,6 +223,7 @@ def inject_object():
         "backend": app.backend,
         "locale": str(babel_get_locale() or "en"),
         "is_backend_admin": bool(role and role.backend_admin),
+        "csrf_token": csrf_token,
     }
 
 
