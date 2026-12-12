@@ -141,7 +141,7 @@ Second pass on `main` at `5df0e72`, after the board provisioning and firmware up
 | M5 | SMTP password and secret key in the source of the settings page; password hashes in the Excel exports; no `Cache-Control`. | Fixed. |
 | M6 | Duplicate emails and card IDs (differing by case) accepted; an administrator could delete, disable or demote itself. | Fixed. Card IDs are compared without case, also for the boards. |
 | M7 | Werkzeug development server with a new self-signed certificate at every start. | **Open.** |
-| M8 | The main loop has no exception guard (`publishStats` resolves the host name). | **Open.** |
+| M8 | The main loop has no exception guard (`publishStats` resolves the host name): an exception ended the backend. Migrations ran again at every reconnection to the broker. | Fixed: a round of the main loop never raises (`mainLoopRound`), statistics work without a resolvable host name, migrations run once. |
 
 Lower findings, all open: weekly summary covering 8 days; unhandled errors on some forms (machine type timeout,
 intervention timestamp); `remoteStart` / `remoteStop` reporting success for an unknown card (`TestKnownBugs`); a

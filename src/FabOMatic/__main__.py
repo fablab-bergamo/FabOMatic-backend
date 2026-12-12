@@ -21,13 +21,16 @@ class Backend:
         self._mapper = MsgMapper(self._mqtt, self._db)
         self._mapper.registerHandlers()
         self._flaskThread = None
+        self._db_ready = False
 
     def connect(self) -> bool:
         """Connect to the MQTT broker and the database."""
         try:
-            session = self._db.getSession()
-            logging.info(f"Session info: {session.info}")
-            self._db.createAndUpdateDatabase()
+            # The database is created or migrated once: this method runs again at every lost connection
+            # to the broker, every few seconds while the broker is down.
+            if not self._db_ready:
+                self._db.createAndUpdateDatabase()
+                self._db_ready = True
             self._mqtt.connect()
             return True
         except Exception as ex:
@@ -76,6 +79,23 @@ def startServer(back: Backend) -> None:
     _flaskThread.start()
 
 
+def mainLoopRound(back: Backend) -> None:
+    """One round of the main loop: reconnect if needed, else publish the statistics and close forgotten uses.
+
+    It never raises. The main loop runs in the main thread, and the web server in a daemon thread: an
+    exception here would end the whole backend, and the boards would get no answer anymore.
+    """
+    try:
+        if not back.connected:
+            if not back.connect():
+                logging.error("Failed to connect to Database or MQTT broker")
+        else:
+            back.publishStats()
+            back.closeOrphans()
+    except Exception as ex:
+        logging.error("Error in the main loop, trying again in a few seconds: %s", ex, exc_info=True)
+
+
 def start(loglevel):
     """Main function of the backend."""
     configure_logger(loglevel)
@@ -84,12 +104,7 @@ def start(loglevel):
     startServer(back)
 
     while True:
-        if not back.connected:
-            if not back.connect():
-                logging.error("Failed to connect to Database or MQTT broker")
-        else:
-            back.publishStats()
-            back.closeOrphans()
+        mainLoopRound(back)
         sleep(5)
 
 

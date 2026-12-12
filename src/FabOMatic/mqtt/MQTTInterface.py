@@ -283,7 +283,11 @@ class MQTTInterface:
         import socket
 
         hostname = socket.gethostname()
-        ipaddress = socket.gethostbyname(hostname)
+        try:
+            ipaddress = socket.gethostbyname(hostname)
+        except OSError:
+            # The name of the host does not always resolve (no entry in /etc/hosts, no DNS)
+            ipaddress = ""
         return {
             "Connected": self.connected,
             "Backend host": hostname,
