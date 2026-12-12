@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import locale
 import logging
+import re
+import secrets
 import shutil
 import tomllib
 
@@ -15,8 +17,14 @@ PACKAGE_CONFIG_FILE = os.path.join(MODULE_DIR, "conf", "settings.toml")
 EXAMPLE_CONFIG_FILE = os.path.join(MODULE_DIR, "conf", "settings.example.toml")
 TEST_SETTINGS_PATH = os.path.join(MODULE_DIR, "..", "..", "tests", "test_settings.toml")
 
+# Secret keys published with the application (settings.example.toml, now and before version 1.1.4).
+# Anyone can sign a session cookie or a password reset link with them: they are never used.
+SECRET_KEY_PLACEHOLDER = "CHANGE-ME"
+INSECURE_SECRET_KEYS = {SECRET_KEY_PLACEHOLDER, "ç°32è+3242039ikòlòà"}
+
 useTestSettings = False
 firstRun = True
+_volatile_secret_key = None  # Used when a random key could not be saved in the config file
 _active_config_file = None  # Cache for the active config file path
 
 
@@ -141,6 +149,8 @@ def checkConfigFile() -> bool:
         os.makedirs(target_dir, exist_ok=True)
         shutil.copy(EXAMPLE_CONFIG_FILE, target_path)
         _active_config_file = target_path
+        # Every installation gets its own secret key: the one of the example file is public
+        _writeSecretKey(target_path, secrets.token_urlsafe(32))
         logging.warning("Created default config file at: %s", target_path)
         return True
     except (OSError, PermissionError) as e:
@@ -190,6 +200,74 @@ def getSetting(section: str, setting: str) -> str:
     """
     settings = loadSettings()
     return settings[section][setting]
+
+
+def isInsecureSecretKey(key) -> bool:
+    """Tell if a secret key is missing, empty or one of the keys published with the application."""
+    return not isinstance(key, str) or not key.strip() or key in INSECURE_SECRET_KEYS
+
+
+def _writeSecretKey(path: str, key: str) -> None:
+    """Set the secret key in a config file. The rest of the file, comments included, is kept."""
+    with open(path, "rb") as f:
+        content = f.read()
+    try:
+        text = content.decode("utf-8")
+    except UnicodeDecodeError:
+        text = content.decode(locale.getpreferredencoding(False), errors="replace")
+
+    # The key is made of URL-safe characters: it needs no escaping in a TOML string
+    pattern = r"""^([ \t]*secret_key[ \t]*=[ \t]*)("[^"\n]*"|'[^'\n]*')"""
+    text, replaced = re.subn(pattern, rf'\g<1>"{key}"', text, count=1, flags=re.MULTILINE)
+    if replaced:
+        new_content = text.encode("utf-8")
+    else:
+        settings = tomllib.loads(text)
+        settings.setdefault("web", {})["secret_key"] = key
+        new_content = tomli_w.dumps(settings).encode("utf-8")
+
+    # Written aside then moved: the config file is never left half written
+    temp_path = path + ".tmp"
+    with open(temp_path, "wb") as f:
+        f.write(new_content)
+    os.replace(temp_path, path)
+
+
+def getSecretKey() -> str:
+    """Return the key which signs the session cookies and the password reset links.
+
+    A key published with the application (or no key) is replaced by a random one, saved in the config
+    file. Open sessions and pending password reset links are lost when this happens.
+    """
+    global _volatile_secret_key
+
+    key = loadSettings().get("web", {}).get("secret_key")
+    if not isInsecureSecretKey(key):
+        return key
+
+    if _volatile_secret_key is not None:
+        return _volatile_secret_key
+
+    new_key = secrets.token_urlsafe(32)
+    config_path = None if useTestSettings else getConfigFilePath()
+    if config_path:
+        try:
+            _writeSecretKey(config_path, new_key)
+            logging.warning(
+                "The secret key of %s was missing or the published example key: replaced by a random key. "
+                "Users must log in again.",
+                config_path,
+            )
+            return new_key
+        except (OSError, ValueError) as e:
+            logging.error("Could not save a new secret key in %s: %s", config_path, e)
+
+    logging.error(
+        "No safe secret key in the settings: using a temporary key, users must log in again after every restart. "
+        "Set web.secret_key to a random string."
+    )
+    _volatile_secret_key = new_key
+    return new_key
 
 
 def validateSettings(settings: dict) -> tuple[bool, str]:
@@ -247,6 +325,9 @@ def validateSettings(settings: dict) -> tuple[bool, str]:
         # Secret key must not be empty
         if not settings["web"]["secret_key"].strip():
             return False, "Web secret key cannot be empty"
+
+        if isInsecureSecretKey(settings["web"]["secret_key"]):
+            return False, "Web secret key is the example key: choose a random string"
 
     except (KeyError, TypeError, ValueError) as e:
         return False, f"Validation error: {str(e)}"

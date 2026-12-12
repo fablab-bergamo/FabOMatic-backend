@@ -15,7 +15,7 @@ stats_topic = "stats"       # Stats will be published in this topic on MQTT serv
 user = ""                   # Auth not used
 
 [web]
-secret_key = "ç°32è+3242039ikòlòà"              # Used for encryption by Flask. Change it to a random string.
+secret_key = "CHANGE-ME"                        # Signs the sessions and the password reset links. Replaced by a random key on first start.
 default_admin_email = "admin@fablab.org"        # Email of the admin, used for 1st login and seeding.
 base_url = "your.external.url.for.fabomatic"                # Base URL for the web application (used in emails)
 

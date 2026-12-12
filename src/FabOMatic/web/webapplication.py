@@ -25,7 +25,7 @@ UPLOAD_FOLDER = os.path.join(MODULE_DIR, "flask_app", "upload")
 ALLOWED_EXTENSIONS = {"txt", "pdf", "docx"}
 
 app = Flask(__name__, template_folder=FLASK_TEMPLATES_FOLDER, static_folder=FLASK_STATIC_FOLDER)
-app.config["SECRET_KEY"] = FabConfig.getSetting("web", "secret_key")
+app.config["SECRET_KEY"] = FabConfig.getSecretKey()
 
 engine = create_engine(FabConfig.getDatabaseUrl(), echo=False)
 Base.metadata.bind = engine
