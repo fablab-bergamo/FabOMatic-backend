@@ -4,6 +4,7 @@
 
 import gc
 import io
+import json
 import re
 import unittest
 from time import time
@@ -12,7 +13,17 @@ from unittest.mock import patch
 
 from tests.common import get_empty_test_db  # must come first: switches FabConfig to the test settings
 from FabOMatic.conf import FabConfig
-from FabOMatic.database.models import Board, Intervention, Machine, MachineType, Maintenance, Role, Use, User
+from FabOMatic.database.models import (
+    Authorization,
+    Board,
+    Intervention,
+    Machine,
+    MachineType,
+    Maintenance,
+    Role,
+    Use,
+    User,
+)
 from FabOMatic.logic.BoardOTA import OTAManager
 from FabOMatic.logic.MachineLogic import MachineLogic
 from FabOMatic.mqtt.MQTTInterface import MQTTInterface
@@ -513,6 +524,36 @@ class TestBoardsOTA(WebTestCase):
         settings = {**FabConfig.loadSettings(), "ota": {"password": "configured", "port": 3232}}
         with patch.object(FabConfig, "loadSettings", return_value=settings):
             self.assertNotIn(b"configured", self.client(ADMIN).get("/settings").data)
+
+
+class TestMachineTypeDeletion(WebTestCase):
+    """A machine type in use cannot be deleted: its machines would lose their type (audit M1)."""
+
+    def test_type_in_use_is_kept(self):
+        client = self.client(ADMIN)
+        response = client.post("/machinetypes/delete/1", follow_redirects=True)
+        self.assertIn(b"LASER 1", response.data, "The message names the machines of the type")
+        self.assertIn(b"alert-danger", response.data)
+        with self.db.getSession() as session:
+            self.assertIsNotNone(session.get(MachineType, 1))
+            self.assertEqual(session.get(Machine, 1).machine_type_id, 1)
+
+        # The machine still answers its board, and still accepts a member with an authorization
+        self.assertTrue(json.loads(MachineLogic(1).machineStatus().serialize())["is_valid"])
+        with self.db.getSession() as session:
+            session.add(User(user_id=60, name="Mem", surname="Ber", role_id=3, card_UUID="bbbbbbbb"))
+            session.add(Authorization(user_id=60, machine_id=1))
+            session.commit()
+        self.assertTrue(json.loads(MachineLogic(1).isAuthorized("bbbbbbbb").serialize())["is_valid"])
+
+    def test_unused_type_is_deleted(self):
+        with self.db.getSession() as session:
+            session.add(MachineType(type_id=2, type_name="unused"))
+            session.commit()
+        response = self.client(ADMIN).post("/machinetypes/delete/2", follow_redirects=True)
+        self.assertIn(b"alert-success", response.data)
+        with self.db.getSession() as session:
+            self.assertIsNone(session.get(MachineType, 2))
 
 
 class TestCsrf(WebTestCase):
