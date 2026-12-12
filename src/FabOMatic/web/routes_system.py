@@ -230,6 +230,10 @@ def restart_app():
     return Response(restart_output, mimetype="text/plain")
 
 
+# Settings which the settings page lets change, but does not show
+SECRET_SETTINGS = ("web.secret_key", "email.password", "ota.password")
+
+
 @app.route("/settings")
 @login_required
 @backend_admin_required
@@ -251,8 +255,8 @@ def save_settings():
         # Parse form data into nested dictionary structure
         settings = {}
         for key, value in request.form.items():
-            # Skip empty password fields
-            if key in ("email.password", "ota.password") and value == "":
+            # Secrets are never sent to the browser: an empty field keeps the current value
+            if key in SECRET_SETTINGS and value == "":
                 continue
 
             # Parse dotted keys (e.g., "database.url" -> settings["database"]["url"])
@@ -282,12 +286,8 @@ def save_settings():
                 settings["weekly_summary"] = {}
             settings["weekly_summary"]["enabled"] = False
 
-        # Load current settings to preserve password if not changed
+        # Merge with current settings to preserve any fields not in form, and the secrets left empty
         current_settings = FabConfig.loadSettings()
-        if "email" in settings and "password" not in settings["email"]:
-            settings["email"]["password"] = current_settings.get("email", {}).get("password", "")
-
-        # Merge with current settings to preserve any fields not in form
         for section in current_settings:
             if section not in settings:
                 settings[section] = current_settings[section]

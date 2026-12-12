@@ -9,7 +9,7 @@ from flask_login import login_required
 from flask_babel import gettext
 from FabOMatic.database.models import User, Role, UnknownCard
 from FabOMatic.web.authentication import backend_admin_required, send_reset_email
-from .webapplication import DBSession, app, excel
+from .webapplication import DBSession, app, export_tables
 
 
 @app.route("/users", methods=["GET"])
@@ -192,4 +192,4 @@ def delete_user(user_id):
 @backend_admin_required
 def users_export():
     session = DBSession()
-    return excel.make_response_from_tables(session, [User, Role], "xlsx", file_name="users")
+    return export_tables(session, [User, Role], "users")

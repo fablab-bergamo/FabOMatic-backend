@@ -673,6 +673,108 @@ class TestDatabaseRestore(WebTestCase):
             self.assertFalse(session.get(User, 1).receive_weekly_summary)
 
 
+class TestSecretsStayOnTheServer(WebTestCase):
+    """Secrets are not sent to the browser or written in the exports (audit M5)."""
+
+    EXPORTS = ["/users/export", "/uses/export", "/authorizations/export", "/interventions/export"]
+
+    def settings(self):
+        settings = FabConfig.loadSettings()
+        settings["web"]["secret_key"] = "KEY-WHICH-SIGNS-SESSIONS"
+        settings["email"]["password"] = "SMTP-PASSWORD"
+        settings["ota"] = {"password": "OTA-PASSWORD", "port": 3232}
+        return settings
+
+    def test_settings_page_shows_no_secret(self):
+        with patch.object(FabConfig, "loadSettings", return_value=self.settings()):
+            page = self.client(ADMIN).get("/settings").data
+        for secret in [b"KEY-WHICH-SIGNS-SESSIONS", b"SMTP-PASSWORD", b"OTA-PASSWORD"]:
+            self.assertNotIn(secret, page)
+        self.assertIn(b'name="web.secret_key"', page)
+        self.assertIn(b'name="email.password"', page)
+
+    def save(self, **changes):
+        """Post the settings form as the page sends it: secrets empty unless typed."""
+        current = self.settings()
+        form = {"web.secret_key": "", "email.password": "", "ota.password": "", "email.use_tls": "on"}
+        for section in ["database", "MQTT", "web", "email"]:
+            for key, value in current[section].items():
+                form.setdefault(f"{section}.{key}", value)
+        form.update(changes)
+        saved = []
+        with patch.object(FabConfig, "loadSettings", return_value=current), patch.object(
+            FabConfig, "saveSettings", side_effect=lambda settings: saved.append(settings) or (True, "")
+        ):
+            response = self.client(ADMIN).post("/settings/save", data=form, follow_redirects=True)
+        self.assertIn(b"alert-success", response.data)
+        return saved[0]
+
+    def test_empty_secret_fields_keep_the_current_values(self):
+        saved = self.save(**{"web.default_admin_email": "new@test.org"})
+        self.assertEqual(saved["web"]["secret_key"], "KEY-WHICH-SIGNS-SESSIONS")
+        self.assertEqual(saved["email"]["password"], "SMTP-PASSWORD")
+        self.assertEqual(saved["ota"], {"password": "OTA-PASSWORD", "port": 3232})
+        self.assertEqual(saved["web"]["default_admin_email"], "new@test.org")
+        self.assertEqual(FabConfig.validateSettings(saved), (True, ""))
+
+    def test_typed_secrets_are_saved(self):
+        saved = self.save(**{"web.secret_key": "another key", "email.password": "another password"})
+        self.assertEqual(saved["web"]["secret_key"], "another key")
+        self.assertEqual(saved["email"]["password"], "another password")
+        self.assertEqual(saved["ota"]["password"], "OTA-PASSWORD")
+
+    def test_exports_hold_no_password_hash(self):
+        import pyexcel
+
+        with self.db.getSession() as session:
+            password_hash = session.get(User, 1).password_hash
+        client = self.client(ADMIN)
+        for url in self.EXPORTS:
+            response = client.get(url)
+            self.assertEqual(response.status_code, 200, url)
+            book = pyexcel.get_book(file_type="xlsx", file_content=response.data)
+            self.assertIn("users", book.sheet_names(), url)
+            for name in book.sheet_names():
+                rows = list(book[name].rows())
+                self.assertNotIn("password_hash", rows[0], url)
+                self.assertNotIn(password_hash, [cell for row in rows for cell in row], url)
+            users = list(book["users"].rows())
+            self.assertEqual(
+                users[0],
+                ["card_UUID", "deleted", "disabled", "email", "name", "receive_weekly_summary", "role_id", "surname",
+                 "user_id"],
+            )
+            self.assertEqual(len(users), 6, "a header and the five users")
+            self.assertIn(ADMIN[0], users[1])
+
+    def test_export_sheets_are_the_tables(self):
+        import pyexcel
+
+        client = self.client(ADMIN)
+        sheets = {
+            url: sorted(pyexcel.get_book(file_type="xlsx", file_content=client.get(url).data).sheet_names())
+            for url in self.EXPORTS
+        }
+        self.assertEqual(
+            sheets,
+            {
+                "/users/export": ["roles", "users"],
+                "/uses/export": ["machines", "users", "uses"],
+                "/authorizations/export": ["authorizations", "machines", "users"],
+                "/interventions/export": ["interventions", "machines", "users"],
+            },
+        )
+        uses = pyexcel.get_book(file_type="xlsx", file_content=client.get("/uses/export").data)["uses"]
+        self.assertEqual(len(list(uses.rows())), 3, "a header and the two uses")
+
+    def test_private_pages_are_not_cached(self):
+        client = self.client(ADMIN)
+        for url in ["/users", "/settings", "/users/export", "/about"]:
+            self.assertEqual(client.get(url).headers.get("Cache-Control"), "no-store", url)
+        self.assertNotEqual(client.get("/static/css/custom.css").headers.get("Cache-Control"), "no-store")
+        self.assertIsNone(self.client().get("/about").headers.get("Cache-Control"))
+
+
 class TestCsrf(WebTestCase):
     """A form posted by another site is refused: it cannot hold the token of the session (audit H4)."""
 

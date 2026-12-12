@@ -10,7 +10,7 @@ from flask_babel import gettext
 from .authentication import backend_admin_required
 from FabOMatic.database.models import Machine, Use, User
 from FabOMatic.database.repositories import MachineRepository, UserRepository
-from .webapplication import DBSession, app, excel
+from .webapplication import DBSession, app, excel, export_tables
 
 
 @app.route("/machines/history/<int:machine_id>", methods=["GET"])
@@ -175,7 +175,7 @@ def add_use_post():
 @backend_admin_required
 def uses_export():
     session = DBSession()
-    return excel.make_response_from_tables(session, [Use, Machine, User], "xlsx", file_name="uses")
+    return export_tables(session, [Use, Machine, User], "uses")
 
 
 @app.route("/machines/history/<int:machine_id>/export", methods=["GET"])

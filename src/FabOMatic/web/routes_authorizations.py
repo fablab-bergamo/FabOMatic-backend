@@ -7,7 +7,7 @@ from flask_login import login_required
 from flask_babel import gettext
 from .authentication import backend_admin_required
 from FabOMatic.database.models import Authorization, Machine, User
-from .webapplication import DBSession, app, excel
+from .webapplication import DBSession, app, export_tables
 
 
 @app.route("/authorizations", methods=["GET"])
@@ -148,4 +148,4 @@ def bulkadd_authorizations():
 @backend_admin_required
 def authorizations_export():
     session = DBSession()
-    return excel.make_response_from_tables(session, [Authorization, User, Machine], "xlsx", file_name="authorizations")
+    return export_tables(session, [Authorization, User, Machine], "authorizations")

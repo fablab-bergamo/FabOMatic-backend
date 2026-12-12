@@ -93,9 +93,30 @@ def csrf_protect():
     return gettext("This form has expired. Go back, reload the page and try again."), 400
 
 
+@app.after_request
+def no_store(response):
+    """Pages of a logged-in user hold personal data: browsers and proxies must not keep a copy."""
+    if request.endpoint != "static" and current_user and current_user.is_authenticated:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 # Init various extensions
 
 excel.init_excel(app)
+
+# Columns which never leave the server in an export
+EXPORT_HIDDEN_COLUMNS = {"password_hash"}
+
+
+def export_tables(db_session, models: list, file_name: str):
+    """Excel file with one sheet per table, named after the table, without the hidden columns."""
+    book = {}
+    for model in models:
+        columns = sorted(column.key for column in model.__table__.columns if column.key not in EXPORT_HIDDEN_COLUMNS)
+        rows = [[getattr(record, column) for column in columns] for record in db_session.query(model)]
+        book[model.__tablename__] = [columns] + rows
+    return excel.make_response_from_book_dict(book, "xlsx", file_name=file_name)
 
 
 def supported_languages() -> list[str]:
