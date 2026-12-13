@@ -225,7 +225,7 @@ The project uses GitHub Actions for automated testing and deployment:
   5. Start Mosquitto test broker
   6. Install package in development mode
   7. Compile Babel translations
-  8. Run pytest test suite
+  8. Run pytest test suite with coverage (`pytest --cov --cov-report=xml`, settings in `[tool.coverage.run]` of `pyproject.toml`); the Python 3.12 job uploads `coverage.xml` to GitHub Code Quality (`actions/upload-code-coverage`)
   9. Build wheel and source distribution
 
 ### Deploy Workflow (.github/workflows/deploy.yml)
@@ -585,9 +585,9 @@ ls tests/databases/
 - Regular database maintenance with `--purge` command
 - Use systemd for production deployment instead of development server
 
-## Current Version: 1.1.3
+## Current Version: 1.2.0
 
-Last updated: December 2026 (release 1.1.3: a machine can be given to any online board from the boards list)
+Last updated: December 2026 (release 1.2.0: fixes of the security audit of 2026-12-12)
 
 ---
 

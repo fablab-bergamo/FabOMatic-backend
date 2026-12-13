@@ -1,8 +1,8 @@
-# FabOMatic backend: user manual (release 1.1.3)
+# FabOMatic backend: user manual (release 1.2.0)
 
 **English** | **[Italiano](UI.it.md)**
 
-This manual describes the web interface of the FabOMatic backend. It covers release 1.1.3 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
+This manual describes the web interface of the FabOMatic backend. It covers release 1.2.0 (see [Release notes](#release-notes)). The screenshots show a demonstration database.
 
 ## Contents
 
@@ -420,6 +420,19 @@ The interface adapts to phones and tablets. The menu is folded into a button, th
 ![Machines status on a phone](media/dashboard_mobile.png)
 
 # Release notes
+
+## 1.2.0 (December 2026)
+
+Security release: fixes of the audit of December 2026.
+
+-   Every installation has its own secret key, created at the first start. If the settings still held the published key, everybody has to log in again after the update.
+-   The links sent by email (password reset, weekly summary) use the address set in `web.base_url` of `settings.toml`, by default the host name. Set it when the backend is reached through another name. A password reset link works once.
+-   Forms posted by another site are refused. A page left open during the update answers « This form has expired »: reload it.
+-   A database to restore is checked before it replaces the database in use.
+-   The settings page no longer shows the secret key and the passwords (an empty field keeps the value), and exports no longer hold the password hashes.
+-   One user per email address and per card. A logged-in administrator cannot delete, disable or demote itself.
+-   A machine type which still has machines cannot be deleted.
+-   The backend keeps running when a machine is deleted while its board is on, or when a round of its main loop fails.
 
 ## 1.1.3 (December 2026)
 
