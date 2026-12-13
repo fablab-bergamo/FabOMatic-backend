@@ -252,3 +252,79 @@ class TestConfigSaveLoad:
         success, error_msg = FabConfig.saveSettings(invalid_settings)
         assert not success, "Should fail to save invalid settings"
         assert error_msg != "", "Should provide error message"
+
+
+class TestSecretKey:
+    """The secret key signs sessions and password reset links: the published example key is never used."""
+
+    @pytest.fixture
+    def real_settings(self, tmp_path, monkeypatch):
+        """Run FabConfig on a config file in a temporary directory instead of the test settings."""
+        config_path = str(tmp_path / "settings.toml")
+        monkeypatch.setattr(FabConfig, "useTestSettings", False)
+        monkeypatch.setattr(FabConfig, "_active_config_file", None)
+        monkeypatch.setattr(FabConfig, "_volatile_secret_key", None)
+        monkeypatch.setattr(FabConfig, "getConfigSearchPaths", lambda: [config_path])
+        monkeypatch.setattr(FabConfig, "getWritableConfigPath", lambda: config_path)
+        return config_path
+
+    def test_example_key_is_insecure(self):
+        example = FabConfig.loadTomlFile(FabConfig.EXAMPLE_CONFIG_FILE)
+        assert FabConfig.isInsecureSecretKey(example["web"]["secret_key"])
+        assert FabConfig.isInsecureSecretKey("ç°32è+3242039ikòlòà"), "key published before 1.1.4"
+        assert FabConfig.isInsecureSecretKey("") and FabConfig.isInsecureSecretKey(None)
+        assert not FabConfig.isInsecureSecretKey("a-key-chosen-by-the-administrator")
+
+    def test_new_config_file_gets_a_random_key(self, real_settings):
+        assert FabConfig.checkConfigFile()
+        created = FabConfig.loadTomlFile(real_settings)
+        example = FabConfig.loadTomlFile(FabConfig.EXAMPLE_CONFIG_FILE)
+
+        assert not FabConfig.isInsecureSecretKey(created["web"]["secret_key"])
+        assert len(created["web"]["secret_key"]) >= 32
+        # Nothing else changes
+        created["web"]["secret_key"] = example["web"]["secret_key"]
+        assert created == example
+
+    def test_published_key_of_an_existing_installation_is_replaced_once(self, real_settings):
+        with open(real_settings, "w", encoding="utf-8") as f:
+            f.write('# my settings\n[web]\nsecret_key = "ç°32è+3242039ikòlòà"   # keep me\nbase_url = "fab.example"\n')
+
+        key = FabConfig.getSecretKey()
+
+        assert not FabConfig.isInsecureSecretKey(key)
+        assert FabConfig.getSecretKey() == key, "the key is saved: sessions survive a restart"
+        with open(real_settings, encoding="utf-8") as f:
+            content = f.read()
+        assert content.startswith("# my settings\n") and "# keep me" in content, "comments are kept"
+        assert FabConfig.loadTomlFile(real_settings)["web"] == {"secret_key": key, "base_url": "fab.example"}
+
+    def test_chosen_key_is_kept(self, real_settings):
+        with open(real_settings, "w", encoding="utf-8") as f:
+            f.write('[web]\nsecret_key = "a-key-chosen-by-the-administrator"\n')
+        assert FabConfig.getSecretKey() == "a-key-chosen-by-the-administrator"
+
+    def test_missing_key_is_added(self, real_settings):
+        with open(real_settings, "w", encoding="utf-8") as f:
+            f.write('[web]\ndefault_admin_email = "a@b.c"\n')
+        key = FabConfig.getSecretKey()
+        assert FabConfig.loadTomlFile(real_settings)["web"] == {"default_admin_email": "a@b.c", "secret_key": key}
+
+    def test_read_only_config_falls_back_to_a_temporary_key(self, real_settings, monkeypatch):
+        with open(real_settings, "w", encoding="utf-8") as f:
+            f.write('[web]\nsecret_key = "CHANGE-ME"\n')
+
+        def refuse(_path, _key):
+            raise PermissionError("read-only")
+
+        monkeypatch.setattr(FabConfig, "_writeSecretKey", refuse)
+        key = FabConfig.getSecretKey()
+        assert not FabConfig.isInsecureSecretKey(key)
+        assert FabConfig.getSecretKey() == key, "one key for the life of the process"
+
+    def test_settings_with_the_example_key_are_refused(self):
+        settings = FabConfig.loadTomlFile(FabConfig.EXAMPLE_CONFIG_FILE)
+        is_valid, error_msg = FabConfig.validateSettings(settings)
+        assert not is_valid and "secret key" in error_msg
+        settings["web"]["secret_key"] = "a-key-chosen-by-the-administrator"
+        assert FabConfig.validateSettings(settings) == (True, "")

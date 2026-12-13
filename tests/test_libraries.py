@@ -22,6 +22,8 @@ class TestToml(unittest.TestCase):
 
     def test_example_settings_are_valid(self):
         settings = FabConfig.loadTomlFile(FabConfig.EXAMPLE_CONFIG_FILE)
+        # Only the secret key of the example is refused: an installation gets its own (see TestSecretKey)
+        settings["web"]["secret_key"] = "a-key-chosen-by-the-administrator"
         self.assertEqual(FabConfig.validateSettings(settings), (True, ""))
 
     def test_round_trip_keeps_types_and_accents(self):

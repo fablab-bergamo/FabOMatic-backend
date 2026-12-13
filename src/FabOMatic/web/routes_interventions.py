@@ -10,7 +10,7 @@ from flask_login import login_required
 from flask_babel import gettext
 from .authentication import backend_admin_required
 from FabOMatic.database.models import Intervention, Machine, Maintenance, User
-from .webapplication import DBSession, app, excel
+from .webapplication import DBSession, app, export_tables
 
 
 @app.route("/interventions")
@@ -132,4 +132,4 @@ def delete_intervention(intervention_id):
 @backend_admin_required
 def interventions_export():
     session = DBSession()
-    return excel.make_response_from_tables(session, [Intervention, User, Machine], "xlsx", file_name="interventions")
+    return export_tables(session, [Intervention, User, Machine], "interventions")

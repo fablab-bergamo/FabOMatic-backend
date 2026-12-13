@@ -10,6 +10,7 @@
 </div>
 
 <form method="POST" action="{{ url_for('save_settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="row">
         <!-- Database Settings -->
         <div class="col-md-6">
@@ -90,9 +91,9 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label for="web_secret_key" class="form-label">{{ _("Secret Key") }}</label>
-                        <input type="text" class="form-control" id="web_secret_key" name="web.secret_key"
-                               value="{{ settings.web.secret_key }}" required>
-                        <small class="form-text text-muted">{{ _("Used for Flask encryption. Change to a random string.") }}</small>
+                        <input type="password" class="form-control" id="web_secret_key" name="web.secret_key"
+                               autocomplete="new-password">
+                        <small class="form-text text-muted">{{ _("Signs the sessions and the password reset links. Leave empty to keep the current key; a new key logs every user out.") }}</small>
                     </div>
                     <div class="mb-3">
                         <label for="web_admin_email" class="form-label">{{ _("Default Admin Email") }}</label>
@@ -140,7 +141,7 @@
                     <div class="mb-3">
                         <label for="email_password" class="form-label">{{ _("Password") }}</label>
                         <input type="password" class="form-control" id="email_password" name="email.password"
-                               value="{{ settings.email.password }}">
+                               autocomplete="new-password">
                         <small class="form-text text-muted">{{ _("Leave empty to keep current password.") }}</small>
                     </div>
                     <div class="mb-3">

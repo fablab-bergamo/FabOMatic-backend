@@ -52,7 +52,7 @@ Dopo l'installazione viene creato un account amministratore predefinito con l'in
 
 ## Reset della password
 
-Cliccare su « Password dimenticata? » nella pagina di login e inserire il proprio indirizzo email. Si riceve un'email con un link per scegliere una nuova password. Il link è valido per 30 minuti. Sono necessarie impostazioni email funzionanti (vedere [Editor di configurazione](#editor-di-configurazione)).
+Cliccare su « Password dimenticata? » nella pagina di login e inserire il proprio indirizzo email. Si riceve un'email con un link per scegliere una nuova password, di almeno 8 caratteri. Il link è valido per 30 minuti e funziona una sola volta. Punta all'**URL di base** della configurazione, o al nome del server se l'URL di base non è impostato. Sono necessarie impostazioni email funzionanti (vedere [Editor di configurazione](#editor-di-configurazione)).
 
 ![Richiesta di reset della password](media/IT_forgot_password.png)
 
@@ -267,7 +267,7 @@ Questa pagina fornisce una panoramica del server host, funzioni di manutenzione 
 Database
 
 -   **Scarica database**: scarica il database SQLite, per i backup.
--   **Ripristina database**: carica un file di database che sostituisce quello attuale. Il file deve avere l'estensione `.sqldb`. Il database precedente è conservato accanto con l'estensione `.bak`.
+-   **Ripristina database**: carica un file di database che sostituisce quello attuale. Il file deve avere l'estensione `.sqldb` ed essere un database di questa applicazione, di questa versione o di una precedente: ogni altro file è rifiutato e il database attuale è mantenuto. Il database precedente è conservato accanto con l'estensione `.bak`.
 
 Info sistema
 
@@ -363,15 +363,15 @@ Impostazioni MQTT
 
 Impostazioni applicazione web
 
--   **Chiave segreta**: chiave usata da Flask per proteggere le sessioni. **Cambiarla con una stringa casuale.**
+-   **Chiave segreta**: chiave che firma le sessioni e i link di reimpostazione della password. Una chiave casuale è creata al primo avvio. Non viene mai mostrata: lasciarla vuota per mantenere quella attuale. Una nuova chiave disconnette tutti gli utenti.
 -   **Email amministratore predefinito**: email dell'amministratore predefinito, usata per il primo login e alla creazione del database
--   **URL di base**: indirizzo esterno dell'applicazione, usato per i link nelle email
+-   **URL di base**: indirizzo esterno dell'applicazione, usato per i link nelle email (reimpostazione della password, riepilogo settimanale), per esempio `fabpi.local:23336`. Se vuoto, viene usato il nome del server
 
 Impostazioni email
 
 -   **Server SMTP** e **Porta SMTP** (tipicamente `587` con TLS)
 -   **Usa TLS**
--   **Nome utente** e **Password**: lasciare la password vuota per mantenere quella attuale
+-   **Nome utente** e **Password**: la password non viene mai mostrata, lasciarla vuota per mantenere quella attuale
 -   **Email mittente**: indirizzo usato come mittente delle email
 
 Impostazioni riepilogo settimanale
@@ -411,7 +411,7 @@ Per usare questa funzione:
 
 # Esportazione Excel
 
-La maggior parte delle liste ha un pulsante « Esporta in Excel » o « Esporta tabella » sotto la tabella. Esporta le tabelle del database sottostanti come file Excel.
+La maggior parte delle liste ha un pulsante « Esporta in Excel » o « Esporta tabella » sotto la tabella. Esporta le tabelle del database sottostanti come file Excel. Le password non sono esportate.
 
 # Uso da telefono
 

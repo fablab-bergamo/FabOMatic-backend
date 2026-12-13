@@ -6,6 +6,7 @@
 </div>
 <div class="container-fluid mt-0">
     <form method="POST" action="{{ url_for('bulkadd_authorizations') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
             <label for="machine" class="form-label">{{ _("Select Machine") }}:</label>
             <select class="form-control" id="machine" name="machine_id">

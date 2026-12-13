@@ -202,6 +202,7 @@ pytest -v --cov
 Tests need a Mosquitto broker on `localhost:1883` and compiled translations (`pybabel compile -d translations`).
 
 - `tests/test_web.py` — web routes through Flask's test client (access control, page rendering, CRUD flows).
+  The CSRF check is switched off for these tests (`CSRF_ENABLED`), except in `TestCsrf`.
   Its `TestKnownBugs` class holds open defects as `expectedFailure`: remove the decorator when fixing one.
   **Never POST `/reboot`, `/update_app` or `/restart_app` as an admin in a test: they act on the host.**
 - `tests/test_libraries.py` — smoke tests of the third-party libraries; run them after any dependency upgrade.
@@ -407,11 +408,22 @@ Fixed in December 2026 (branch `fix/ux-mobile-and-review-bugs`):
 - Database restore (`/upload_db`) now really rejects files without the `.sqldb` extension (the check was not returning).
 - A malformed MQTT message can no longer stop the MQTT network thread (`MQTTInterface._onMessage` catches everything).
 
+Fixed after the audit of 2026-12-12 (branch `fix/security-audit-2026-12`, see section 5 of `doc/SECURITY_AUDIT_2026-09-06.md`):
+- **Secret key**: `settings.example.toml` no longer ships a usable key. `FabConfig.getSecretKey()` replaces a missing or published key by a random one, saved in the config file. Never read `web.secret_key` directly, and never add a default key to the code.
+- **Links sent by email** are built with `FabConfig.getBaseUrl()` (`web.base_url`, by default the host name), never with `url_for(..., _external=True)`: the `Host` header of a request is chosen by its sender.
+- **Password reset tokens** are bound to the password they replace (`User.accepts_reset_token`): a link works once.
+- **CSRF**: every request which is not a `GET` must carry the token of the session (`csrf_protect` in `web/webapplication.py`). Every `<form method="post">` starts with `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`; a script sends the `X-CSRF-Token` header. `tests/test_web.py::TestCsrf` fails for a form without it. The session cookie is `Secure` and `SameSite=Lax`. State-changing routes must not accept `GET`.
+- **Database restore** (`/upload_db`) checks the file (`check_database_file`) before replacing the database in use.
+- **Secrets stay on the server**: the settings page does not render `web.secret_key`, `email.password` or `ota.password` (an empty field keeps the value), and exports go through `export_tables`, which drops `password_hash`. Do not use `excel.make_response_from_tables` on a table with secrets.
+- **Users**: one user per email address and per card ID (compared without case, see `card_holder` / `email_holder` in `routes_users.py`); a logged-in administrator cannot delete, disable or demote itself.
+- A machine type which still has machines cannot be deleted; `MsgMapper` forgets a machine deleted while its board is running.
+
 Still open (see `doc/SECURITY_AUDIT_2026-09-06.md` for full detail — do not reintroduce these patterns in new code):
 - **Rotate the leaked Gmail app password** and scrub commit `4f1da62` from history (BFG/`git filter-repo`).
-- **No CSRF tokens anywhere** (no Flask-WTF). Since December 2026 the state-changing system routes (`/reboot`, `/update_app`, `/restart_app`) and remote machine start/stop are `POST`-only, so an `<img>` tag no longer triggers them, but a cross-site form post still can. New state-changing routes must be `POST`.
+- **Default accounts**: a new database is seeded with `admin` / `admin`, card `12345678`, and "Fab Users" has `authorize_all`.
+- The web server is Werkzeug's development server with a new self-signed certificate at every start (`__main__.py`).
 - **MQTT has no real auth**: `MQTTInterface.py` calls `username_pw_set("backend", None)` — no password — and `settings.example.toml`'s `[MQTT] user = ""` implies anonymous broker access is the norm, not just a test fixture.
-- No security headers (no CSP/X-Frame-Options/Talisman), no `SESSION_COOKIE_SECURE`/`SAMESITE` hardening, no rate limiting on `/login`/`/forgot_password`, user enumeration on `/forgot_password`.
+- No security headers (no CSP/X-Frame-Options/Talisman), no rate limiting on `/login`/`/forgot_password`, user enumeration on `/forgot_password`.
 
 ## Git Workflow
 

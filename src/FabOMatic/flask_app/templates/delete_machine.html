@@ -31,6 +31,7 @@
     </div>
 
     <form method="POST" action="{{ url_for('delete_machine', machine_id=machine.machine_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="submit" value="{{ _("Yes, delete machine") }}" class="btn btn-danger" />
     </form>
     <a href="{{ url_for('view_machines') }}" class="btn btn-secondary">{{ _("No, go back") }}</a>

@@ -11,11 +11,15 @@ from FabOMatic.conf import FabConfig
 from .authentication import backend_admin_required
 from FabOMatic.database.repositories import BoardsRepository, MachineRepository
 from .routes_boards import boards_to_configure, online_serials
+from FabOMatic.database.DatabaseBackend import DatabaseBackend
+from . import webapplication
 from .webapplication import DBSession, app
 import logging
 import os
+from pathlib import Path
 import platform
 import shutil
+import sqlite3
 import psutil
 import subprocess
 import requests
@@ -85,28 +89,91 @@ def download_logs():
     return send_file(log_file, as_attachment=True)
 
 
+# Tables every database of the application has had since its first version
+REQUIRED_TABLES = {"users", "roles", "machines", "machine_types"}
+
+
+def check_database_file(path: str) -> str | None:
+    """Tell why a file cannot replace the database of the application. Returns None if it can."""
+    try:
+        with open(path, "rb") as candidate:
+            if candidate.read(16) != b"SQLite format 3\x00":
+                return gettext("This file is not a SQLite database.")
+        # Read-only: checking a file must not change it
+        connection = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+        try:
+            if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                return gettext("This database file is damaged.")
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            if not REQUIRED_TABLES <= tables or "alembic_version" not in tables:
+                return gettext("This file is not a database of this application.")
+            revisions = {row[0] for row in connection.execute("SELECT version_num FROM alembic_version")}
+            if not revisions or not revisions <= DatabaseBackend.knownRevisions():
+                return gettext("This database comes from a more recent version of the application: update it first.")
+            if connection.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
+                return gettext("This database has no user: nobody could log in.")
+        finally:
+            connection.close()
+    except (sqlite3.Error, OSError) as e:
+        logging.warning("Uploaded database refused: %s", e)
+        return gettext("This database file is damaged.")
+    return None
+
+
 @app.route("/upload_db", methods=["POST"])
 @login_required
 @backend_admin_required
 def upload_db():
+    page = redirect(url_for("system"))
     if "db_file" not in request.files:
-        return redirect(request.url)
+        return page
 
     new_db_file = request.files["db_file"]
     if not new_db_file.filename.lower().endswith(".sqldb"):
         flash(gettext("File must have sqldb extension"), "error")
-        return redirect(url_for("system"))
+        return page
+
+    db_url = FabConfig.getDatabaseUrl()
+    if not db_url.startswith("sqlite:///"):
+        flash(gettext("Only a SQLite database can be restored from a file."), "error")
+        return page
+    actual_db_file = db_url.replace("sqlite:///", "")
+
+    # The upload is checked aside: the database in use is only replaced by a database which can be used
+    candidate = actual_db_file + ".upload"
+    new_db_file.save(candidate)
+    problem = check_database_file(candidate)
+    if problem:
+        os.remove(candidate)
+        flash(gettext("Database was not replaced.") + " " + problem, "error")
+        return page
 
     # Backup existing file
-    actual_db_file = FabConfig.getDatabaseUrl().replace("sqlite:///", "")
     backup_copy = actual_db_file + ".bak"
     shutil.copyfile(actual_db_file, backup_copy)
 
-    # Save the uploaded file over the existing
-    new_db_file.save(actual_db_file)
-    # Redirect to the home page after uploading
+    # No connection may keep reading the previous file
+    database = app.backend.getDatabase() if hasattr(app.backend, "getDatabase") else None
+    webapplication.engine.dispose()
+    if database is not None:
+        database.dispose()
+    try:
+        os.replace(candidate, actual_db_file)
+    except OSError:
+        # Windows does not replace a file which is open (a connection opened in the meantime)
+        shutil.copyfile(candidate, actual_db_file)
+        os.remove(candidate)
+    logging.warning("Database replaced by an uploaded file. Previous copy: %s", backup_copy)
+
     flash(gettext("Database was replaced. Previous copy can be found at ") + backup_copy, "success")
-    return redirect(url_for("system"))
+    # A backup made by an older version needs the migrations, which otherwise only run at startup
+    try:
+        if database is not None:
+            database.createAndUpdateDatabase()
+    except Exception as e:
+        logging.error("Could not update the restored database: %s", e, exc_info=True)
+        flash(gettext("Restart the application to finish the restore."), "error")
+    return page
 
 
 @app.route("/update_app", methods=["POST"])
@@ -163,6 +230,10 @@ def restart_app():
     return Response(restart_output, mimetype="text/plain")
 
 
+# Settings which the settings page lets change, but does not show
+SECRET_SETTINGS = ("web.secret_key", "email.password", "ota.password")
+
+
 @app.route("/settings")
 @login_required
 @backend_admin_required
@@ -184,8 +255,8 @@ def save_settings():
         # Parse form data into nested dictionary structure
         settings = {}
         for key, value in request.form.items():
-            # Skip empty password fields
-            if key in ("email.password", "ota.password") and value == "":
+            # Secrets are never sent to the browser: an empty field keeps the current value
+            if key in SECRET_SETTINGS and value == "":
                 continue
 
             # Parse dotted keys (e.g., "database.url" -> settings["database"]["url"])
@@ -215,12 +286,8 @@ def save_settings():
                 settings["weekly_summary"] = {}
             settings["weekly_summary"]["enabled"] = False
 
-        # Load current settings to preserve password if not changed
+        # Merge with current settings to preserve any fields not in form, and the secrets left empty
         current_settings = FabConfig.loadSettings()
-        if "email" in settings and "password" not in settings["email"]:
-            settings["email"]["password"] = current_settings.get("email", {}).get("password", "")
-
-        # Merge with current settings to preserve any fields not in form
         for section in current_settings:
             if section not in settings:
                 settings[section] = current_settings[section]

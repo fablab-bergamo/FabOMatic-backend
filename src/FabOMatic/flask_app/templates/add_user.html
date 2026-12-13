@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
     <h1>{{ _("Add User") }}</h1>
     <form method="POST" action="{{ url_for('create_user') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
             <label for="name" class="form-label">{{ _("Name") }}:</label>
             <input type="text" id="name" name="name" class="form-control" required />

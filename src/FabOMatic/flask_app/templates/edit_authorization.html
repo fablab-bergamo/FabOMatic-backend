@@ -2,6 +2,7 @@
 {% block content %}
     <h1>{{ _("Edit Authorization") }}</h1>
     <form method="POST" action="{{ url_for('update_authorization') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="authorization_id" value="{{ authorization.authorization_id }}" />
         <div class="mb-3">
             <label for="user_id" class="form-label">{{ _("User") }}</label>

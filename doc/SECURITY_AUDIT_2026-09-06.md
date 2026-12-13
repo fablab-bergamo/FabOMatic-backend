@@ -122,3 +122,29 @@ No Flask-Limiter or equivalent; both endpoints log failed attempts (`authenticat
 - `MachineLogic.py` maintenance/access-hours arithmetic was not deeply reviewed for off-by-one/race-condition bugs under concurrent MQTT message handling.
 - Live CVE lookup against pinned dependency versions (recommend `pip-audit`).
 - Runtime testing of any of the above (this was a static review only).
+
+## 5. Follow-up audit, 2026-12-12 (v1.1.3)
+
+Second pass on `main` at `5df0e72`, after the board provisioning and firmware update features. Findings marked
+"fixed" were corrected on branch `fix/security-audit-2026-12`, one commit per finding, each with tests.
+
+| # | Finding | Status |
+|---|---|---|
+| H1 | The secret key of `settings.example.toml` was copied to every new installation: session cookies and password reset tokens could be forged for an installation which kept it. | Fixed: random key per installation, published keys replaced at startup (`FabConfig.getSecretKey`). |
+| H2 | Password reset links followed the `Host` header of the request; tokens could be used several times; no minimum password length. | Fixed: links built from `web.base_url` (`FabConfig.getBaseUrl`), tokens bound to the password they replace, 8 characters minimum. |
+| H3 | MQTT without authentication (H1 of section 2), with more impact since 1.1: `synccache` returns every authorized card ID, `start` and `assign` requests can be forged, and the address used for a firmware update comes from the alive message. | **Open.** Needs broker accounts and ACLs, on the boards too. |
+| H4 | No CSRF protection (C4 of section 2). | Fixed: session token required by every request which is not a `GET`, `SameSite=Lax` and `Secure` session cookie. |
+| M1 | Deleting a machine type in use left its machines without type: members were refused, `checkmachine` failed. | Fixed: the deletion is refused. |
+| M2 | A machine deleted while its board was running stayed in the cache of `MsgMapper`: the board was never listed as a board to configure. | Fixed. |
+| M3 | Seed data: `admin` / `admin` without forced change, card `12345678` with `authorize_all`, "Fab Users" with `authorize_all`. | **Open.** |
+| M4 | `/upload_db` wrote any `*.sqldb` file over the open database. | Fixed: the file is checked first (SQLite integrity, tables, schema revision, users), migrations run after the restore. |
+| M5 | SMTP password and secret key in the source of the settings page; password hashes in the Excel exports; no `Cache-Control`. | Fixed. |
+| M6 | Duplicate emails and card IDs (differing by case) accepted; an administrator could delete, disable or demote itself. | Fixed. Card IDs are compared without case, also for the boards. |
+| M7 | Werkzeug development server with a new self-signed certificate at every start. | **Open.** |
+| M8 | The main loop has no exception guard (`publishStats` resolves the host name): an exception ended the backend. Migrations ran again at every reconnection to the broker. | Fixed: a round of the main loop never raises (`mainLoopRound`), statistics work without a resolvable host name, migrations run once. |
+
+Lower findings, all open: weekly summary covering 8 days; unhandled errors on some forms (machine type timeout,
+intervention timestamp); `remoteStart` / `remoteStop` reporting success for an unknown card (`TestKnownBugs`); a
+warning logged for every alive message; `synccache` cut at 200 cards without notice; `javascript:` accepted as
+instructions URL; `/logout` by `GET`; no upload size limit; data of deleted users never purged; third-party action
+pinned by tag in the publishing workflow.

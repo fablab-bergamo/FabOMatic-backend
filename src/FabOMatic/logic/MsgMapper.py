@@ -44,6 +44,12 @@ class MsgMapper:
         Returns:
             MachineLogic | None: The MachineLogic object if found, None otherwise.
         """
+        cached = self._machines.get(mid)
+        if cached is not None and not cached.exists():
+            # Deleted from the web interface since its last message: its board has no machine anymore
+            logging.info("Machine %s does not exist anymore, forgetting its MachineLogic instance", mid)
+            self._machines.pop(mid, None)
+
         if mid not in self._machines:
             try:
                 self._machines[mid] = MachineLogic(mid)

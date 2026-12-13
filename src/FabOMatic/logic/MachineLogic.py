@@ -50,6 +50,16 @@ class MachineLogic:
 
         logging.info(f"Machine logic instance for ID:{machine_id} initialized")
 
+    def exists(self) -> bool:
+        """Tell if the machine is still in the database: it can be deleted while its board is running."""
+        try:
+            with MachineLogic.database.getSession() as session:
+                return MachineLogic.database.getMachineRepository(session).get_by_id(self._machine_id) is not None
+        except Exception as e:
+            # A database which cannot be read says nothing about the machine: the caller keeps the instance
+            logging.error("exists exception %s", str(e), exc_info=True)
+            return True
+
     def updateMachineLastSeen(self):
         """
         Updates the last seen timestamp of the machine.

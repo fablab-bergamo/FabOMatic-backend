@@ -107,6 +107,15 @@ def delete_machinetype(type_id):
     if not machine_type:
         return gettext("Machine Type not found"), 404
     if request.method == "POST":
+        # Deleting the type would leave its machines without type (the database sets their type to NULL):
+        # boards then get no answer for these machines, and only administrators can use them.
+        if machine_type.machines:
+            flash(
+                gettext("Cannot delete a machine type that is still assigned to machines: ")
+                + ", ".join(machine.machine_name for machine in machine_type.machines),
+                "error",
+            )
+            return redirect(url_for("machinetypes"))
         session.delete(machine_type)
         session.commit()
         flash(gettext("Machine type deleted successfully."), "success")

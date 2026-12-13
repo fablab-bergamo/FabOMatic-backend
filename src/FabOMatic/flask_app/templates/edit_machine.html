@@ -4,6 +4,7 @@
 <div class="container-fluid mt-0">
     <h1>{{ _("Edit Machine") }}</h1>
     <form method="POST" action="{{ url_for('update_machine') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="machine_id" value="{{ machine.machine_id }}" />
         <div class="mb-3">
             <label for="machine_name" class="form-label">{{ _("Machine Name") }}:</label>
