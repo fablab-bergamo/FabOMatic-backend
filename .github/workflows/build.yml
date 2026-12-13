@@ -9,7 +9,13 @@ on:
   push:
     branches: [ main ]
     tags-ignore: ['*']
-    
+
+# code-quality: write is needed to upload the coverage report, pull-requests: read to find the pull request of a push
+permissions:
+  contents: read
+  code-quality: write
+  pull-requests: read
+
 jobs:
   build:
 
@@ -20,7 +26,10 @@ jobs:
         python-version: ["3.12", "3.13"]
 
     steps:
+    # The head commit of the pull request (not the merge commit), so that coverage lines match the diff
     - uses: actions/checkout@v7
+      with:
+        ref: ${{ github.event.pull_request.head.sha || github.sha }}
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v7
       with:
@@ -35,7 +44,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install flake8 pytest
+        python -m pip install flake8 pytest pytest-cov
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
     - name: Lint with flake8
       run: |
@@ -61,7 +70,17 @@ jobs:
         pybabel compile -d translations
     - name: Test with pytest
       run: |
-        pytest -v
+        pytest -v --cov --cov-report=xml --cov-report=term
+    # Not for pull requests from forks: their token cannot upload
+    - name: Upload coverage report to GitHub Code Quality
+      if: >-
+        matrix.python-version == '3.12' &&
+        (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      uses: actions/upload-code-coverage@v1
+      with:
+        file: coverage.xml
+        language: Python
+        label: code-coverage/pytest
     - name: Install pypa/build
       run: >-
         python -m
