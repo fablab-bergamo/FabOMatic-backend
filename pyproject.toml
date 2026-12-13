@@ -60,6 +60,12 @@ testpaths = [
     "tests"
 ]
 
+[tool.coverage.run]
+# Paths in coverage.xml must be relative to the repository for GitHub Code Quality
+relative_files = true
+source_pkgs = ["FabOMatic"]
+omit = ["*/alembic/versions/*"]
+
 [tool.black]
 line-length = 119
 

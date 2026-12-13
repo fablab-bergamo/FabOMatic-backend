@@ -364,6 +364,7 @@ class DatabaseBackend:
                 for o in orphans:
                     logging.warning(f"Closing orphan record on {o.serialize()}")
                     uses_repo.endUse(o.machine_id, o.user, int(o.last_seen - o.start_timestamp) + 1, False)
+            return True
         except Exception as e:
             # Log any exception that occurs and roll back the transaction
             logging.error(f"Error closing orphans records: {e}")

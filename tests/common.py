@@ -6,8 +6,6 @@ from logging.handlers import RotatingFileHandler
 import random
 from time import time
 
-from sqlalchemy import text
-
 from FabOMatic.database.DatabaseBackend import DatabaseBackend
 from FabOMatic.database.models import Machine, MachineType, Maintenance, Role, Use, User, Intervention
 from FabOMatic.conf import FabConfig

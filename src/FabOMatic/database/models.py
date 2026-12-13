@@ -2,7 +2,6 @@
 
 import hmac
 import sqlite3
-import os
 from time import time
 from itsdangerous import URLSafeTimedSerializer as Serializer
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, UniqueConstraint

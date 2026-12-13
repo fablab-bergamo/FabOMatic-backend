@@ -8,13 +8,12 @@ import logging
 
 def getArgLoglevel():
     try:
-        options, args = getopt.getopt(sys.argv[1:], "l:", ["loglevel ="])
-    except:
-        print("Error Message ")
-
-    for name, value in options:
-        if name in ["-l", "--loglevel"]:
-            return int(value)
+        options, _ = getopt.getopt(sys.argv[1:], "l:", ["loglevel="])
+        for name, value in options:
+            if name in ["-l", "--loglevel"]:
+                return int(value)
+    except (getopt.GetoptError, ValueError) as e:
+        print(f"Invalid arguments ({e}), usage: run.py [-l LEVEL | --loglevel LEVEL]")
     return logging.INFO
 
 

@@ -1,5 +1,8 @@
 from time import time
 import unittest
+
+from sqlalchemy.exc import NoResultFound
+
 from FabOMatic.database.models import Authorization, MachineType, Use
 
 from FabOMatic.mqtt.mqtt_types import (
@@ -89,7 +92,6 @@ class TestLogic(unittest.TestCase):
 
                 session.commit()
                 initial_hours = mac.machine_hours
-                expected_hours = initial_hours
 
                 for d in range(10):
                     # Call inUse without startUse
@@ -283,8 +285,8 @@ class TestLogic(unittest.TestCase):
                 )
                 session.delete(authorization)
                 session.commit()
-            except:
-                pass
+            except NoResultFound:
+                pass  # No explicit authorization to remove
 
             user.role.authorize_all = False
             db.getRoleRepository(session).update(user.role)

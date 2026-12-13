@@ -3,16 +3,14 @@
 # pylint: disable=C0116
 
 import logging
-import os
 
 from flask import render_template, request, redirect, url_for, flash
 from flask_login import login_required
 from flask_babel import gettext
-from werkzeug.utils import secure_filename
 
 from .authentication import backend_admin_required
 from FabOMatic.database.models import Machine, Maintenance
-from .webapplication import DBSession, allowed_file, app, UPLOAD_FOLDER
+from .webapplication import DBSession, app
 
 
 @app.route("/maintenances")
