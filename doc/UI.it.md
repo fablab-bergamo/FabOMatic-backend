@@ -1,8 +1,8 @@
-# FabOMatic backend: manuale utente (versione 1.1.3)
+# FabOMatic backend: manuale utente (versione 1.2.0)
 
 **[English](UI.md)** | **Italiano**
 
-Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.1.3 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
+Questo manuale descrive l'interfaccia web del backend FabOMatic. Riguarda la versione 1.2.0 (vedere [Note di rilascio](#note-di-rilascio)). Le schermate mostrano un database dimostrativo.
 
 ## Contenuti
 
@@ -420,6 +420,19 @@ L'interfaccia si adatta a telefoni e tablet. Il menu è raccolto in un pulsante,
 ![Stato macchine su un telefono](media/IT_dashboard_mobile.png)
 
 # Note di rilascio
+
+## 1.2.0 (dicembre 2026)
+
+Versione di sicurezza: correzioni dell'audit di dicembre 2026.
+
+-   Ogni installazione ha la propria chiave segreta, creata al primo avvio. Se le impostazioni contenevano ancora la chiave pubblicata, tutti devono accedere di nuovo dopo l'aggiornamento.
+-   I link inviati per email (reimpostazione password, riepilogo settimanale) usano l'indirizzo impostato in `web.base_url` di `settings.toml`, per impostazione predefinita il nome dell'host. Impostarlo quando il backend è raggiunto con un altro nome. Un link di reimpostazione password funziona una sola volta.
+-   I moduli inviati da un altro sito vengono rifiutati. Una pagina rimasta aperta durante l'aggiornamento risponde « Questo modulo è scaduto »: ricaricarla.
+-   Un database da ripristinare viene controllato prima di sostituire il database in uso.
+-   La pagina delle impostazioni non mostra più la chiave segreta e le password (un campo vuoto mantiene il valore), e le esportazioni non contengono più gli hash delle password.
+-   Un solo utente per indirizzo email e per tessera. Un amministratore connesso non può eliminare, disabilitare o declassare se stesso.
+-   Un tipo di macchina che ha ancora delle macchine non può essere eliminato.
+-   Il backend continua a funzionare quando una macchina viene eliminata mentre la sua scheda è accesa, o quando un giro del ciclo principale fallisce.
 
 ## 1.1.3 (dicembre 2026)
 
