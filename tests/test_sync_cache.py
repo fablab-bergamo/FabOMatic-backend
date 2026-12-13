@@ -13,7 +13,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from FabOMatic.mqtt.mqtt_types import Parser, SyncCacheQuery, SyncCacheResponse
 from FabOMatic.logic.MsgMapper import MsgMapper
-from FabOMatic.database.constants import USER_LEVEL
 
 
 class TestSyncCacheQuery(unittest.TestCase):

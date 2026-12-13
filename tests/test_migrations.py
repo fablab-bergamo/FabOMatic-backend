@@ -10,7 +10,6 @@ import shutil
 
 from FabOMatic.database.DatabaseBackend import DatabaseBackend
 from FabOMatic.conf import FabConfig
-from tests.common import get_empty_test_db, configure_logger
 
 
 class TestMigrations(unittest.TestCase):

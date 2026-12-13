@@ -2,7 +2,6 @@
 
 import os
 import tempfile
-import shutil
 import pytest
 
 from FabOMatic.conf import FabConfig

@@ -246,7 +246,7 @@ class SyncCacheQuery(BaseJson):
 
     @staticmethod
     def deserialize(json_data: str):
-        data = json.loads(json_data)
+        json.loads(json_data)  # The query has no field, but must still be valid JSON
         return SyncCacheQuery()
 
 
